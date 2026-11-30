@@ -2359,7 +2359,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 30.11c</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 30.11d</span></div>
   </div>
 </aside>
 
@@ -12803,7 +12803,7 @@ function gxEspForma(f){return GX_ESP_FORMAS[f]||f||'—'}
 const gxEspModal={tipo:'',busca:''};
 // Pago pelo cliente, mas o Asaas ainda não liberou na conta (cartão de crédito): é "previsto", não "recebido".
 function gxEspALiberar(c){return c&&c.status!=='RECEIVED_IN_CASH'&&(c.status==='CONFIRMED'||(c.credito&&c.credito>new Date().toISOString().slice(0,10)))}
-const GX_ESP_MODAL_INFO={entradas:{t:'Entradas no extrato',cor:'#059669',mov:true},saidas:{t:'Saídas do extrato',cor:'#DC2626',mov:true},recebidas:{t:'Cobranças pagas no período',cor:'#059669',pag:true},previsto:{t:'Previsto para cair na conta',cor:'#B45309',pag:true},aReceber:{t:'Cobranças a receber',cor:'#7C3AED',pag:false},atrasadas:{t:'Cobranças atrasadas',cor:'#DC2626',pag:false}};
+const GX_ESP_MODAL_INFO={entradas:{t:'Entradas no extrato',cor:'#059669',mov:true},saidas:{t:'Saídas do extrato',cor:'#DC2626',mov:true},recebidas:{t:'Cobranças pagas no período',cor:'#059669',pag:true},previsto:{t:'Previsto para cair na conta',cor:'#B45309',pag:true},foraAsaas:{t:'Marcadas como recebidas fora do Asaas',cor:'#B45309',pag:true},aReceber:{t:'Cobranças a receber',cor:'#7C3AED',pag:false},atrasadas:{t:'Cobranças atrasadas',cor:'#DC2626',pag:false}};
 function gxEspAbrir(tipo){
   gxEspModal.tipo=tipo;gxEspModal.busca='';
   let el=document.getElementById('esp-modal');
@@ -12827,10 +12827,10 @@ function gxEspModalLista(){
     rowsHtml=f.slice(0,gxEspModal.lim||100).map(m=>`<tr><td style="white-space:nowrap">${gxEspDate(m.data)}</td><td>${gxEspEsc(m.descricao||gxEspTipo(m.tipo))}<div style="font-size:10px;color:var(--muted)">${gxEspEsc(gxEspTipo(m.tipo))}</div></td><td style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:${inf.cor}">${gxEspBRL(Math.abs(m.valor))}</td></tr>`).join('');
   }else{
     const cb=gxEsp.data?.cobrancas||{};
-    const all=tipo==='recebidas'?(cb.recebidas||[]).filter(c=>!gxEspALiberar(c)):tipo==='previsto'?(cb.recebidas||[]).filter(gxEspALiberar).sort((a,b)=>String(a.credito||'').localeCompare(String(b.credito||''))):(cb[tipo]||[]);
+    const all=tipo==='recebidas'?(cb.recebidas||[]).filter(c=>!gxEspALiberar(c)):tipo==='foraAsaas'?(cb.recebidas||[]).filter(c=>c.status==='RECEIVED_IN_CASH'):tipo==='previsto'?(cb.recebidas||[]).filter(gxEspALiberar).sort((a,b)=>String(a.credito||'').localeCompare(String(b.credito||''))):(cb[tipo]||[]);
     f=all.filter(c=>!q||String(c.cliente).toLowerCase().includes(q));
     tot=f.reduce((t,c)=>t+c.valor,0);
-    rowsHtml=f.slice(0,gxEspModal.lim||100).map(c=>`<tr><td>${gxEspEsc(c.cliente||'—')}${c.desc?`<div style="font-size:10px;color:var(--muted)">${gxEspEsc(c.desc)}</div>`:''}</td><td style="white-space:nowrap">${gxEspDate(c.venc)}</td>${inf.pag?`<td style="white-space:nowrap">${gxEspDate(c.pag)}${c.status==='CONFIRMED'||(c.credito&&c.credito>new Date().toISOString().slice(0,10))?`<div style="font-size:10px;color:#B45309">a liberar${c.credito?' em '+gxEspDate(c.credito):''}</div>`:c.status==='RECEIVED_IN_CASH'?'<div style="font-size:10px;color:var(--muted)">em dinheiro</div>':''}</td>`:''}<td>${gxEspEsc(gxEspForma(c.forma))}</td><td style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums">${gxEspBRL(c.valor)}</td><td>${c.url&&/^https:\/\//.test(c.url)?`<a href="${gxEspEsc(c.url)}" target="_blank" rel="noopener" style="font-size:11px;color:#7C3AED">Abrir</a>`:''}</td></tr>`).join('');
+    rowsHtml=f.slice(0,gxEspModal.lim||100).map(c=>`<tr><td>${gxEspEsc(c.cliente||'—')}${c.desc?`<div style="font-size:10px;color:var(--muted)">${gxEspEsc(c.desc)}</div>`:''}</td><td style="white-space:nowrap">${gxEspDate(c.venc)}</td>${inf.pag?`<td style="white-space:nowrap">${gxEspDate(c.pag)}${c.status==='CONFIRMED'||(c.credito&&c.credito>new Date().toISOString().slice(0,10))?`<div style="font-size:10px;color:#B45309">a liberar${c.credito?' em '+gxEspDate(c.credito):''}</div>`:c.status==='RECEIVED_IN_CASH'?'<div style="font-size:10px;color:#B45309">confirmada manualmente</div>':''}</td>`:''}<td>${gxEspEsc(gxEspForma(c.forma))}</td><td style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums">${gxEspBRL(c.valor)}</td><td>${c.url&&/^https:\/\//.test(c.url)?`<a href="${gxEspEsc(c.url)}" target="_blank" rel="noopener" style="font-size:11px;color:#7C3AED">Abrir</a>`:''}</td></tr>`).join('');
   }
   const vis=Math.min(f.length,gxEspModal.lim||100);
   const sum=document.getElementById('esp-modal-sum');if(sum)sum.textContent=`${f.length} ${inf.mov?'movimentação(ões)':'cobrança(s)'} · total ${gxEspBRL(tot)}`;
@@ -12891,7 +12891,7 @@ function renderEspelhoBanco(){
         ${big('Diferença',gxEspBRL(sobra),cor,ok?'entrou mais do que saiu':'saiu mais do que entrou')}
         ${d.saldo!=null?big('Saldo atual',gxEspBRL(d.saldo),'var(--text,#111)','disponível hoje na conta'):''}
       </div>
-      ${dinheiro?`<div style="margin:0 18px 14px;padding:10px 12px;border-radius:10px;background:rgba(5,150,105,.08);font-size:12.5px;line-height:1.5">Também foram recebidos <b>${gxEspBRL(dinheiro)}</b> em dinheiro (${r.qtdDinheiro||0} cobrança${(r.qtdDinheiro||0)===1?'':'s'}), que não passam pela conta. Somando, o resultado do período fica <b style="color:${sobra+dinheiro>=0?'#059669':'#DC2626'}">${gxEspBRL(sobra+dinheiro)}</b>. <a href="javascript:void(0)" onclick="gxEspAbrir('recebidas')" style="color:inherit;font-weight:700">ver cobranças pagas ›</a></div>`:''}
+      ${dinheiro?`<div style="margin:0 18px 14px;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,.12);font-size:12.5px;line-height:1.5"><b>${r.qtdDinheiro||0} cobrança${(r.qtdDinheiro||0)===1?'':'s'} (${gxEspBRL(dinheiro)})</b> ${(r.qtdDinheiro||0)===1?'está marcada':'estão marcadas'} no Asaas como <b>"recebida fora do Asaas"</b> (confirmação manual), por isso não aparecem como entrada na conta. Se esse dinheiro não chegou por outro caminho (Pix em outro banco, transferência…), confira essas cobranças no Asaas. <a href="javascript:void(0)" onclick="gxEspAbrir('foraAsaas')" style="color:inherit;font-weight:700">ver quais são ›</a></div>`:''}
     </div>
     <div style="font-size:12px;font-weight:700;color:var(--muted);margin:2px 2px 8px">Ainda vai entrar</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px">
