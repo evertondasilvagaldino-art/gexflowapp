@@ -2359,7 +2359,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 02.12a</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 02.12b</span></div>
   </div>
 </aside>
 
@@ -22826,6 +22826,96 @@ ${gxlCloseScriptTag}`;
   window.gxlFunnelChange=preferred=>{const funnelId=document.getElementById('gl-funnel')?.value,fn=availableFunnels().find(f=>f.id===funnelId)||(typeof getCommercialFunnels==='function'?getCommercialFunnels():[]).find(f=>f.id===funnelId),stage=document.getElementById('gl-stage'),wanted=typeof preferred==='string'?preferred:stage?.value;if(!stage)return;stage.innerHTML=(fn?.stages||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(s=>`<option value="${esc(s.id)}" data-name="${esc(s.name)}" ${s.id===wanted?'selected':''}>${esc(s.name)}</option>`).join('')};
   const renderLeadGenBase=window.renderGerarLeads;window.renderGerarLeads=function(){renderLeadGenBase();if(glView==='editor')setTimeout(enhanceFunnelSelector,0);else setTimeout(()=>document.querySelectorAll('.gl-actions .gl-btn:first-child').forEach(b=>b.textContent='Prévia'),0)};
   window.gxlSave=()=>{const name=document.getElementById('gl-name')?.value.trim();if(!name){toast('Informe o nome do formulário.','#EF4444');return}const st=document.getElementById('gl-stage'),funnelId=document.getElementById('gl-funnel')?.value||'',funnel=availableFunnels().find(f=>f.id===funnelId),old=glEditId?forms().find(x=>x.id===glEditId):null,base=slugify(document.getElementById('gl-slug')?.value||name),slug=old?.slug===base||!forms().some(x=>x.slug===base&&x.id!==glEditId)?base:`${base}-${Math.random().toString(36).slice(2,6)}`,obj={name,slug,title:document.getElementById('gl-title').value.trim(),description:document.getElementById('gl-description').value.trim(),fields:glFields,notificationEmail:document.getElementById('gl-email').value.trim(),notify:document.getElementById('gl-notify').checked,distribute:document.getElementById('gl-distribute').checked,distributeFunnelIds:Array.from(document.querySelectorAll('.gl-dist-funnel:checked')).map(x=>x.value),active:document.getElementById('gl-active').checked,successMessage:document.getElementById('gl-success').value.trim(),redirectUrl:document.getElementById('gl-redirect-url')?.value.trim()||'',buttonColor:document.getElementById('gl-button-color')?.value||'#4F46E5',funnelId:funnel?.id||'',funnelName:funnel?.name||'',stageId:st?.value||'',stageName:st?.selectedOptions[0]?.dataset.name||st?.selectedOptions[0]?.textContent||'',logoUrl:document.getElementById('gl-logo-url')?.value||'',metaPixelId:document.getElementById('gl-pixel')?.value.trim()||'',quizMode:document.getElementById('gl-quizmode')?.checked||false,submitButtonText:document.getElementById('gl-submit-text')?.value.trim()||'Enviar informações',updatedAt:new Date().toISOString()};if(glEditId)DB.update('lead_forms',glEditId,obj);else DB.push('lead_forms',{id:uid(),...obj,createdAt:new Date().toISOString(),createdBy:sessionUser?.id||''});glView='list';glEditId='';renderGerarLeads();toast('Formulário salvo e conectado ao CRM ✓','#10B981')};
+  // ── QUALIFICAÇÃO + AGENDAMENTO (02/12/2026) ──
+  // "Formulário condicionado": regras nas respostas decidem o funil/etapa do lead (avaliado no servidor,
+  // public-lead-form). Agendamento: o lead qualificado escolhe dia/horário na Google Agenda da pessoa escolhida,
+  // sem sair do formulário (função form-agenda). Estado guardado aqui até salvar (a tela não é redesenhada inteira).
+  let gxqFor=null,gxqQ=null,gxqA=null;
+  const GXQ_OPS=[['igual','é igual a'],['diferente','é diferente de'],['contem','contém'],['maior','é maior ou igual a'],['menor','é menor ou igual a'],['preenchido','foi respondida']];
+  const GXQ_SEMANA=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  function gxqInit(){
+    const key=glEditId||'__novo__';if(gxqFor===key&&gxqQ)return;
+    const f=glEditId?forms().find(x=>x.id===glEditId)||{}:{};
+    gxqFor=key;
+    gxqQ=JSON.parse(JSON.stringify(f.qualificacao||{ativo:false,modo:'todas',regras:[],destinoSim:{},destinoNao:{}}));
+    gxqA=JSON.parse(JSON.stringify(f.agenda||{ativo:false,donoId:f.createdBy||sessionUser?.id||'',duracaoMin:30,intervaloMin:30,diasAFrente:14,antecedenciaH:2,dias:[1,2,3,4,5],inicio:'09:00',fim:'18:00',almocoIni:'12:00',almocoFim:'13:00',titulo:'Reunião com {{nome}}',tituloPublico:'Escolha o melhor horário para a sua reunião',meet:true,etapaAposAgendar:null}));
+    if(!Array.isArray(gxqQ.regras))gxqQ.regras=[];
+  }
+  function gxqFunilSel(path,d){
+    const fs=availableFunnels(),f=fs.find(x=>x.id===d?.funnelId);
+    return `<select class="gl-select" onchange="gxqDest('${path}','funil',this.value)"><option value="">Mesmo destino do formulário</option>${fs.map(x=>`<option value="${esc(x.id)}" ${x.id===d?.funnelId?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+      ${f?`<select class="gl-select" style="margin-top:6px" onchange="gxqDest('${path}','etapa',this.value)">${(f.stages||[]).map(s=>`<option value="${esc(s.id)}" ${s.id===d?.stageId?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`:''}`;
+  }
+  function gxqHtml(){
+    gxqInit();
+    const q=gxqQ,a=gxqA,campos=(glFields||[]).filter(f=>f&&f.name);
+    const regras=q.regras.map((r,i)=>{const fld=campos.find(f=>f.name===r.campo),opts=Array.isArray(fld?.options)?fld.options:[];
+      const vals=Array.isArray(r.valores)?r.valores:[];
+      const valHtml=r.op==='preenchido'?'':opts.length&&['igual','diferente'].includes(r.op)
+        ?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${opts.map(o=>`<label style="display:flex;align-items:center;gap:5px;font-size:11.5px;padding:4px 8px;border:1px solid var(--border);border-radius:8px"><input type="checkbox" ${vals.includes(String(o))?'checked':''} onchange="gxqVal(${i},'${esc(String(o)).replace(/'/g,'&#39;')}',this.checked)">${esc(o)}</label>`).join('')}</div>`
+        :`<input class="gl-input" style="margin-top:6px" placeholder="${['maior','menor'].includes(r.op)?'Número, ex.: 10000':'Valor esperado (separe vários por vírgula)'}" value="${esc(vals.join(', '))}" onchange="gxqSetR(${i},'valores',this.value.split(',').map(s=>s.trim()).filter(Boolean))">`;
+      return `<div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--card,#fff)">
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center">
+          <select class="gl-select" onchange="gxqSetR(${i},'campo',this.value,true)"><option value="">Escolha a pergunta</option>${campos.map(f=>`<option value="${esc(f.name)}" ${f.name===r.campo?'selected':''}>${esc(f.label||f.name)}</option>`).join('')}</select>
+          <select class="gl-select" onchange="gxqSetR(${i},'op',this.value,true)">${GXQ_OPS.map(([k,t])=>`<option value="${k}" ${k===(r.op||'igual')?'selected':''}>${t}</option>`).join('')}</select>
+          <button type="button" class="gl-btn sm danger" onclick="gxqDelR(${i})">Remover</button>
+        </div>${valHtml}</div>`}).join('');
+    const users=(typeof getUsuariosForDisplay==='function'?getUsuariosForDisplay():DB.get('usuarios')||[]).filter(u=>(u.status||'Ativo')==='Ativo'&&!(typeof isExternalPartnerRole==='function'&&isExternalPartnerRole(u.permissao||u.cargo)&&String(u.id)!==String(sessionUser?.id)));
+    const fun=availableFunnels().find(x=>x.id===(q.ativo&&q.destinoSim?.funnelId?q.destinoSim.funnelId:document.getElementById('gl-funnel')?.value));
+    return `<div class="gl-panel" id="gxq-qual"><h3>Qualificação (formulário condicionado)</h3><p>Se as respostas baterem com o critério, o lead vai para um lugar; se não, para outro. Quem preenche não vê o critério.</p>
+      <div class="gl-toggle-line" style="border-top:0;padding-top:0"><span>Usar qualificação neste formulário</span><label class="gl-switch"><input type="checkbox" ${q.ativo?'checked':''} onchange="gxqS().q.ativo=this.checked;gxqPaint()"><i></i></label></div>
+      ${q.ativo?`<div class="gl-grid" style="margin-top:6px"><label class="gl-field full"><span>O lead é qualificado quando</span><select class="gl-select" onchange="gxqS().q.modo=this.value"><option value="todas" ${q.modo!=='qualquer'?'selected':''}>Atende TODAS as regras</option><option value="qualquer" ${q.modo==='qualquer'?'selected':''}>Atende PELO MENOS UMA regra</option></select></label></div>
+        <div style="margin-top:8px">${regras||'<p style="font-size:11.5px;color:var(--muted)">Nenhuma regra ainda.</p>'}</div>
+        <button type="button" class="gl-btn sm" onclick="gxqAddR()">＋ Adicionar regra</button>
+        <div class="gl-grid" style="margin-top:12px"><label class="gl-field"><span>✅ Qualificado vai para</span>${gxqFunilSel('destinoSim',q.destinoSim)}</label><label class="gl-field"><span>❌ Não qualificado vai para</span>${gxqFunilSel('destinoNao',q.destinoNao)}</label></div>
+        <p style="font-size:10.5px;color:var(--muted);margin-top:6px">O lead também ganha a etiqueta "Qualificado" ou "Não qualificado".</p>`:''}
+    </div>
+    <div class="gl-panel" id="gxq-agenda"><h3>Agendamento de reunião (Google Agenda)</h3><p>Depois de enviar o formulário, o lead${q.ativo?' qualificado':''} escolhe dia e horário livres na agenda escolhida, sem sair da página. A reunião vai para a Google Agenda com link do Meet, e o lead recebe o convite por e-mail.</p>
+      <div class="gl-toggle-line" style="border-top:0;padding-top:0"><span>Mostrar agenda depois do envio</span><label class="gl-switch"><input type="checkbox" ${a.ativo?'checked':''} onchange="gxqS().a.ativo=this.checked;gxqPaint()"><i></i></label></div>
+      ${a.ativo?`<div class="gl-grid" style="margin-top:6px">
+        <label class="gl-field"><span>Agenda de</span><select class="gl-select" onchange="gxqS().a.donoId=this.value">${users.map(u=>`<option value="${esc(u.supabaseId||u.id)}" ${String(u.supabaseId||u.id)===String(a.donoId)?'selected':''}>${esc(u.nome||u.email)}</option>`).join('')}</select></label>
+        <label class="gl-field"><span>Duração</span><select class="gl-select" onchange="gxqS().a.duracaoMin=gxqS().a.intervaloMin=Number(this.value)">${[15,20,30,45,60,90].map(n=>`<option value="${n}" ${Number(a.duracaoMin)===n?'selected':''}>${n} minutos</option>`).join('')}</select></label>
+        <label class="gl-field"><span>Atende das</span><input class="gl-input" type="time" value="${esc(a.inicio)}" onchange="gxqS().a.inicio=this.value"></label>
+        <label class="gl-field"><span>Até</span><input class="gl-input" type="time" value="${esc(a.fim)}" onchange="gxqS().a.fim=this.value"></label>
+        <label class="gl-field"><span>Pausa de almoço (opcional)</span><div style="display:flex;gap:6px"><input class="gl-input" type="time" value="${esc(a.almocoIni||'')}" onchange="gxqS().a.almocoIni=this.value"><input class="gl-input" type="time" value="${esc(a.almocoFim||'')}" onchange="gxqS().a.almocoFim=this.value"></div></label>
+        <label class="gl-field"><span>Antecedência mínima</span><select class="gl-select" onchange="gxqS().a.antecedenciaH=Number(this.value)">${[[0,'Sem antecedência'],[1,'1 hora'],[2,'2 horas'],[4,'4 horas'],[24,'1 dia'],[48,'2 dias']].map(([n,t])=>`<option value="${n}" ${Number(a.antecedenciaH)===n?'selected':''}>${t}</option>`).join('')}</select></label>
+        <label class="gl-field"><span>Mostrar os próximos</span><select class="gl-select" onchange="gxqS().a.diasAFrente=Number(this.value)">${[7,14,21,30].map(n=>`<option value="${n}" ${Number(a.diasAFrente)===n?'selected':''}>${n} dias</option>`).join('')}</select></label>
+        <label class="gl-field"><span>Etapa depois de agendar (opcional)</span><select class="gl-select" onchange="gxqEtapaAg(this.value)"><option value="">Não mudar a etapa</option>${(fun?.stages||[]).map(s=>`<option value="${esc(s.id)}" data-name="${esc(s.name)}" ${s.id===a.etapaAposAgendar?.stageId?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+        <label class="gl-field full"><span>Dias de atendimento</span><div style="display:flex;flex-wrap:wrap;gap:6px">${GXQ_SEMANA.map((d,i)=>`<label style="display:flex;align-items:center;gap:5px;font-size:12px;padding:5px 9px;border:1px solid var(--border);border-radius:8px"><input type="checkbox" ${(a.dias||[]).includes(i)?'checked':''} onchange="gxqDia(${i},this.checked)">${d}</label>`).join('')}</div></label>
+        <label class="gl-field full"><span>Título da reunião na agenda</span><input class="gl-input" value="${esc(a.titulo||'')}" onchange="gxqS().a.titulo=this.value" placeholder="Reunião com {{nome}}"></label>
+        <label class="gl-field full"><span>Frase que o lead vê</span><input class="gl-input" value="${esc(a.tituloPublico||'')}" onchange="gxqS().a.tituloPublico=this.value"></label>
+      </div>
+      <div class="gl-toggle-line"><span>Criar link do Google Meet</span><label class="gl-switch"><input type="checkbox" ${a.meet!==false?'checked':''} onchange="gxqS().a.meet=this.checked"><i></i></label></div>
+      <p style="font-size:10.5px;color:var(--muted);margin-top:6px">A pessoa escolhida precisa ter conectado a Google Agenda dela no GexFlow (Calendário). Os horários ocupados na agenda dela não aparecem para o lead.</p>`:''}
+    </div>`;
+  }
+  window.gxqS=()=>{gxqInit();return {q:gxqQ,a:gxqA}};
+  window.gxqPaint=()=>{const w=document.getElementById('gxq-wrap');if(w)w.innerHTML=gxqHtml()};
+  window.gxqAddR=()=>{gxqQ.regras.push({campo:'',op:'igual',valores:[]});gxqPaint()};
+  window.gxqDelR=i=>{gxqQ.regras.splice(i,1);gxqPaint()};
+  window.gxqSetR=(i,k,v,repaint)=>{const r=gxqQ.regras[i];if(!r)return;r[k]=v;if(k==='campo'||k==='op')r.valores=k==='op'&&!['igual','diferente'].includes(v)?r.valores:[];if(repaint)gxqPaint()};
+  window.gxqVal=(i,o,on)=>{const r=gxqQ.regras[i];if(!r)return;const s=new Set(r.valores||[]);on?s.add(o):s.delete(o);r.valores=[...s]};
+  window.gxqDia=(i,on)=>{const s=new Set(gxqA.dias||[]);on?s.add(i):s.delete(i);gxqA.dias=[...s].sort()};
+  window.gxqEtapaAg=id=>{const fun=availableFunnels().find(x=>x.id===(gxqQ.ativo&&gxqQ.destinoSim?.funnelId?gxqQ.destinoSim.funnelId:document.getElementById('gl-funnel')?.value));const s=(fun?.stages||[]).find(x=>x.id===id);gxqA.etapaAposAgendar=s?{funnelId:fun.id,stageId:s.id,stageName:s.name}:null};
+  window.gxqDest=(path,k,v)=>{const fs=availableFunnels();if(k==='funil'){const f=fs.find(x=>x.id===v);const st=(f?.stages||[])[0];gxqQ[path]=f?{funnelId:f.id,funnelName:f.name,stageId:st?.id||'',stageName:st?.name||''}:{}}else{const f=fs.find(x=>x.id===gxqQ[path]?.funnelId);const st=(f?.stages||[]).find(x=>x.id===v);if(st)gxqQ[path]={...gxqQ[path],stageId:st.id,stageName:st.name}}gxqPaint()};
+  // Encaixa as duas seções no editor (antes dos botões Cancelar/Salvar)
+  const _gxqEditorBase=editorHtml;
+  editorHtml=function(){const h=_gxqEditorBase();const mk='<div class="gl-footer"><button class="gl-btn" onclick="gxlCancel()">';return h.includes(mk)?h.replace(mk,`<div id="gxq-wrap">${gxqHtml()}</div>`+mk):h};
+  // Ao salvar, junta qualificação e agenda ao formulário (sem mexer no resto do salvamento)
+  const _gxqSaveBase=window.gxlSave;
+  window.gxlSave=()=>{
+    gxqInit();
+    if(gxqQ.ativo&&!gxqQ.regras.some(r=>r.campo)){toast('Adicione pelo menos uma regra de qualificação (ou desligue a qualificação)','#EF4444');return}
+    if(gxqA.ativo&&!(gxqA.dias||[]).length){toast('Escolha pelo menos um dia de atendimento da agenda','#EF4444');return}
+    const extra={qualificacao:{...gxqQ,regras:gxqQ.regras.filter(r=>r.campo)},agenda:{...gxqA}};
+    const p=DB.push,u=DB.update;
+    DB.push=function(k,item){return p.call(DB,k,k==='lead_forms'?{...item,...extra}:item)};
+    DB.update=function(k,id,data){return u.call(DB,k,id,k==='lead_forms'&&data&&data.name!==undefined?{...data,...extra}:data)};
+    try{_gxqSaveBase()}finally{DB.push=p;DB.update=u;gxqFor=null}
+  };
+  const _gxqNew=window.gxlNewForm,_gxqEdit=window.gxlEdit;
+  window.gxlNewForm=(...a)=>{gxqFor=null;return _gxqNew(...a)};
+  window.gxlEdit=(...a)=>{gxqFor=null;return _gxqEdit(...a)};
   function injectMetaPixelOnce(pixelId){if(!pixelId)return;if(window._gxLoadedPixels&&window._gxLoadedPixels[pixelId])return;window._gxLoadedPixels=window._gxLoadedPixels||{};window._gxLoadedPixels[pixelId]=true;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');try{window.fbq('init',pixelId);window.fbq('track','PageView')}catch(e){}}
   function publicField(f){const req=f.required?'required':'',ph=esc(f.placeholder||'');if(f.type==='textarea')return `<textarea class="gl-textarea" name="${esc(f.name)}" ${req} placeholder="${ph}"></textarea>`;if(f.type==='select')return `<select class="gl-select" name="${esc(f.name)}" ${req}><option value="">Selecione</option>${(f.options||[]).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;return `<input class="gl-input" type="${f.type==='phone'?'tel':f.type}" name="${esc(f.name)}" ${req} placeholder="${ph}">`}
   function showPublicForm(f,preview=false){
