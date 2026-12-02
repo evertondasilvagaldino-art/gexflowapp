@@ -40,6 +40,21 @@
       #quiz-back{padding:0 22px}
       .state h2{font-size:24px}.state p{font-size:16.5px}
     }
+    /* Agendamento dentro do formulário (02/12/2026) */
+    .ag h2{margin:0 0 6px;font-size:21px}.ag .sub{margin:0 0 16px;color:#475569;font-size:14px}
+    .ag-dias{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:thin}
+    .ag-dia{flex:0 0 auto;width:auto!important;height:auto!important;min-width:74px;margin:0!important;padding:9px 10px;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;cursor:pointer;text-align:center;font:inherit;color:#0f172a}
+    .ag-dia small{display:block;font-size:11px;color:#64748b;text-transform:capitalize}.ag-dia b{font-size:15px}
+    .ag-dia.on{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 10%,#fff)}
+    .ag-horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-bottom:16px}
+    .ag-hora{width:100%!important;height:auto!important;margin:0!important;padding:10px 6px;border:1.5px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer;font:600 14px Inter,Arial,sans-serif;color:#0f172a}
+    .ag-hora.on{border-color:var(--cor);background:var(--cor);color:#fff}
+    .ag-hora:focus-visible,.ag-dia:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
+    .ag-ok{width:100%;height:48px;border:0;border-radius:12px;background:var(--cor);color:#fff;font:700 15px Inter,Arial,sans-serif;cursor:pointer}
+    .ag-ok:disabled{opacity:.45;cursor:not-allowed}
+    .ag-pular{display:block;margin:12px auto 0;background:none;border:0;color:#64748b;font:13px Inter,Arial,sans-serif;text-decoration:underline;cursor:pointer}
+    .ag-msg{margin:10px 0 0;font-size:13.5px;color:#b91c1c}.ag-vazio{color:#475569;font-size:14px}
+    .ag-meet{display:inline-block;margin-top:12px;padding:10px 16px;border-radius:10px;background:var(--cor);color:#fff;text-decoration:none;font-weight:700}
   </style>
 </head>
 <body>
@@ -48,6 +63,15 @@
     <section id="loading" class="state"><div class="loader"></div><p>Carregando formulário…</p></section>
     <section id="error" class="state error hidden"><div class="state-icon">!</div><h2>Formulário indisponível</h2><p id="error-message"></p></section>
     <section id="success" class="state success hidden"><div class="state-icon">✓</div><h2>Formulário enviado!</h2><p id="success-message"></p></section>
+    <section id="agenda" class="ag hidden" aria-live="polite">
+      <h2 id="ag-titulo">Escolha o melhor horário para a sua reunião</h2>
+      <p class="sub" id="ag-sub">Carregando os horários disponíveis…</p>
+      <div class="ag-dias" id="ag-dias" role="group" aria-label="Dias disponíveis"></div>
+      <div class="ag-horas" id="ag-horas" role="group" aria-label="Horários disponíveis"></div>
+      <button type="button" class="ag-ok" id="ag-ok" disabled>Confirmar horário</button>
+      <p class="ag-msg hidden" id="ag-msg"></p>
+      <button type="button" class="ag-pular" id="ag-pular">Prefiro que entrem em contato comigo</button>
+    </section>
     <section id="form-area" class="hidden">
       <div id="progress" class="progress hidden" role="progressbar" aria-label="Progresso do formulário" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-bar" class="progress-bar"></div></div>
       <div id="quiz-msg" class="quiz-msg hidden" aria-live="polite"></div>
@@ -218,6 +242,8 @@
         if(!response.ok||!result.ok)throw new Error(result.error||'Não foi possível enviar.');
         $('progress-bar').style.width='100%';$('quiz-msg').classList.remove('on');
         if(currentForm&&currentForm.metaPixelId){try{window.fbq&&window.fbq('track','Lead')}catch(e){}}
+        // Agendamento dentro do formulário: lead qualificado escolhe o horário aqui mesmo.
+        if(result.agenda&&result.agendaToken&&result.leadId){abrirAgenda(result);return}
         if(currentForm&&currentForm.redirectUrl){
           const dest=currentForm.redirectUrl;
           // Dentro de um iframe (formulário embutido no site), tenta levar a página INTEIRA
@@ -233,6 +259,60 @@
         button.disabled=false;button.textContent=originalText;
         const el=$('send-error');el.textContent=(error.message||'Não foi possível enviar o formulário.')+' Tente de novo.';el.classList.remove('hidden');
       }
+    });
+
+    // ── Agendamento (02/12/2026) ──
+    const AGENDA_URL='https://kghgmraezxcssipccodn.supabase.co/functions/v1/form-agenda';
+    let ag={result:null,dias:[],dia:'',hora:''};
+    const fmtDia=d=>new Date(d+'T12:00:00-03:00');
+    const fmtHora=iso=>new Date(iso).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
+    function terminar(msgExtra){
+      $('agenda').classList.add('hidden');
+      if(currentForm&&currentForm.redirectUrl&&!msgExtra){location.href=currentForm.redirectUrl;return}
+      $('success-message').textContent=(ag.result&&ag.result.message)||'Recebemos seus dados.';
+      if(msgExtra){const p=document.createElement('div');p.innerHTML=msgExtra;$('success').appendChild(p)}
+      $('success').classList.remove('hidden');
+      if(msgExtra&&currentForm&&currentForm.redirectUrl)setTimeout(()=>{location.href=currentForm.redirectUrl},6000);
+    }
+    async function chamarAgenda(body){
+      const r=await fetch(AGENDA_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug,leadId:ag.result.leadId,token:ag.result.agendaToken,...body})});
+      const j=await r.json().catch(()=>({}));return {status:r.status,...j};
+    }
+    function pintarDias(){
+      $('ag-dias').innerHTML=ag.dias.map(d=>{const dt=fmtDia(d.dia);return `<button type="button" class="ag-dia ${d.dia===ag.dia?'on':''}" data-d="${d.dia}" aria-pressed="${d.dia===ag.dia}"><small>${dt.toLocaleDateString('pt-BR',{weekday:'short',timeZone:'America/Sao_Paulo'}).replace('.','')}</small><b>${dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'})}</b></button>`}).join('');
+      const d=ag.dias.find(x=>x.dia===ag.dia);
+      $('ag-horas').innerHTML=(d?d.horarios:[]).map(h=>`<button type="button" class="ag-hora ${h===ag.hora?'on':''}" data-h="${h}" aria-pressed="${h===ag.hora}">${fmtHora(h)}</button>`).join('');
+      $('ag-ok').disabled=!ag.hora;
+    }
+    $('ag-dias').addEventListener('click',e=>{const b=e.target.closest('.ag-dia');if(!b)return;ag.dia=b.dataset.d;ag.hora='';pintarDias()});
+    $('ag-horas').addEventListener('click',e=>{const b=e.target.closest('.ag-hora');if(!b)return;ag.hora=b.dataset.h;pintarDias()});
+    $('ag-pular').addEventListener('click',()=>terminar());
+    async function abrirAgenda(result){
+      ag={result,dias:[],dia:'',hora:''};
+      $('form-area').classList.add('hidden');$('agenda').classList.remove('hidden');
+      if(currentForm&&currentForm.agenda&&currentForm.agenda.titulo)$('ag-titulo').textContent=currentForm.agenda.titulo;
+      try{
+        const j=await chamarAgenda({action:'horarios'});
+        if(!j.ok)throw new Error(j.error||'Agenda indisponível.');
+        ag.dias=(j.dias||[]).filter(d=>d.horarios&&d.horarios.length);
+        if(!ag.dias.length){$('ag-sub').textContent='Não há horários livres nos próximos dias. Vamos entrar em contato para combinar.';$('ag-ok').classList.add('hidden');return}
+        $('ag-sub').textContent=`Reunião de ${j.duracaoMin||30} minutos. Escolha o dia e o horário (horário de Brasília).`;
+        ag.dia=ag.dias[0].dia;pintarDias();
+      }catch(e){$('ag-sub').textContent=(e.message||'Agenda indisponível.')+' Seus dados já foram enviados.';$('ag-ok').classList.add('hidden')}
+    }
+    $('ag-ok').addEventListener('click',async()=>{
+      if(!ag.hora)return;const btn=$('ag-ok');btn.disabled=true;btn.textContent='Agendando…';$('ag-msg').classList.add('hidden');
+      const j=await chamarAgenda({action:'agendar',inicio:ag.hora}).catch(()=>({ok:false,error:'Sem conexão. Tente de novo.'}));
+      if(j.ok&&j.reuniao){
+        const ini=new Date(j.reuniao.inicio);
+        const quando=ini.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'});
+        terminar(`<p style="margin-top:14px;font-size:16px"><b>Reunião agendada:</b> ${quando}.</p>${j.reuniao.meetLink?`<a class="ag-meet" href="${j.reuniao.meetLink}" target="_blank" rel="noopener">Link da reunião (Google Meet)</a>`:''}`);
+        return;
+      }
+      btn.textContent='Confirmar horário';
+      const m=$('ag-msg');m.textContent=j.error||'Não foi possível agendar. Tente outro horário.';m.classList.remove('hidden');
+      if(j.status===409&&!j.reuniao){try{const k=await chamarAgenda({action:'horarios'});if(k.ok){ag.dias=(k.dias||[]).filter(d=>d.horarios&&d.horarios.length);ag.hora='';if(!ag.dias.find(d=>d.dia===ag.dia))ag.dia=ag.dias[0]?.dia||'';pintarDias()}}catch(e){}}
+      else btn.disabled=false;
     });
 
     loadForm();
