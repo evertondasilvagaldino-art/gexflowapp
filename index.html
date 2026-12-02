@@ -2359,7 +2359,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 30.11d</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 02.12a</span></div>
   </div>
 </aside>
 
@@ -23254,6 +23254,13 @@ ${gxlCloseScriptTag}`;
 .auto-card-ico.sistema{background:#FDF4E7;color:#B45309}
 .auto-card-ico.locked{background:#F1F5F9;color:#94A3B8}
 .auto-step-row{background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+.auto-midia{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.auto-midia small{font-size:10.5px;color:var(--muted)}
+.auto-midia-ok{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--card,#fff);max-width:100%}
+.auto-midia-ok img,.auto-midia-ok video{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#000;flex-shrink:0}
+.auto-midia-ok div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.auto-midia-ok b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.auto-midia-add{cursor:pointer}
 .auto-step-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px}
 .auto-card-name{font-weight:850;color:var(--txt);font-size:12.5px;margin-bottom:6px}
 .auto-card-desc{font-size:10.5px;color:var(--muted);line-height:1.55;flex:1;margin-bottom:14px}
@@ -23592,6 +23599,35 @@ ${gxlCloseScriptTag}`;
   };
 
   let autoCadenciaSteps=[];
+  // MÍDIA (02/12/2026): imagem ou vídeo que vai junto da mensagem de WhatsApp (o texto vira a legenda).
+  let autoMidia=null,autoMidiaRule=null;
+  const midiaGet=k=>k==='single'?autoMidia:(autoCadenciaSteps&&autoCadenciaSteps[Number(k)]?autoCadenciaSteps[Number(k)].midia:null);
+  const midiaSet=(k,m)=>{if(k==='single')autoMidia=m;else if(autoCadenciaSteps&&autoCadenciaSteps[Number(k)])autoCadenciaSteps[Number(k)].midia=m;const el=document.getElementById('auto-midia-'+k);if(el)el.outerHTML=midiaHtml(k)};
+  function midiaHtml(k){
+    const m=midiaGet(k);
+    if(m&&m.url)return `<div class="auto-midia" id="auto-midia-${k}"><div class="auto-midia-ok">${m.type==='video'?`<video src="${esc(m.url)}" muted preload="metadata"></video>`:`<img src="${esc(m.url)}" alt="">`}<div><b title="${esc(m.nome||'')}">${esc(m.nome||(m.type==='video'?'Vídeo':'Imagem'))}</b><small>${m.type==='video'?'Vídeo':'Imagem'} · vai junto com a mensagem, e o texto vira a legenda</small></div><button type="button" class="gl-btn sm danger" onclick="autoMidiaTirar('${k}')">Tirar</button></div></div>`;
+    return `<div class="auto-midia" id="auto-midia-${k}"><label class="gl-btn sm auto-midia-add">${m&&m.__subindo?'Enviando arquivo…':'📎 Anexar imagem ou vídeo'}<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4" style="display:none" ${m&&m.__subindo?'disabled':''} onchange="autoMidiaUpload('${k}',this.files[0]);this.value=''"></label><small>Opcional · JPG, PNG, WebP ou vídeo MP4 até 16 MB</small></div>`;
+  }
+  window.autoMidiaTirar=k=>midiaSet(k,null);
+  window.autoMidiaUpload=async(k,f)=>{
+    if(!f)return;
+    if(!/^(image\/(jpeg|png|webp)|video\/mp4)$/.test(f.type)){toast('Envie uma imagem JPG, PNG ou WebP, ou um vídeo MP4','#EF4444');return}
+    if(f.size>16*1024*1024){toast('Arquivo maior que 16 MB (limite do WhatsApp)','#EF4444');return}
+    midiaSet(k,{__subindo:true});
+    try{
+      const token=await getGexSupabaseToken();
+      const r=await fetch(getSupabaseFunctionUrl('automacao-midia-upload'),{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({mime:f.type,size:f.size,nome:f.name})});
+      const j=await r.json().catch(()=>({}));
+      if(r.status===404)throw new Error('A função automacao-midia-upload não foi encontrada no Supabase.');
+      if(!r.ok||!j.ok||!j.token)throw new Error(j.message||'Não foi possível preparar o envio.');
+      let ok=false;
+      try{const {error}=await supabaseClient.storage.from(j.bucket).uploadToSignedUrl(j.path,j.token,f,{contentType:f.type,upsert:false});ok=!error;if(error)console.warn(error)}catch(e){console.warn(e)}
+      if(!ok&&j.signedUrl){const rs=await fetch(j.signedUrl,{method:'PUT',headers:{'Content-Type':f.type,'x-upsert':'false'},body:f});ok=rs.ok}
+      if(!ok)throw new Error('Não foi possível enviar o arquivo. Tente de novo.');
+      midiaSet(k,{url:j.url,type:j.type,nome:f.name});toast('Mídia anexada ✓','#10B981');
+    }catch(e){midiaSet(k,null);toast(e.message||'Não foi possível anexar a mídia','#EF4444')}
+  };
+  const midiaClean=m=>m&&m.url&&!m.__subindo?{url:String(m.url),type:m.type==='video'?'video':'image',nome:String(m.nome||'').slice(0,120)}:null;
   function editorHtml(){
     const old=autoEditId?rules().find(x=>x.id===autoEditId)||{}:{};
     const d={...defaults(),...old};
@@ -23599,6 +23635,7 @@ ${gxlCloseScriptTag}`;
     if(autoIsMeta()||old.metaTpl||(old.steps||[]).some(s=>s&&s.metaTpl))setTimeout(async()=>{await autoLoadTpls();autoMtPaint();window.autoMtVisibility()},0);
     else setTimeout(()=>window.autoMtVisibility(),0);
     if(autoCadenciaSteps===null||autoCadenciaSteps===undefined)autoCadenciaSteps=(old.steps&&old.steps.length?JSON.parse(JSON.stringify(old.steps)):[{dias:0,assunto:'',mensagem:''}]);
+    if(autoMidiaRule!==(autoEditId||'')){autoMidia=old.midia&&old.midia.url?{...old.midia}:null;autoMidiaRule=autoEditId||''}
     const funnels=availFunnels(),active=typeof getActiveFunnel==='function'?getActiveFunnel():null;
     const funnel=funnels.find(f=>f.id===d.funilId)||active||funnels[0]||null,stages=funnel?.stages||[];
     const gAtivEtapa=d.gatilho==='entrou_etapa',gCadenciaEmail=d.gatilho==='cadencia_etapa',gCadenciaWhats=d.gatilho==='cadencia_whatsapp_etapa',gCadencia=gCadenciaEmail||gCadenciaWhats,gAvisoResp=d.gatilho==='avisar_responsavel_etapa',gComEtapa=d.gatilho==='parado_etapa'||gAtivEtapa||gCadencia||gAvisoResp;
@@ -23658,6 +23695,7 @@ ${gxlCloseScriptTag}`;
       <div class="gl-grid">
         <label class="gl-field full"><span>${d.canal==='email'&&!gAvisoResp?'Corpo do e-mail':'Mensagem do WhatsApp'}</span><textarea class="gl-textarea" id="auto-mensagem" style="height:110px">${esc(d.mensagem)}</textarea></label>
       </div>
+      <div id="auto-midia-wrap" style="${d.canal==='email'&&!gAvisoResp?'display:none':''}">${midiaHtml('single')}</div>
       <p id="auto-msg-footnote" style="font-size:9.5px;color:#94A3B8;margin-top:6px;${gAvisoResp?'':'display:none'}">Precisa que o responsável pelo lead tenha um telefone cadastrado em Perfil &gt; Dados pessoais, e que ALGUÉM da equipe esteja com o próprio WhatsApp conectado (Z-API) pra esse aviso sair sozinho — sem isso, ele fica pronto no Banco de Ações pra abrir com 1 clique.</p>
     </div>
     <div class="gl-panel" id="auto-mt-panel" style="display:none">
@@ -23696,6 +23734,7 @@ ${gxlCloseScriptTag}`;
         ${isEmail?`<label class="gl-field"><span>Assunto</span><input class="gl-input" value="${esc(s.assunto)}" oninput="autoStepChange(${i},'assunto',this.value)"></label>`:''}
       </div>
       <label class="gl-field full" style="margin-top:8px"><span>${isEmail?'Corpo do e-mail':'Mensagem do WhatsApp'}</span><textarea class="gl-textarea" style="height:70px" oninput="autoStepChange(${i},'mensagem',this.value)">${esc(s.mensagem)}</textarea></label>
+      ${!isEmail?midiaHtml(String(i)):''}
       ${!isEmail&&(autoIsMeta()||s.metaTpl)?`<div class="auto-mt-step">${mtBlockHtml(String(i),s.metaTpl||null)}</div>`:''}
     </div>`).join('');
   }
@@ -23714,6 +23753,7 @@ ${gxlCloseScriptTag}`;
     if(intervaloPanel)intervaloPanel.style.display=canal==='whatsapp'?'':'none';
     const wrap=document.getElementById('auto-assunto-wrap');
     if(wrap)wrap.style.display=canal==='email'?'':'none';
+    const mw=document.getElementById('auto-midia-wrap');if(mw)mw.style.display=canal==='email'?'none':'';
     const label=document.querySelector('#auto-msg-panel .gl-field.full span');
     if(label)label.textContent=canal==='email'?'Corpo do e-mail':'Mensagem do WhatsApp';
     const cadTitle=document.getElementById('auto-cadencia-title');
@@ -23783,8 +23823,8 @@ ${gxlCloseScriptTag}`;
     stage.innerHTML=(fn?.stages||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(s=>`<option value="${esc(s.id)}" data-name="${esc(s.name)}" ${s.id===wanted?'selected':''}>${esc(s.name)}</option>`).join('');
   };
 
-  window.autoNew=()=>{autoEditId='';autoCadenciaSteps=null;autoMetaTpl=null;autoView='editor';window.renderAutomacoes()};
-  window.autoEdit=id=>{autoEditId=id;autoCadenciaSteps=null;autoMetaTpl=null;autoView='editor';window.renderAutomacoes()};
+  window.autoNew=()=>{autoEditId='';autoCadenciaSteps=null;autoMetaTpl=null;autoMidiaRule=null;autoView='editor';window.renderAutomacoes()};
+  window.autoEdit=id=>{autoEditId=id;autoCadenciaSteps=null;autoMetaTpl=null;autoMidiaRule=null;autoView='editor';window.renderAutomacoes()};
   window.autoCancel=()=>{autoView='banco';autoEditId='';autoMetaTpl=null;window.renderAutomacoes()};
   window.autoToggle=id=>{const r=rules().find(x=>x.id===id);if(!r)return;DB.update('automacoes',id,{ativo:r.ativo===false});window.renderAutomacoes();toast(r.ativo===false?'Automação ativada ✓':'Automação desativada','#6B7280')};
   window.autoDelete=id=>{
@@ -23837,7 +23877,8 @@ ${gxlCloseScriptTag}`;
       obj={...base,canal:'whatsapp',dias:0,mensagem,assunto:'',steps:[],responsavelPadraoId,responsavelPadraoNome,responsavelPadraoEmail};
     }else if(gatilho==='cadencia_etapa'||gatilho==='cadencia_whatsapp_etapa'){
       const canalCad=gatilho==='cadencia_whatsapp_etapa'?'whatsapp':'email';
-      const steps=(autoCadenciaSteps||[]).map(s=>({dias:Math.max(0,Number(s.dias)||0),assunto:canalCad==='email'?String(s.assunto||'').trim():'',mensagem:String(s.mensagem||'').trim(),metaTpl:canalCad==='whatsapp'?(s.metaTpl||null):null}));
+      if((autoCadenciaSteps||[]).some(s=>s&&s.midia&&s.midia.__subindo)){toast('Espere a mídia terminar de enviar','#F59E0B');return}
+      const steps=(autoCadenciaSteps||[]).map(s=>({dias:Math.max(0,Number(s.dias)||0),assunto:canalCad==='email'?String(s.assunto||'').trim():'',mensagem:String(s.mensagem||'').trim(),metaTpl:canalCad==='whatsapp'?(s.metaTpl||null):null,midia:canalCad==='whatsapp'?midiaClean(s.midia):null}));
       if(!steps.length||steps.some(s=>!s.mensagem)){toast(`Preencha o corpo de todas as mensagens da cadência`,'#EF4444');return}
       obj={...base,canal:canalCad,dias:0,mensagem:'',assunto:'',steps:steps.sort((a,b)=>a.dias-b.dias)};
     }else{
@@ -23847,6 +23888,8 @@ ${gxlCloseScriptTag}`;
       if(!mensagem){toast('Escreva a mensagem da automação','#EF4444');return}
       obj={...base,canal,dias,mensagem,assunto:document.getElementById('auto-assunto')?.value.trim()||'',steps:[]};
     }
+    if(autoMidia&&autoMidia.__subindo){toast('Espere a mídia terminar de enviar','#F59E0B');return}
+    obj.midia=obj.canal==='whatsapp'&&!(obj.steps&&obj.steps.length)?midiaClean(autoMidia):null;
     // Modelo oficial (Meta): só vale para WhatsApp. Sem modelo escolhido = texto livre (como sempre).
     const mtClean=mt=>mt&&mt.name?{name:mt.name,language:mt.language||'pt_BR',body:mt.body||'',vars:(mt.vars||[]).map(String)}:null;
     if(obj.canal==='whatsapp'&&!(obj.steps&&obj.steps.length)){
@@ -23860,7 +23903,7 @@ ${gxlCloseScriptTag}`;
     }
     if(autoEditId)DB.update('automacoes',autoEditId,obj);
     else DB.push('automacoes',{id:uid(),...obj,createdAt:new Date().toISOString(),createdBy:sessionUser?.id||''});
-    autoView='banco';autoEditId='';autoCadenciaSteps=null;autoMetaTpl=null;window.renderAutomacoes();
+    autoView='banco';autoEditId='';autoCadenciaSteps=null;autoMetaTpl=null;autoMidiaRule=null;window.renderAutomacoes();
     toast('Automação salva ✓','#10B981');
     if(typeof gexRunAutomationEngine==='function')Promise.resolve(gexRunAutomationEngine()).catch(e=>console.error('[GexFlow] Erro no motor de automações:',e));
   };
