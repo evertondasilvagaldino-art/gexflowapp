@@ -2359,7 +2359,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 02.12e</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 02.12f</span></div>
   </div>
 </aside>
 
@@ -22897,6 +22897,7 @@ ${gxlCloseScriptTag}`;
         <label class="gl-field"><span>Mostrar os próximos</span><select class="gl-select" onchange="gxqS().a.diasAFrente=Number(this.value)">${[7,14,21,30].map(n=>`<option value="${n}" ${Number(a.diasAFrente)===n?'selected':''}>${n} dias</option>`).join('')}</select></label>
         <label class="gl-field"><span>Etapa depois de agendar (opcional)</span><select class="gl-select" onchange="gxqEtapaAg(this.value)"><option value="">Não mudar a etapa</option>${(fun?.stages||[]).map(s=>`<option value="${esc(s.id)}" data-name="${esc(s.name)}" ${s.id===a.etapaAposAgendar?.stageId?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
         <label class="gl-field full"><span>Dias de atendimento</span><div style="display:flex;flex-wrap:wrap;gap:6px">${GXQ_SEMANA.map((d,i)=>`<label style="display:flex;align-items:center;gap:5px;font-size:12px;padding:5px 9px;border:1px solid var(--border);border-radius:8px"><input type="checkbox" ${(a.dias||[]).includes(i)?'checked':''} onchange="gxqDia(${i},this.checked)">${d}</label>`).join('')}</div></label>
+        <div class="gl-field full"><span>Horário diferente em algum dia (opcional)</span><div style="display:flex;flex-direction:column;gap:6px">${(a.dias||[]).map(i=>{const h=(a.horariosDia||{})[i]||{};return `<div style="display:grid;grid-template-columns:52px 1fr 1fr;gap:8px;align-items:center"><b style="font-size:12px">${GXQ_SEMANA[i]}</b><input class="gl-input" type="time" value="${esc(h.inicio||'')}" title="Começa às" onchange="gxqHora(${i},'inicio',this.value)"><input class="gl-input" type="time" value="${esc(h.fim||'')}" title="Termina às" onchange="gxqHora(${i},'fim',this.value)"></div>`}).join('')||'<small style="font-size:11px;color:var(--muted)">Marque os dias de atendimento acima.</small>'}</div><small style="font-size:10.5px;color:var(--muted)">Em branco = usa o horário normal (${esc(a.inicio||'')} às ${esc(a.fim||'')}). Ex.: sábado das 10:00 às 12:00.</small></div>
         <label class="gl-field full"><span>Título da reunião na agenda</span><input class="gl-input" value="${esc(a.titulo||'')}" onchange="gxqS().a.titulo=this.value" placeholder="GEX REUNIÃO & {{empresa}}"><small style="font-size:10.5px;color:var(--muted)">Use {{empresa}} (empresa do lead; sem empresa, vai o nome) e {{nome}}. Escrito em maiúsculas, o título sai todo em maiúsculas.</small></label>
         <label class="gl-field full"><span>Frase que o lead vê</span><input class="gl-input" value="${esc(a.tituloPublico||'')}" onchange="gxqS().a.tituloPublico=this.value"></label>
       </div>
@@ -22910,7 +22911,8 @@ ${gxlCloseScriptTag}`;
   window.gxqDelR=i=>{gxqQ.regras.splice(i,1);gxqPaint()};
   window.gxqSetR=(i,k,v,repaint)=>{const r=gxqQ.regras[i];if(!r)return;r[k]=v;if(k==='campo'||k==='op')r.valores=k==='op'&&!['igual','diferente'].includes(v)?r.valores:[];if(repaint)gxqPaint()};
   window.gxqVal=(i,o,on)=>{const r=gxqQ.regras[i];if(!r)return;const s=new Set(r.valores||[]);on?s.add(o):s.delete(o);r.valores=[...s]};
-  window.gxqDia=(i,on)=>{const s=new Set(gxqA.dias||[]);on?s.add(i):s.delete(i);gxqA.dias=[...s].sort()};
+  window.gxqDia=(i,on)=>{const s=new Set(gxqA.dias||[]);on?s.add(i):s.delete(i);gxqA.dias=[...s].sort();if(!on&&gxqA.horariosDia)delete gxqA.horariosDia[i];gxqPaint()};
+  window.gxqHora=(i,k,v)=>{gxqA.horariosDia=gxqA.horariosDia||{};const h={...(gxqA.horariosDia[i]||{}),[k]:v};if(!h.inicio&&!h.fim)delete gxqA.horariosDia[i];else gxqA.horariosDia[i]=h};
   window.gxqEtapaAg=id=>{const fun=availableFunnels().find(x=>x.id===(gxqQ.ativo&&gxqQ.destinoSim?.funnelId?gxqQ.destinoSim.funnelId:document.getElementById('gl-funnel')?.value));const s=(fun?.stages||[]).find(x=>x.id===id);gxqA.etapaAposAgendar=s?{funnelId:fun.id,stageId:s.id,stageName:s.name}:null};
   window.gxqDest=(path,k,v)=>{const fs=availableFunnels();if(k==='funil'){const f=fs.find(x=>x.id===v);const st=(f?.stages||[])[0];gxqQ[path]=f?{funnelId:f.id,funnelName:f.name,stageId:st?.id||'',stageName:st?.name||''}:{}}else{const f=fs.find(x=>x.id===gxqQ[path]?.funnelId);const st=(f?.stages||[]).find(x=>x.id===v);if(st)gxqQ[path]={...gxqQ[path],stageId:st.id,stageName:st.name}}gxqPaint()};
   // Encaixa as duas seções no editor (antes dos botões Cancelar/Salvar)
