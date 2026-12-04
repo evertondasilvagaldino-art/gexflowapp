@@ -2359,7 +2359,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 04.12d</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 04.12e</span></div>
   </div>
 </aside>
 
@@ -3499,7 +3499,8 @@ function normalizeSupabaseProfile(profile={},authUser=null){
     // Parceiro em "Minha Equipe"): quem criou esse sub-usuário e a qual
     // funil ele fica travado (só enxerga/edita esse funil, nenhum outro).
     parentPartnerId:profile.parent_partner_id||profile.parentPartnerId||'',
-    assignedFunnelId:profile.assigned_funnel_id||profile.assignedFunnelId||''
+    assignedFunnelId:profile.assigned_funnel_id||profile.assignedFunnelId||'',
+    workspaceId:profile.workspace_id||profile.workspaceId||''
   };
 }
 
@@ -3679,6 +3680,7 @@ function normalizeLocalUserForSupabaseCache(user={}){
     // Equipe do Gex Parceiro: sem estes dois campos os Operadores dele sumiam da Roleta / seletores.
     parentPartnerId:user.parentPartnerId||user.parent_partner_id||'',
     assignedFunnelId:user.assignedFunnelId||user.assigned_funnel_id||'',
+    workspaceId:user.workspaceId||user.workspace_id||'',
     createdAt:user.createdAt||user.created_at||new Date().toISOString(),
     updatedAt:user.updatedAt||user.updated_at||new Date().toISOString()
   };
@@ -3837,7 +3839,7 @@ function getUsuariosForDisplay(){
   // usuários é gravada, quando outra aba altera o armazenamento, e no máximo após 1 segundo.
   const now=Date.now();
   if(_gxUsrVal&&now-_gxUsrAt<1000)return _gxUsrVal.map(u=>({...u}));
-  const res=sanitizeUsuariosCache({keepLegacy:false});
+  const res=sanitizeUsuariosCache({keepLegacy:false}).filter(gxUsuarioDaEmpresaAtual);
   _gxUsrVal=res;_gxUsrAt=Date.now();
   return res.map(u=>({...u}));
 }
@@ -3855,8 +3857,28 @@ function upsertUsuarioCache(user){
   )||normalized;
 }
 
+// 04/12/2026 — MULTI-EMPRESA: a lista local de usuários (cache do navegador) só pode ter gente da empresa de quem
+// está logado. Sem isso, um navegador usado antes por alguém da Gex Company mostrava as pessoas da Gex para um
+// usuário de outra empresa (responsáveis, agendas, filtros). O banco já separa as empresas; isto limpa só o cache.
+function gxUsuarioDaEmpresaAtual(u){
+  try{
+    const ws=(typeof GEX_WORKSPACE_ID!=='undefined'&&GEX_WORKSPACE_ID)||'gex_company';
+    const me=String(sessionUser?.id||sessionUser?.supabaseId||'');
+    if(me&&(String(u?.id||'')===me||String(u?.supabaseId||'')===me))return true;
+    const uw=String(u?.workspaceId||u?.workspace_id||'');
+    if(ws==='gex_company')return !uw||uw==='gex_company';
+    return uw===ws;
+  }catch(e){return true}
+}
+function gxPurgarUsuariosOutraEmpresa(){
+  try{
+    const atual=DB.get('usuarios')||[];
+    const ok=atual.filter(gxUsuarioDaEmpresaAtual);
+    if(ok.length!==atual.length){DB.set('usuarios',ok,{skipCloud:true});try{_gxUsrVal=null}catch(e){}}
+  }catch(e){console.warn('[GexFlow] limpeza de usuários de outra empresa:',e)}
+}
 function mergeUsuariosCache(usersToMerge=[]){
-  const merged=dedupeUsuariosList([...(DB.get('usuarios')||[]),...(usersToMerge||[])],{keepLegacy:false});
+  const merged=dedupeUsuariosList([...(DB.get('usuarios')||[]),...(usersToMerge||[])],{keepLegacy:false}).filter(gxUsuarioDaEmpresaAtual);
   DB.set('usuarios',merged,{skipCloud:true});
   return merged;
 }
@@ -4266,6 +4288,7 @@ async function gexResolveWorkspace(){
   }catch(e){ console.warn('[GexFlow] workspace do perfil:',e); }
   GEX_WORKSPACE_ID=ws;
   GEX_WORKSPACE_NAME=nome;
+  gxPurgarUsuariosOutraEmpresa();
   try{
     const roleEl=document.getElementById('sb-user-role');
     if(roleEl && nome && roleEl.textContent.indexOf(nome)<0)roleEl.textContent=roleEl.textContent+' · '+nome;
