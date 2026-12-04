@@ -2359,7 +2359,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 04.12a</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 04.12b</span></div>
   </div>
 </aside>
 
@@ -19759,6 +19759,26 @@ function gxCaixaSecHtml(l){
     <div class="deal-val-big" style="color:${v?'#0EA5E9':'var(--light,#94A3B8)'}">${fmtBRL(v)}</div>
     <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${v?`Recebido em ${dt}${pc!=null?` · ${pc}% do valor do negócio`:''}`:'Quanto já entrou no caixa (ex.: Pix na hora do fechamento)'}</div></div>`;
 }
+// ── FORMA DE PAGAMENTO DA VENDA (04/12/2026): base da comissão do Comercial.
+// À vista → regra atual (% sobre o valor). Boleto parcelado → % (padrão 10%) só da 1ª mensalidade,
+// e 1ª mensalidade = (valor da venda − caixa coletado) ÷ nº de parcelas. Campos: formaPagamento ('avista'|'boleto'), parcelasBoleto.
+function gxMensalidadeBoleto(l){const n=+l.parcelasBoleto||0;if(!n)return null;return Math.max(0,((+l.valor||0)-(+l.caixaColetado||0))/n)}
+function gxPagtoSecHtml(l){
+  const f=l.formaPagamento||'',n=+l.parcelasBoleto||0,mens=gxMensalidadeBoleto(l);
+  const ic='<svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M10 9v6M13 9v6M16 9v6"/></svg>';
+  const sel=`<select class="form-input" style="margin-top:4px" onchange="gxPagtoSet('formaPagamento',this.value)"><option value="" ${!f?'selected':''}>Não informado</option><option value="avista" ${f==='avista'?'selected':''}>À vista (Pix, cartão, transferência)</option><option value="boleto" ${f==='boleto'?'selected':''}>Boleto parcelado (mensalidades)</option></select>`;
+  const parc=f==='boleto'?`<label style="font-size:11px;font-weight:700;color:var(--muted);display:block;margin-top:8px">Nº de parcelas no boleto<input class="form-input" type="number" min="1" max="60" step="1" value="${n||''}" placeholder="Ex.: 12" style="margin-top:4px" onchange="gxPagtoSet('parcelasBoleto',this.value)"></label>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5">${mens!=null?`1ª mensalidade: <b style="color:var(--text)">${fmtBRL(mens)}</b> = (${fmtBRL(+l.valor||0)} − ${fmtBRL(+l.caixaColetado||0)} de caixa) ÷ ${n}`:'Informe o nº de parcelas para calcular a 1ª mensalidade.'}</div>`:'';
+  const regra=f==='boleto'?'Comissão: % da 1ª mensalidade (regra do Comercial).':f==='avista'?'Comissão: regra atual (% sobre o valor da venda).':'Sem a forma de pagamento, a comissão conta como à vista.';
+  return `<div class="sb-section"><div class="sb-sec-title">${ic}Forma de pagamento</div>${sel}${parc}<div style="font-size:11px;color:var(--muted);margin-top:6px">${regra}</div></div>`;
+}
+window.gxPagtoSet=function(campo,val){
+  const l=DB.find('leads',currentDealId);if(!l)return;
+  const patch=campo==='parcelasBoleto'?{parcelasBoleto:Math.max(0,Math.min(60,Math.round(+val||0)))}:{formaPagamento:val==='boleto'||val==='avista'?val:''};
+  DB.update('leads',l.id,{...patch,updatedAt:new Date().toISOString()});
+  try{renderDealSidebar()}catch(e){}
+  toast('Forma de pagamento salva ✓','#10B981');
+};
 function gxCaixaNum(raw){let t=String(raw||'').replace(/[R$\s]/g,'');if(!t)return 0;
   if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');
   const n=parseFloat(t);return isFinite(n)?Math.round(n*100)/100:0}
@@ -19805,6 +19825,7 @@ function renderDealSidebar(){
     </div>
     ${typeof gxLigSecHtml==='function'?gxLigSecHtml(l):''}
     ${gxCaixaSecHtml(l)}
+    ${gxPagtoSecHtml(l)}
     <div class="sb-section">
       <div class="sb-sec-title"><svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Dados do negócio</div>
       <div class="sb-field"><span class="sb-field-lbl">Estágio</span><span class="sb-field-val">${badge(l.estagio)}</span></div>
@@ -30498,7 +30519,10 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
         const dt=l.dataFechamento||l.wonAt||l.closedAt;if(!noPeriodo(dt,m))return false;
         let ok=[];try{ok=[getLeadOwnerId(l),getLeadOwnerEmail(l),getLeadOwnerName(l)]}catch(e){ok=[l.ownerId,l.ownerEmail,l.ownerName,l.responsavel]}
         return ok.map(norm).some(k=>k&&keys.includes(k));
-      }).map(l=>{let v=0;try{v=getOpportunityValue(l)}catch(e){v=+l.valor||0}return {id:'a_'+l.id,texto:l.empresa||l.nome||'Negócio',qtd:v,em:l.dataFechamento||l.wonAt||'',onde:'Pipeline'}});
+      }).map(l=>{let v=0;try{v=getOpportunityValue(l)}catch(e){v=+l.valor||0}
+        const forma=l.formaPagamento||'',parc=+l.parcelasBoleto||0,mens=forma==='boleto'&&parc?Math.max(0,(v-(+l.caixaColetado||0))/parc):null;
+        return {id:'a_'+l.id,texto:l.empresa||l.nome||'Negócio',qtd:v,em:l.dataFechamento||l.wonAt||'',forma,parc,mens,
+          onde:forma==='boleto'?(mens!=null?`Boleto ${parc}x · 1ª mensalidade ${BRL(mens)}`:'Boleto · falta o nº de parcelas'):forma==='avista'?'À vista':'Pipeline · forma de pagamento não informada'}});
     }
     return [];
   }
@@ -30511,7 +30535,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     const alvo=INDICADORES[m.indicador]?.fixo?carteiraTrf(m).length*2:(+m.alvo||0);
     const pct=alvo>0?(realizado/alvo)*100:0;
     const regra=regraDe(m);
-    const com=comissao(regra,realizado,pct,INDICADORES[m.indicador]?.un,m);
+    const com=comissao(regra,realizado,pct,INDICADORES[m.indicador]?.un,m,m.indicador==='vendas'?{auto,manual}:null);
     const eficiencia=Math.round(pct);
     // Bônus extra (04/12/2026): lançado por Fundador/Adm Gerente na meta, soma no total da comissão.
     const bonus=(m.bonus||[]).reduce((t,b)=>t+(+b.valor||0),0);
@@ -30566,7 +30590,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     });
   }
   // Comissão conforme o tipo de regra
-  function comissao(r,realizado,pct,un,m){
+  function comissao(r,realizado,pct,un,m,vendas){
     if(!r)return {valor:0,txt:'Sem regra de comissão'};
     if(r.tipo==='carteira'){
       const cart=carteira(r.squads,m);
@@ -30595,6 +30619,18 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     if(pct<gatilho)return {valor:0,txt:`Começa a ganhar com ${gatilho}% da meta`};
     if(r.tipo==='percentual'){
       const taxa=pct>=100&&+r.pctAcima?+r.pctAcima:(+r.pct||0);
+      // Comercial (04/12/2026): venda no boleto paga só % da 1ª mensalidade; à vista (e não informado) segue a regra atual.
+      if(vendas&&r.area==='comercial'){
+        const pb=r.pctBoleto!=null&&r.pctBoleto!==''?+r.pctBoleto:10;
+        const bol=vendas.auto.filter(i=>i.forma==='boleto'),vista=vendas.auto.filter(i=>i.forma!=='boleto');
+        const baseVista=vista.reduce((a,i)=>a+(+i.qtd||0),0)+vendas.manual.reduce((a,i)=>a+(+i.qtd||1),0);
+        const somaMens=bol.reduce((a,i)=>a+(i.mens||0),0),semParc=bol.filter(i=>i.mens==null).length;
+        const vVista=baseVista*taxa/100,vBol=somaMens*pb/100;
+        const partes=[`${NUM(taxa)}% de ${BRL(baseVista)} à vista${pct>=100&&+r.pctAcima?' (taxa de meta batida)':''}`];
+        const nb=bol.length-semParc;if(nb)partes.push(`${NUM(pb)}% de ${BRL(somaMens)} (1ª mensalidade de ${nb} venda${nb>1?'s':''} no boleto)`);
+        if(semParc)partes.push(`${semParc} boleto${semParc>1?'s':''} sem nº de parcelas (não conta)`);
+        return {valor:vVista+vBol,txt:partes.join(' + ')};
+      }
       return {valor:realizado*taxa/100,txt:`${NUM(taxa)}% de ${BRL(realizado)}${pct>=100&&+r.pctAcima?' (taxa de meta batida)':''}`};
     }
     if(r.tipo==='unidade'){
@@ -31198,7 +31234,8 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     }else if(r.tipo==='percentual'){
       corpo=`<div class="mt-form"><label class="mt-fld"><span>% sobre o valor realizado</span><input class="mt-in" type="number" min="0" step="0.1" value="${E(r.pct)}" oninput="mtRgIn('${r.id}','pct',0,0,this.value)"></label>
         <label class="mt-fld"><span>% quando bate a meta</span><input class="mt-in" type="number" min="0" step="0.1" value="${E(r.pctAcima||'')}" placeholder="igual" oninput="mtRgIn('${r.id}','pctAcima',0,0,this.value)"><small>Vale sobre tudo ao passar de 100%</small></label>
-        <label class="mt-fld"><span>Começa a ganhar a partir de</span><input class="mt-in" type="number" min="0" step="1" value="${E(r.minPct||0)}" oninput="mtRgIn('${r.id}','minPct',0,0,this.value)"><small>% da meta (0 = desde o 1º real)</small></label></div>`;
+        <label class="mt-fld"><span>Começa a ganhar a partir de</span><input class="mt-in" type="number" min="0" step="1" value="${E(r.minPct||0)}" oninput="mtRgIn('${r.id}','minPct',0,0,this.value)"><small>% da meta (0 = desde o 1º real)</small></label>
+        ${r.area==='comercial'?`<label class="mt-fld"><span>Venda no boleto: % da 1ª mensalidade</span><input class="mt-in" type="number" min="0" step="0.5" value="${E(r.pctBoleto!=null&&r.pctBoleto!==''?r.pctBoleto:10)}" oninput="mtRgIn('${r.id}','pctBoleto',0,0,this.value)"><small>Boleto paga só isso. 1ª mensalidade = (valor − caixa coletado) ÷ parcelas. À vista segue os % acima.</small></label>`:''}</div>`;
     }else{
       corpo=`<div class="mt-form"><label class="mt-fld"><span>R$ por unidade entregue</span><input class="mt-in" type="number" min="0" step="0.01" value="${E(r.valorUnidade)}" oninput="mtRgIn('${r.id}','valorUnidade',0,0,this.value)"></label>
         <label class="mt-fld"><span>Bônus ao bater 100%</span><input class="mt-in" type="number" min="0" step="0.01" value="${E(r.bonusMeta||0)}" oninput="mtRgIn('${r.id}','bonusMeta',0,0,this.value)"></label>
