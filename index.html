@@ -2359,7 +2359,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 04.12c</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 04.12d</span></div>
   </div>
 </aside>
 
@@ -10359,6 +10359,17 @@ function sameSalesUser(a,b){
   return !!(ae&&be&&ae===be);
 }
 
+// 04/12/2026: lista de pessoas para escolher como responsável. Fundador/Adm veem todo mundo; Gex Parceiro (e a
+// equipe dele) só vê ele mesmo e os próprios sub-usuários — nunca as pessoas da empresa ou de outros parceiros.
+function gxUsuariosDaMinhaEquipe(){
+  const todos=(typeof getUsuariosForDisplay==='function'?getUsuariosForDisplay():DB.get('usuarios')||[])||[];
+  const r=resolveRole(sessionUser?.permissao||sessionUser?.cargo||'');
+  if(r!=='Gex Parceiro'&&r!=='Operador de Funil')return todos;
+  const me=String(sessionUser?.id||sessionUser?.supabaseId||'');
+  const chefe=r==='Gex Parceiro'?me:String(sessionUser?.parentPartnerId||sessionUser?.parent_partner_id||'');
+  return todos.filter(u=>{const id=String(u.supabaseId||u.id||''),id2=String(u.id||'');
+    return id===me||id2===me||id===chefe||id2===chefe||(chefe&&String(u.parentPartnerId||u.parent_partner_id||'')===chefe)});
+}
 function getVisibleSalesUsers(){
   const team=getCommercialTeamUsers();
   if(isSalesManagerView())return team;
@@ -22896,7 +22907,7 @@ ${gxlCloseScriptTag}`;
           <select class="gl-select" onchange="gxqSetR(${i},'op',this.value,true)">${GXQ_OPS.map(([k,t])=>`<option value="${k}" ${k===(r.op||'igual')?'selected':''}>${t}</option>`).join('')}</select>
           <button type="button" class="gl-btn sm danger" onclick="gxqDelR(${i})">Remover</button>
         </div>${valHtml}</div>`}).join('');
-    const users=(typeof getUsuariosForDisplay==='function'?getUsuariosForDisplay():DB.get('usuarios')||[]).filter(u=>(u.status||'Ativo')==='Ativo'&&!(typeof isExternalPartnerRole==='function'&&isExternalPartnerRole(u.permissao||u.cargo)&&String(u.id)!==String(sessionUser?.id)));
+    const users=(typeof gxUsuariosDaMinhaEquipe==='function'?gxUsuariosDaMinhaEquipe():(typeof getUsuariosForDisplay==='function'?getUsuariosForDisplay():DB.get('usuarios')||[])).filter(u=>(u.status||'Ativo')==='Ativo'&&!(typeof isExternalPartnerRole==='function'&&isExternalPartnerRole(u.permissao||u.cargo)&&String(u.id)!==String(sessionUser?.id)));
     const fun=availableFunnels().find(x=>x.id===(q.ativo&&q.destinoSim?.funnelId?q.destinoSim.funnelId:document.getElementById('gl-funnel')?.value));
     return `<div class="gl-panel" id="gxq-qual"><h3>Qualificação (formulário condicionado)</h3><p>Se as respostas baterem com o critério, o lead vai para um lugar; se não, para outro. Quem preenche não vê o critério.</p>
       <div class="gl-toggle-line" style="border-top:0;padding-top:0"><span>Usar qualificação neste formulário</span><label class="gl-switch"><input type="checkbox" ${q.ativo?'checked':''} onchange="gxqS().q.ativo=this.checked;gxqPaint()"><i></i></label></div>
@@ -23921,7 +23932,7 @@ ${gxlCloseScriptTag}`;
     </div>
     <div class="gl-panel" id="auto-default-owner-panel" style="${gAvisoResp?'':'display:none'}">
       <h3>Responsável padrão</h3><p>Se o lead chegar nessa etapa SEM ninguém atribuído, o sistema já atribui automaticamente essa pessoa como responsável (ela passa a aparecer no card do Pipeline, entra na performance dela, e é pra ela que o aviso de WhatsApp vai) — em vez de precisar atribuir na mão toda vez.</p>
-      <div class="gl-grid"><label class="gl-field full"><span>Atribuir automaticamente para</span><select class="gl-select" id="auto-default-owner">${(()=>{const users=(typeof getUsuariosForDisplay==='function'?getUsuariosForDisplay():DB.get('usuarios')||[]).filter(u=>(u.status||'Ativo')==='Ativo');return `<option value="">Não atribuir — só avisar quem já é responsável</option>`+users.map(u=>{const uid2=String((typeof isUuidLike==='function'&&isUuidLike(u.supabaseId)&&u.supabaseId)||u.id||'');return `<option value="${esc(uid2)}" data-nome="${esc(u.nome||'')}" data-email="${esc(normalizeLoginEmail(u.email||''))}" ${d.responsavelPadraoId===uid2?'selected':''}>${esc(u.nome||u.email||'Usuário')} · ${esc(resolveRole(u.permissao||u.cargo||'Colaborador'))}</option>`}).join('')})()}</select></label></div>
+      <div class="gl-grid"><label class="gl-field full"><span>Atribuir automaticamente para</span><select class="gl-select" id="auto-default-owner">${(()=>{const users=(typeof gxUsuariosDaMinhaEquipe==='function'?gxUsuariosDaMinhaEquipe():(typeof getUsuariosForDisplay==='function'?getUsuariosForDisplay():DB.get('usuarios')||[])).filter(u=>(u.status||'Ativo')==='Ativo');return `<option value="">Não atribuir — só avisar quem já é responsável</option>`+users.map(u=>{const uid2=String((typeof isUuidLike==='function'&&isUuidLike(u.supabaseId)&&u.supabaseId)||u.id||'');return `<option value="${esc(uid2)}" data-nome="${esc(u.nome||'')}" data-email="${esc(normalizeLoginEmail(u.email||''))}" ${d.responsavelPadraoId===uid2?'selected':''}>${esc(u.nome||u.email||'Usuário')} · ${esc(resolveRole(u.permissao||u.cargo||'Colaborador'))}</option>`}).join('')})()}</select></label></div>
     </div>
     <div class="gl-panel" id="auto-anexo-panel" style="${gAtivEtapa?'':'display:none'}">
       <h3>Observação a anexar</h3><p>Esse texto é adicionado automaticamente na descrição do lead assim que ele chega na etapa escolhida. Use <code>{{nome}}</code> se quiser.</p>
