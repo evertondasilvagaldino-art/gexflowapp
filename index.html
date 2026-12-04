@@ -2359,7 +2359,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 04.12b</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 04.12c</span></div>
   </div>
 </aside>
 
@@ -29653,6 +29653,15 @@ html body .sidebar .gxc-btn{margin-top:8px}
 .gxc-fab.has{animation:gxcFabBlink 1s steps(1,end) infinite}
 @keyframes gxcFabBlink{0%{background:#FACC15;color:#1A1A2E}50%{background:#7C3AED;color:#fff}}
 .gxc-fab.up{bottom:92px}
+.gxc-fab .gxc-min{position:absolute;top:-7px;left:-7px;width:22px;height:22px;border-radius:999px;background:#fff;color:#5B21B6;border:1px solid #DDD6FE;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;line-height:1;opacity:0;transition:opacity .15s;box-shadow:0 2px 6px rgba(15,23,42,.18)}
+.gxc-fab:hover .gxc-min,.gxc-fab:focus-visible .gxc-min{opacity:1}
+@media (hover:none){.gxc-fab .gxc-min{opacity:1}}
+.gxc-fab.mini{right:0;bottom:120px;height:44px;min-width:0;width:38px;padding:0 0 0 11px;border-radius:12px 0 0 12px;gap:0;box-shadow:0 4px 14px rgba(124,58,237,.35)}
+.gxc-fab.mini:hover{transform:translateX(-3px)}
+.gxc-fab.mini .gxc-lbl,.gxc-fab.mini .gxc-on,.gxc-fab.mini .gxc-min{display:none}
+.gxc-fab.mini svg{width:17px;height:17px}
+.gxc-fab.mini .gxc-badge{top:-8px;right:auto;left:-8px}
+.gxc-fab.mini.has{animation:none}
 body.gxc-open .gxc-fab,body.gxc-open .gxw-fab,body.gxc-open .gxw-popup{display:none!important}
 @media (max-width:700px){.gxc-fab{right:14px;bottom:14px;padding:0;width:54px;height:54px;justify-content:center}.gxc-fab .gxc-lbl,.gxc-fab .gxc-on{display:none}.gxc-fab.up{bottom:84px}}
 @media (prefers-reduced-motion:reduce){.gxc-fab{transition:none}}
@@ -29909,8 +29918,14 @@ body.gxc-shake{animation:gxcShake .8s cubic-bezier(.36,.07,.19,.97)}
   function fabMount(){
     let b=document.getElementById('gxc-btn');
     if(!b){b=document.createElement('button');b.type='button';b.id='gxc-btn';b.className='gxc-fab';b.setAttribute('aria-label','Chat da equipe');
-      b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="gxc-lbl">Chat</span><span class="gxc-on" id="gxc-on"></span><span class="gxc-badge">0</span>';
-      b.addEventListener('click',e=>gxChatToggle(e));document.body.appendChild(b)}
+      b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="gxc-lbl">Chat</span><span class="gxc-on" id="gxc-on"></span><span class="gxc-badge">0</span><span class="gxc-min" title="Minimizar" aria-label="Minimizar chat">–</span>';
+      // Minimizar (04/12/2026): vira uma aba pequena no canto da tela; um clique nela volta ao normal. Lembra a escolha neste navegador.
+      b.addEventListener('click',e=>{
+        if(e.target.closest('.gxc-min')){e.stopPropagation();b.classList.add('mini');try{localStorage.setItem('gx2_chat_mini','1')}catch(_){}b.title='Mostrar o chat';return}
+        if(b.classList.contains('mini')){e.stopPropagation();b.classList.remove('mini');try{localStorage.removeItem('gx2_chat_mini')}catch(_){}paintBtn();return}
+        gxChatToggle(e)});
+      try{if(localStorage.getItem('gx2_chat_mini')==='1')b.classList.add('mini')}catch(_){}
+      document.body.appendChild(b)}
     b.classList.add('show');
   }
   function paintBtn(){
