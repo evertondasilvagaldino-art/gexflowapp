@@ -2359,7 +2359,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 02.12f</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 04.12a</span></div>
   </div>
 </aside>
 
@@ -30513,7 +30513,9 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     const regra=regraDe(m);
     const com=comissao(regra,realizado,pct,INDICADORES[m.indicador]?.un,m);
     const eficiencia=Math.round(pct);
-    return {realizado,alvo,pct,comissao:com.valor,comissaoTxt:com.txt,regraId:regra?.id||'',eficiencia,auto,fechado:false,carteiraBase:com.base,carteiraN:com.nCli,regraTipo:regra?.tipo||''};
+    // Bônus extra (04/12/2026): lançado por Fundador/Adm Gerente na meta, soma no total da comissão.
+    const bonus=(m.bonus||[]).reduce((t,b)=>t+(+b.valor||0),0);
+    return {realizado,alvo,pct,comissao:com.valor+bonus,comissaoRegra:com.valor,bonus,comissaoTxt:com.txt+(bonus?` + bônus de ${BRL(bonus)}`:''),regraId:regra?.id||'',eficiencia,auto,fechado:false,carteiraBase:com.base,carteiraN:com.nCli,regraTipo:regra?.tipo||''};
   }
   function regraDe(m){
     const rs=regras().filter(r=>r.ativo!==false);
@@ -30918,6 +30920,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
           <div><span>Status</span><b style="font-size:14px;margin-top:6px"><span class="mt-st ${st.k}">${st.n}</span></b><small>Esperado até hoje: ${Math.round(ritmoMeta(m))}% do período</small></div>
           <div><span>Como é contado</span><b style="font-size:13.5px">${ind.fixo?'Carteira de clientes':ind.auto&&m.contarAuto!==false?'Automático + itens':'Itens lançados'}</b><small>${ind.auto&&m.contarAuto!==false?E(ind.autoTxt):'Marque cada entrega na lista abaixo'}</small></div>
         </div>
+        ${g?bonusSec(m,c):''}
         ${ind.fixo?trfTabela(m,c,pode,g):''}
         ${ind.fixo?'':secoesItens(m,c,pode,ind)}
         ${c.regraTipo==='carteira'&&g&&!ind.fixo&&role(sessionUser)==='Fundador'?carteiraDetalhe(m,c):''}
@@ -30934,6 +30937,47 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     if(c.fechado)return 'Comissão do mês fechada';
     return c.comissao>0?'Sobe conforme as entregas do mês':'Começa a subir com as primeiras entregas';
   }
+  // ── Bônus extra (só Fundador/Adm Gerente veem e lançam) ──
+  function bonusSec(m,c){
+    const bs=m.bonus||[];const tot=bs.reduce((t,b)=>t+(+b.valor||0),0);
+    const pode=!m.fechamento;
+    const dt=v=>{try{return new Date(v).toLocaleDateString('pt-BR')}catch(e){return ''}};
+    return `<div class="mt-sec"><h4>Bônus extra${tot?` · ${BRL(tot)}`:''}</h4><div class="mt-chk">
+      <div class="mt-chk-h"><span>Soma no total da comissão${c.fechado?'':` (regra: ${BRL(c.comissaoRegra??c.comissao)} + bônus: ${BRL(tot)} = ${BRL(c.comissao)})`}</span><span style="font-weight:600;color:var(--mt-mu)">Visível só para Fundador e Adm</span></div>
+      ${bs.length?bs.map(b=>`<div class="mt-it" style="align-items:flex-start;gap:10px"><span class="t" style="min-width:0">${E(b.motivo||'Bônus')}<span class="by" style="display:block">${E(b.por||'')}${b.em?' · '+dt(b.em):''}${b.anexo?` · <a href="#" onclick="mtBonusVer('${m.id}','${b.id}');return false" style="color:#7C3AED;font-weight:700">ver anexo</a>`:''}</span></span><span class="q" style="white-space:nowrap">${BRL(b.valor)}${pode?` <button type="button" class="mt-btn" style="height:26px;padding:0 8px;font-size:11px;margin-left:6px;color:#B42318" onclick="mtBonusDel('${m.id}','${b.id}')">Remover</button>`:''}</span></div>`).join(''):'<div class="mt-note" style="margin:4px 0">Nenhum bônus lançado.</div>'}
+      ${pode?`<div class="mt-add" style="flex-wrap:wrap;gap:8px;margin-top:8px"><input class="mt-in" id="mt-bn-v" style="width:140px" type="text" inputmode="decimal" data-moeda="1" oninput="mtMoeda(this)" placeholder="R$ 0,00"><input class="mt-in" id="mt-bn-m" style="flex:1;min-width:200px" placeholder="Motivo do bônus (ex.: campanha de Black Friday)" maxlength="200"><label class="mt-btn" style="cursor:pointer;display:inline-flex;align-items:center">${'Anexo (opcional)'}<input type="file" id="mt-bn-f" accept="image/*,application/pdf" style="display:none" onchange="document.getElementById('mt-bn-fn').textContent=this.files[0]?this.files[0].name:''"></label><span id="mt-bn-fn" style="font-size:11.5px;color:var(--mt-mu);align-self:center"></span><button type="button" class="mt-btn pri" onclick="mtBonusAdd('${m.id}')">Adicionar bônus</button></div>`:'<div class="mt-note">Mês fechado: o bônus já está somado no valor congelado.</div>'}
+    </div></div>`;
+  }
+  window.mtBonusAdd=async function(mid){
+    if(!gestor())return;const m=meta(mid);if(!m||m.fechamento)return;
+    const v=lerValor(document.getElementById('mt-bn-v')?.value),mot=String(document.getElementById('mt-bn-m')?.value||'').trim();
+    if(!(v>0)){toast('Informe o valor do bônus','#EF4444');return}
+    if(!mot){toast('Escreva o motivo do bônus','#EF4444');document.getElementById('mt-bn-m')?.focus();return}
+    const f=document.getElementById('mt-bn-f')?.files?.[0];let anexo=null;
+    if(f){
+      const c=(typeof supabaseClient!=='undefined')?supabaseClient:null;if(!c){toast('Abra o sistema publicado para anexar arquivo','#F59E0B');return}
+      if(f.size>10*1024*1024){toast('Anexo acima de 10 MB','#EF4444');return}
+      const safe=String(f.name||'anexo').normalize('NFD').replace(/[^\w.\-]+/g,'_').slice(-60);
+      const path=`${(typeof GEX_WORKSPACE_ID!=='undefined'&&GEX_WORKSPACE_ID)||'gex_company'}/metas/${mid}/bonus/${Date.now().toString(36)}_${safe}`;
+      toast('Enviando anexo…','#7C3AED');
+      const {error}=await c.storage.from('op-anexos').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});
+      if(error){console.warn(error);toast('Não foi possível enviar o anexo','#EF4444');return}
+      anexo={path,nome:f.name};
+    }
+    const b={id:uidm(),valor:Math.round(v*100)/100,motivo:mot.slice(0,200),anexo,por:sessionUser?.nome||'',porId:sessionUser?.id||'',em:new Date().toISOString()};
+    DB.update('metas',mid,{bonus:[...(meta(mid).bonus||[]),b]});
+    toast(`Bônus de ${BRL(b.valor)} adicionado ✓`,'#10B981');desenharDetalhe();listaDepois();
+  };
+  window.mtBonusDel=async function(mid,bid){
+    if(!gestor())return;const m=meta(mid);if(!m||m.fechamento)return;const b=(m.bonus||[]).find(x=>x.id===bid);if(!b)return;
+    if(!await gxConfirm({title:'Remover bônus?',message:`${b.motivo||'Bônus'} · ${BRL(b.valor)}`,okText:'Remover',cancelText:'Cancelar'}))return;
+    DB.update('metas',mid,{bonus:(m.bonus||[]).filter(x=>x.id!==bid)});toast('Bônus removido','#6B7280');desenharDetalhe();listaDepois();
+  };
+  window.mtBonusVer=async function(mid,bid){
+    if(!gestor())return;const b=((meta(mid)||{}).bonus||[]).find(x=>x.id===bid);if(!b?.anexo?.path)return;
+    const c=(typeof supabaseClient!=='undefined')?supabaseClient:null;if(!c){toast('Abra o sistema publicado para ver o anexo','#F59E0B');return}
+    const {data}=await c.storage.from('op-anexos').createSignedUrl(b.anexo.path,300);if(data?.signedUrl)window.open(data.signedUrl,'_blank','noopener');else toast('Não foi possível abrir o anexo','#EF4444');
+  };
   function carteiraDetalhe(m,c){
     const r=regras().find(x=>x.id===c.regraId);
     const cart=c.fechado?null:carteira(r?.squads,m);
