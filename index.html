@@ -2359,7 +2359,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 04.12e</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 04.12f</span></div>
   </div>
 </aside>
 
@@ -16513,7 +16513,9 @@ function _normalizeFunnel(f,idx=0){
     id:f.id||'funnel_'+uid(),
     name,
     description:f.description||f.desc||'',
-    isDefault:!!f.isDefault,
+    // 04/12/2026: só o funil da empresa (sem dono) pode ser o padrão. Funis pessoais/de parceiro marcados como
+    // padrão faziam os leads de funis excluídos irem parar neles (ex.: 112 leads no Funil de LRS).
+    isDefault:!!f.isDefault&&(String(f.id||'')==='funnel_default'||!String(f.createdBy||'')),
     isArchived:!!f.isArchived,
     // IMPORTANTE: preservar quem é "dono" do funil (createdBy/createdByEmail).
     // Sem isso, toda vez que ensureDefaultCommercialFunnel() roda (o que
@@ -16612,8 +16614,9 @@ function ensureDefaultCommercialFunnel(){
   }
 
   if(!funnels.some(f=>f.isDefault&&!f.isArchived)){
-    funnels[0].isDefault=true;
-    changed=true;
+    // Nunca promove um funil pessoal/de parceiro a padrão (ver _normalizeFunnel).
+    const cand=funnels.find(f=>!f.isArchived&&String(f.id)==='funnel_default')||funnels.find(f=>!f.isArchived&&!String(f.createdBy||''));
+    if(cand){cand.isDefault=true;changed=true;}
   }
 
   // Garante que todo funil tenha etapas válidas
@@ -17864,7 +17867,9 @@ function deleteArchivedFunnel(funnelId,opts={}){
     }
   }
 
-  const defaultFunnel=funnels.find(f=>f.isDefault&&!f.isArchived) || funnels.find(f=>!f.isArchived&&f.id!==funnelId);
+  const defaultFunnel=funnels.find(f=>String(f.id)==='funnel_default'&&!f.isArchived&&f.id!==funnelId)
+    || funnels.find(f=>f.isDefault&&!f.isArchived&&!String(f.createdBy||'')&&f.id!==funnelId)
+    || funnels.find(f=>f.isDefault&&!f.isArchived&&f.id!==funnelId);
   if(!defaultFunnel){
     toast('Crie ou restaure um funil ativo antes de excluir este funil','#EF4444');
     return;
