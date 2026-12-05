@@ -2366,7 +2366,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12g</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12h</span></div>
   </div>
 </aside>
 
@@ -34723,7 +34723,8 @@ body.gx-app #welcome-sub{font-size:13px!important}
 body.gx-app #dash-filter-bar{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;padding:10px!important;margin-bottom:12px!important}
 body.gx-app #dash-filter-bar>select{width:100%!important;max-width:none!important;min-width:0!important;height:40px}
 body.gx-app #dash-filter-bar #dash-quick{grid-column:1/-1;display:flex!important;width:100%}
-body.gx-app #dash-filter-bar #dash-quick .gx-qchip{flex:1}
+body.gx-app #dash-filter-bar #dash-quick .gx-qchip{flex:1;min-width:0;padding-left:4px!important;padding-right:4px!important;font-size:13px!important;white-space:nowrap}
+body.gx-app #dash-filter-bar #dash-quick{box-sizing:border-box;min-width:0;overflow:hidden;margin:0!important;max-width:100%!important}
 body.gx-app #dash-filter-bar #dash-funil,body.gx-app #dash-filter-bar #dash-resp{grid-column:auto}
 body.gx-app .gxb-kpis{grid-template-columns:1fr 1fr!important;gap:10px!important}
 body.gx-app .gxb-card{padding:13px!important;border-radius:14px!important}
@@ -34835,7 +34836,6 @@ body.gx-app #toast{left:12px!important;right:12px!important;bottom:calc(84px + e
   <button type="button" data-t="pipeline" onclick="gxAppTab('pipeline')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Comercial</button>
   <button type="button" data-t="tarefas" onclick="gxAppTab('tarefas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tarefas</button>
   <button type="button" data-t="metas" onclick="gxAppTab('metas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Metas</button>
-  <button type="button" data-t="menu" onclick="gxAppTab('menu')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button>
 </nav>
 <button type="button" id="gx-fab" aria-label="Novo lead" onclick="gxAppNovoLead()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <script>
