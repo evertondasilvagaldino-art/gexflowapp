@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gex Flow</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#7C3AED">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GexFlow">
 <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
 <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=2">
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
@@ -2359,7 +2366,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12b</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12c</span></div>
   </div>
 </aside>
 
@@ -29518,7 +29525,7 @@ html[data-theme="dark"] .gx-age-avg.ok{color:#6EE7B7}html[data-theme="dark"] .gx
   function panelHtml(){
     const list=mine().filter(n=>tab==='todas'||!n.lida).slice(0,80);
     const un=mine().filter(n=>!n.lida).length;
-    return `<div class="gxn-head"><h3>Notificações</h3><span class="sp"></span>${un?`<button class="gxn-lnk" onclick="gxNotifReadAll()">Marcar todas como lidas</button>`:''}</div>
+    return `<div class="gxn-head"><h3>Notificações</h3><span class="sp"></span>${un?`<button class="gxn-lnk" onclick="gxNotifReadAll()">Marcar todas como lidas</button>`:''}</div>${typeof window.gxPushBarHtml==='function'?window.gxPushBarHtml():''}
       <div class="gxn-tabs"><button class="gxn-tab ${tab==='todas'?'on':''}" onclick="gxNotifTab('todas')">Todas</button><button class="gxn-tab ${tab==='nao'?'on':''}" onclick="gxNotifTab('nao')">Não lidas${un?` (${un})`:''}</button></div>
       <div class="gxn-list">${list.length?list.map(n=>`<div class="gxn-it ${n.lida?'read':''}" onclick="gxNotifOpen('${n.id}')"><span class="gxn-ic ${CLS[n.tipo]||''}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[n.tipo]||ICO.info}</svg></span><div style="min-width:0"><div class="gxn-t"><b>${esc(n.titulo)}</b></div>${n.texto?`<div class="gxn-x">${esc(n.texto)}</div>`:''}<div class="gxn-d">${ago(n.criadoEm)}</div></div><span class="gxn-dot"></span></div>`).join(''):`<div class="gxn-empty">${tab==='nao'?'Tudo lido por aqui.':'Nenhuma notificação ainda. Quando alguém te atribuir uma tarefa, te mencionar ou passar um lead para você, aparece aqui.'}</div>`}</div>`;
   }
@@ -29528,6 +29535,7 @@ html[data-theme="dark"] .gx-age-avg.ok{color:#6EE7B7}html[data-theme="dark"] .gx
     if(!bell||!el)return;
     const r=bell.getBoundingClientRect();
     el.style.left='';el.style.right='';
+    if(window.innerWidth<=700){el.style.left='12px';el.style.top=(r.bottom+8)+'px';return} // celular: painel na largura da tela
     if(r.left<window.innerWidth/2&&window.innerWidth>700){
       // sino da lateral: abre ao lado, alinhado com o sino
       const sb=bell.closest('.sidebar');el.style.left=((sb?sb.getBoundingClientRect().right:r.right)+10)+'px';
@@ -34596,5 +34604,84 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
 .gx-sdr-t td{padding:9px 10px;border-top:1px solid var(--border,#E5E7EB)}
 .gx-sdr-t small{color:var(--muted,#64748B)}
 </style>
+
+<style>
+.gxp-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--g-line,var(--border,#E5E7EB));background:rgba(124,58,237,.06);font-size:12.5px;line-height:1.35}
+.gxp-bar .gxp-tx{flex:1;min-width:0}
+.gxp-bar b{font-weight:700}
+.gxp-bar .gxp-btn{flex:none;border:0;border-radius:9px;padding:7px 11px;background:#7C3AED;color:#fff;font:600 12.5px inherit;font-family:inherit;cursor:pointer}
+.gxp-bar .gxp-btn.sec{background:transparent;color:inherit;border:1px solid var(--g-line,var(--border,#D1D5DB))}
+.gxp-bar.ok{background:rgba(22,163,74,.08)}
+.gxp-bar.warn{background:rgba(234,88,12,.08)}
+</style>
+<script>
+/* 05.12c — GexFlow como app no celular + notificações push (tudo que vai pro sino) */
+(function(){
+  const VAPID='BFyYwyGLvOPJdoahWgrxDg4Z0mVrcVRxx57oQQBhnaRQyMFcDmpspEYnYXdbVSS-p7Abltt8SmyFrnpxHuEh7Y4';
+  const temSW='serviceWorker' in navigator, temPush=temSW&&'PushManager' in window&&'Notification' in window;
+  const ua=navigator.userAgent||'';
+  const ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const instalado=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  let estado='?', reg=null;
+  function b64(u){const p='='.repeat((4-u.length%4)%4);const r=atob((u+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
+  async function atualizarEstado(){
+    try{
+      if(!temPush){estado=ios&&!instalado()?'ios-instalar':'sem-suporte';return}
+      if(Notification.permission==='denied'){estado='bloqueado';return}
+      reg=reg||await navigator.serviceWorker.getRegistration('/');
+      const sub=reg&&await reg.pushManager.getSubscription();
+      estado=sub&&Notification.permission==='granted'?'ativo':'inativo';
+      if(estado==='ativo')salvar(sub).catch(()=>{});
+    }catch(e){estado='inativo'}
+  }
+  async function salvar(sub){
+    if(typeof supabaseClient==='undefined'||!supabaseClient)throw new Error('Sem conexão com o servidor.');
+    const {data:u}=await supabaseClient.auth.getUser();const uid=u&&u.user&&u.user.id;
+    if(!uid)throw new Error('Entre no sistema antes de ativar.');
+    const j=sub.toJSON();
+    const {error}=await supabaseClient.from('gex_push_subscriptions').upsert({user_id:uid,workspace_id:(typeof GEX_WORKSPACE_ID!=='undefined'?GEX_WORKSPACE_ID:'gex_company'),endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_agent:ua.slice(0,200)},{onConflict:'endpoint'});
+    if(error)throw error;
+  }
+  const repintar=()=>{const el=document.getElementById('gxn-panel');const bar=el&&el.querySelector('.gxp-bar');if(bar)bar.outerHTML=window.gxPushBarHtml()};
+  window.gxPushBarHtml=function(){
+    if(estado==='?'){atualizarEstado().then(repintar);return '<div class="gxp-bar" style="display:none"></div>'}
+    if(estado==='ativo')return `<div class="gxp-bar ok"><span class="gxp-tx"><b>Avisos no celular ligados</b> neste aparelho.</span><button class="gxp-btn sec" onclick="gxPushTeste()">Testar</button></div>`;
+    if(estado==='ios-instalar')return `<div class="gxp-bar"><span class="gxp-tx"><b>Quer receber no iPhone?</b> Toque em Compartilhar › <b>Adicionar à Tela de Início</b>, abra o GexFlow pelo ícone e ative aqui.</span></div>`;
+    if(estado==='bloqueado')return `<div class="gxp-bar warn"><span class="gxp-tx"><b>Avisos bloqueados</b> neste navegador. Libere em Configurações do site › Notificações e volte aqui.</span></div>`;
+    if(estado==='sem-suporte')return '<div class="gxp-bar" style="display:none"></div>';
+    return `<div class="gxp-bar"><span class="gxp-tx"><b>Receba no celular</b> tudo que chega no sino, em tempo real.</span><button class="gxp-btn" onclick="gxPushAtivar()">Ativar</button></div>`;
+  };
+  window.gxPushAtivar=async function(){
+    try{
+      if(!temPush)throw new Error(ios?'No iPhone, adicione o GexFlow à Tela de Início e abra por lá (iOS 16.4 ou mais novo).':'Este navegador não aceita notificações.');
+      const perm=await Notification.requestPermission();
+      if(perm!=='granted'){estado=perm==='denied'?'bloqueado':'inativo';repintar();return}
+      reg=reg||await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+      await navigator.serviceWorker.ready;
+      let sub=await reg.pushManager.getSubscription();
+      if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+      await salvar(sub);estado='ativo';repintar();
+      (window.gxAlert||alert)('Pronto! As notificações do sino agora chegam neste aparelho.');
+    }catch(e){console.warn('[GexFlow push]',e);(window.gxAlert||alert)('Não consegui ativar: '+(e&&e.message||e))}
+  };
+  window.gxPushTeste=async function(){
+    try{reg=reg||await navigator.serviceWorker.getRegistration('/');await reg.showNotification('GexFlow',{body:'Teste: é assim que os avisos vão aparecer.',icon:'/icon-192.png',badge:'/badge-96.png',tag:'gx-teste'})}
+    catch(e){(window.gxAlert||alert)('Não consegui mostrar o teste: '+(e&&e.message||e))}
+  };
+  // Abre a notificação tocada no celular
+  function abrirDeUrl(url){
+    try{const id=new URL(url,location.origin).searchParams.get('gxnotif');if(!id)return;
+      let n=0;const t=setInterval(()=>{n++;const ok=document.getElementById('login-screen');const logado=!ok||ok.style.display==='none'||!ok.offsetParent;
+        if(logado&&typeof window.gxNotifOpen==='function'){clearInterval(t);try{window.gxNotifOpen(id)}catch(e){}}
+        if(n>40)clearInterval(t)},500);
+    }catch(e){}
+  }
+  if(/[?&]gxnotif=/.test(location.search)){abrirDeUrl(location.href);try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  if(temSW){
+    navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.type==='gxnotif')abrirDeUrl(ev.data.url)});
+    window.addEventListener('load',()=>{if(/^https:/.test(location.protocol)||location.hostname==='localhost')navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(r=>{reg=r}).catch(e=>console.warn('[GexFlow] SW:',e))});
+  }
+})();
+</script>
 </body>
 </html>
