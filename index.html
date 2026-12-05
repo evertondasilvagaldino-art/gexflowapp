@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12p</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12q</span></div>
   </div>
 </aside>
 
@@ -8083,6 +8083,7 @@ async function saveModal(type,id=''){
         linkMeta:temCamposCarteira?v('f-link-meta'):(existente?.linkMeta||''),
         linkGoogleAds:temCamposCarteira?v('f-link-googleads'):(existente?.linkGoogleAds||''),
         linkGmn:temCamposCarteira?v('f-link-gmn'):(existente?.linkGmn||'')};
+      { const pe=document.getElementById('f-produtos'); obj.produtos=pe?[...pe.querySelectorAll('.gx-prodchip.on')].map(b=>b.dataset.v):(existente?.produtos||[]); } // 05.12q: produtos no lugar de squad
       if(!obj.nome){toast('Nome obrigatório','#EF4444');return}
       const statusAnterior=id?DB.find('clientes',id)?.status:'';
       // Saída = "Pediu para sair" ou "Inativo". Guarda a data da 1ª vez que saiu (usada na Análise de Churn);
@@ -8421,8 +8422,9 @@ function formCliente(d,contexto='full'){
       <select class="form-input" id="f-status"><option ${d?.status==='Em negociação'?'selected':''}>Em negociação</option><option ${d?.status==='Aguardando'?'selected':''}>Aguardando</option><option ${d?.status==='Ativo'?'selected':''}>Ativo</option><option ${d?.status==='Pediu para sair'?'selected':''}>Pediu para sair</option><option ${d?.status==='Lead'?'selected':''}>Lead</option><option ${d?.status==='Inativo'?'selected':''}>Inativo</option></select></div>
   </div>
   <div class="form-row">
-    <div class="form-group"><label class="form-label">Squads responsáveis (Ctrl/Cmd+clique para vários)</label>
-      <select class="form-input" id="f-squad" multiple size="3">${DB.get('squads').map(s=>`<option value="${escHtml(s.nome)}" ${clienteSquads(d).includes(s.nome)?'selected':''}>${escHtml(s.nome)}</option>`).join('')}</select>
+    <div class="form-group"><label class="form-label">Produtos contratados <span style="font-weight:500;color:var(--muted);font-size:11px">(toque para marcar)</span></label>
+      <input type="hidden" id="f-squad" value="${escHtml(d?.squad||'—')}">
+      <div id="f-produtos" class="gx-prodsel">${(()=>{const sel=Array.isArray(d?.produtos)?d.produtos:[];const lst=[...new Set([...getProdutos(),...sel])];return lst.map(pn=>`<button type="button" class="gx-prodchip ${sel.includes(pn)?'on':''}" data-v="${escHtml(pn)}" aria-pressed="${sel.includes(pn)?'true':'false'}" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))">${escHtml(pn)}</button>`).join('')||'<span style="font-size:12px;color:var(--muted)">Nenhum produto cadastrado. Cadastre em Comercial › Mais › Produtos.</span>'})()}</div>
     </div>
     <div>
       <div class="form-group"><label class="form-label">LTV</label><input class="form-input" id="f-ltv" placeholder="R$ 0,00" inputmode="decimal" oninput="this.value=gexMoneyFmt(this.value,false);gexClienteMrrAtualiza()" onblur="this.value=gexMoneyFmt(this.value,true);gexClienteMrrAtualiza()" value="${gexMoneyFmt(d?.ltv==='—'?'':d?.ltv,true)}"></div>
@@ -35255,6 +35257,14 @@ html[data-theme="dark"] .gxtf-ck{border-color:#5E5A74}
 #page-projetos .op-chip{font-size:12px!important}
 #page-projetos .op-top .btn{font-size:13.5px}
 #page-projetos label{font-size:13px!important}
+</style>
+
+<style id="gx-prodsel-css">
+.gx-prodsel{display:flex;flex-wrap:wrap;gap:6px;max-height:170px;overflow:auto;padding:2px}
+.gx-prodchip{border:1px solid var(--border,#E5E7EB);background:var(--card,#fff);color:var(--txt,#1A1A2E);border-radius:999px;padding:6px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.gx-prodchip:hover{border-color:#A78BFA}
+.gx-prodchip.on{background:#7C3AED!important;border-color:#7C3AED!important;color:#fff!important;opacity:1!important}
+.gx-prodchip.on::before{content:"✓ "}
 </style>
 </body>
 </html>
