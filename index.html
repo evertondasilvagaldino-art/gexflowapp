@@ -2366,7 +2366,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12f</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12g</span></div>
   </div>
 </aside>
 
@@ -4453,7 +4453,7 @@ function gexWriteLocalCollection(collection,value){
     // fica bloqueado por causa disso.
     console.warn(`[GexFlow] localStorage cheio ao salvar cache local de "${collection}":`,e);
     // Os dados continuam salvos no banco e na memória da aba; o aviso aparece no máximo uma vez por sessão.
-    if(!_gxQuotaAvisado){_gxQuotaAvisado=true;try{toast('Armazenamento local do navegador está cheio — seus dados estão salvos no banco normalmente.','#F59E0B')}catch(_e){}}
+    if(!_gxQuotaAvisado){_gxQuotaAvisado=true;if(window.matchMedia&&matchMedia('(max-width: 760px)').matches)return;try{toast('Armazenamento local do navegador está cheio — seus dados estão salvos no banco normalmente.','#F59E0B')}catch(_e){}}
   }
 }
 function gexNewLocalId(){
@@ -34810,6 +34810,20 @@ body.gx-app #com-tab-relatorio .grid-2,body.gx-app #com-tab-relatorio .grid-3,bo
 body.gx-app #page-metas .page-header,body.gx-app #page-metas [class*=head]{flex-wrap:wrap;gap:8px}
 /* Início: filtros mais curtos */
 body.gx-app #dash-filter-bar>select{padding-left:10px!important;padding-right:26px!important;font-size:15px!important}
+
+/* 05.12g: nada por baixo do relógio do iPhone (chat, janelas e detalhe) */
+body.gx-app .gxc-panel{width:100vw!important;padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important;box-sizing:border-box}
+body.gx-app .gxc-h{padding:10px 12px!important;min-height:56px}
+body.gx-app .gxc-ib{width:42px!important;height:42px!important;border-radius:12px!important}
+body.gx-app .gxc-ib svg{width:20px;height:20px}
+body.gx-app:has(.gxc-panel.open) #gx-tabbar,body.gx-app:has(.gxc-panel.open) #gx-fab,body.gx-app:has(.gxc-panel.open) .gxc-fab{display:none!important}
+body.gx-app .overlay,body.gx-app .fm-overlay,body.gx-app .task-edit-ov,body.gx-app .confirm-overlay,body.gx-app .op-ov,body.gx-app .rl-ov,body.gx-app .wg-ov,body.gx-app .gd-ov,body.gx-app .fx-ov,body.gx-app .gxwt-ov{padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important;box-sizing:border-box}
+body.gx-app .modal{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px)!important}
+body.gx-app .mt-dr{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;padding-bottom:env(safe-area-inset-bottom,0px)}
+body.gx-app .deal-ov{padding:0!important}
+body.gx-app .gxn-panel{max-height:calc(100dvh - 160px)!important}
+/* Avisos (toast) acima das abas, dentro da tela */
+body.gx-app #toast{left:12px!important;right:12px!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;max-width:none!important;width:auto!important}
 /* Aviso de versão nova */
 #gx-upd{display:none;position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:99980;background:#1E1B2E;color:#fff;border-radius:14px;padding:12px 14px;font:600 13.5px Inter,system-ui,sans-serif;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
 #gx-upd.on{display:flex}
