@@ -2359,7 +2359,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 04.12f</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12b</span></div>
   </div>
 </aside>
 
@@ -23483,10 +23483,20 @@ ${gxlCloseScriptTag}`;
   function automacoesManagerView(){
     try{return typeof isSalesManagerView==='function'?isSalesManagerView():true}catch(e){return true}
   }
+  // 05/12/2026: Fundador/Adm não veem as automações (nem os disparos) criadas por Gex Parceiro/Operador de Funil —
+  // são da operação do parceiro, não da empresa. Cada parceiro continua vendo só as dele.
+  function criadorEhParceiro(id){
+    try{
+      const u=(typeof getUsuariosForDisplay==='function'?getUsuariosForDisplay():DB.get('usuarios')||[]).find(x=>String(x.id)===String(id)||String(x.supabaseId||'')===String(id));
+      if(!u)return false;
+      const r=resolveRole(u.permissao||u.cargo||'');
+      return r==='Gex Parceiro'||r==='Operador de Funil';
+    }catch(e){return false}
+  }
   const rules=()=>{
     try{
       const all=DB.get('automacoes')||[];
-      if(automacoesManagerView())return all;
+      if(automacoesManagerView()){const me=String(sessionUser?.id||'');return all.filter(r=>String(r.createdBy||'')===me||!criadorEhParceiro(r.createdBy))}
       const myId=String(sessionUser?.id||'');
       return all.filter(r=>String(r.createdBy||'')===myId);
     }catch(e){return[]}
@@ -23494,7 +23504,7 @@ ${gxlCloseScriptTag}`;
   const tasks=()=>{
     try{
       const all=DB.get('automacao_tasks')||[];
-      if(automacoesManagerView())return all;
+      if(automacoesManagerView()){const regrasParceiro=new Set((DB.get('automacoes')||[]).filter(r=>criadorEhParceiro(r.createdBy)&&String(r.createdBy||'')!==String(sessionUser?.id||'')).map(r=>String(r.id)));return all.filter(t=>!regrasParceiro.has(String(t.ruleId))&&!criadorEhParceiro(t.ownerId))}
       const myRuleIds=new Set(rules().map(r=>String(r.id)));
       return all.filter(t=>myRuleIds.has(String(t.ruleId)));
     }catch(e){return[]}
@@ -24164,6 +24174,23 @@ ${gxlCloseScriptTag}`;
     if(typeof gexRunAutomationEngine==='function')Promise.resolve(gexRunAutomationEngine()).catch(e=>console.error('[GexFlow] Erro no motor de automações:',e));
   };
 
+  // 05/12/2026: deixa claro quem é o lead, para quem vai a mensagem e por qual WhatsApp ela sai.
+  function taskCabecalho(t){
+    const ico=t.canal==='email'?'✉️':t.canal==='sistema'?'🏷️':'💬';
+    const nome=String(t.leadNome||'');
+    const regra=(DB.get('automacoes')||[]).find(r=>String(r.id)===String(t.ruleId))||{};
+    const donoId=String(t.ownerId||regra.createdBy||'');
+    const dono=donoId?(typeof getUsuariosForDisplay==='function'?getUsuariosForDisplay():DB.get('usuarios')||[]).find(u=>String(u.id)===donoId||String(u.supabaseId||'')===donoId):null;
+    const sai=t.canal==='whatsapp'&&dono?` · sai pelo WhatsApp de <b>${esc(dono.nome||dono.email||'')}</b>`:'';
+    const m=nome.match(/^(.*) → aviso p\/ (.*)$/);
+    if(m){
+      const semTel=t.status==='pendente'&&!String(t.leadTelefone||'').replace(/\D/g,'');
+      return `<div class="auto-task-who">${ico} Aviso para ${esc(m[2])}</div>
+        <div class="auto-task-rule">Lead: <b>${esc(m[1])}</b>${sai}</div>
+        ${semTel?`<div class="auto-task-rule" style="color:#B45309;font-weight:700">${esc(m[2])} está sem telefone no Perfil (ou inativa): por isso o aviso não saiu sozinho.</div>`:''}`;
+    }
+    return `<div class="auto-task-who">${ico} ${esc(nome)}</div>${sai?`<div class="auto-task-rule">Mensagem para o lead${sai}</div>`:''}`;
+  }
   function tasksHtml(){
     const all=tasks().slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
     const list=autoTaskFilter==='todas'?all:all.filter(t=>t.status===autoTaskFilter);
@@ -24178,7 +24205,7 @@ ${gxlCloseScriptTag}`;
     ${list.length?list.map(t=>`<div class="auto-task-card">
       <div class="auto-task-top">
         <div>
-          <div class="auto-task-who">${t.canal==='email'?'✉️':t.canal==='sistema'?'🏷️':'💬'} ${esc(t.leadNome)}</div>
+          ${taskCabecalho(t)}
           <div class="auto-task-rule">Automação: ${esc(t.ruleName)}${t.enviadoAuto?' · enviado automaticamente':''} · ${new Date(t.createdAt).toLocaleString('pt-BR')}</div>
         </div>
         <div class="auto-task-actions">
