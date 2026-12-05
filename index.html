@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Gex Flow</title>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#7C3AED">
@@ -2366,7 +2366,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12c</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12e</span></div>
   </div>
 </aside>
 
@@ -29583,9 +29583,9 @@ html[data-theme="dark"] .gx-age-avg.ok{color:#6EE7B7}html[data-theme="dark"] .gx
     seen=ids;
     if(novas.length){
       const n=novas[0];
-      try{if(typeof playChime==='function')playChime('task')}catch(e){}
+      try{if(typeof playChime==='function')playChime(n.tipo==='lead'?'lead':'task')}catch(e){}
       if(typeof toast==='function')toast(`🔔 ${n.titulo}`,'#7C3AED');
-      try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){const bn=new Notification('GexFlow · '+n.titulo,{body:n.texto||'',tag:n.id});bn.onclick=()=>{window.focus();gxNotifOpen(n.id)}}}catch(e){}
+      try{if(!window.__gxPushAtivo&&document.hidden&&'Notification' in window&&Notification.permission==='granted'){const bn=new Notification('GexFlow · '+n.titulo,{body:n.texto||'',tag:n.id});bn.onclick=()=>{window.focus();gxNotifOpen(n.id)}}}catch(e){}
     }
     repaint();
   }
@@ -34631,6 +34631,7 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
       reg=reg||await navigator.serviceWorker.getRegistration('/');
       const sub=reg&&await reg.pushManager.getSubscription();
       estado=sub&&Notification.permission==='granted'?'ativo':'inativo';
+      window.__gxPushAtivo=estado==='ativo';
       if(estado==='ativo')salvar(sub).catch(()=>{});
     }catch(e){estado='inativo'}
   }
@@ -34660,13 +34661,17 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
       await navigator.serviceWorker.ready;
       let sub=await reg.pushManager.getSubscription();
       if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
-      await salvar(sub);estado='ativo';repintar();
+      await salvar(sub);estado='ativo';window.__gxPushAtivo=true;repintar();
       (window.gxAlert||alert)('Pronto! As notificações do sino agora chegam neste aparelho.');
     }catch(e){console.warn('[GexFlow push]',e);(window.gxAlert||alert)('Não consegui ativar: '+(e&&e.message||e))}
   };
-  window.gxPushTeste=async function(){
-    try{reg=reg||await navigator.serviceWorker.getRegistration('/');await reg.showNotification('GexFlow',{body:'Teste: é assim que os avisos vão aparecer.',icon:'/icon-192.png',badge:'/badge-96.png',tag:'gx-teste'})}
-    catch(e){(window.gxAlert||alert)('Não consegui mostrar o teste: '+(e&&e.message||e))}
+  // Teste de verdade: cria um aviso no seu sino; o servidor manda o push para os seus aparelhos (igual a um lead novo)
+  window.gxPushTeste=function(){
+    try{
+      if(typeof gxNotify!=='function')throw new Error('Sino indisponível.');
+      gxNotify({para:sessionUser,self:true,tipo:'info',titulo:'🎯 Novo lead (teste)',texto:'É assim que o lead novo chega no seu celular.',chave:'teste_push_'+Date.now()});
+      (window.gxAlert||alert)('Enviado! Em alguns segundos o aviso chega neste aparelho. Se chegar sem som, confira: Ajustes › Notificações › GexFlow › Sons ligado, e o modo Foco/Não perturbe desligado.');
+    }catch(e){(window.gxAlert||alert)('Não consegui enviar o teste: '+(e&&e.message||e))}
   };
   // Abre a notificação tocada no celular
   function abrirDeUrl(url){
@@ -34679,8 +34684,136 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
   if(/[?&]gxnotif=/.test(location.search)){abrirDeUrl(location.href);try{history.replaceState(null,'',location.pathname)}catch(e){}}
   if(temSW){
     navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.type==='gxnotif')abrirDeUrl(ev.data.url)});
-    window.addEventListener('load',()=>{if(/^https:/.test(location.protocol)||location.hostname==='localhost')navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(r=>{reg=r}).catch(e=>console.warn('[GexFlow] SW:',e))});
+    window.addEventListener('load',()=>{if(/^https:/.test(location.protocol)||location.hostname==='localhost')navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(r=>{reg=r;setTimeout(atualizarEstado,3000)}).catch(e=>console.warn('[GexFlow] SW:',e))});
   }
+})();
+</script>
+
+<style id="gx-app-css">
+/* 05.12d — MODO APP (celular): Início e Comercial em primeiro plano, barra de abas embaixo */
+#gx-tabbar,#gx-fab{display:none}
+body.gx-app{overflow-x:hidden}
+html:has(body.gx-app){overflow-x:hidden}
+body.gx-app input,body.gx-app select,body.gx-app textarea{font-size:16px!important} /* evita o zoom automático do iPhone */
+/* Topo enxuto */
+body.gx-app .topbar{padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 8px!important;min-height:0!important;height:auto!important;gap:8px!important;flex-wrap:nowrap!important}
+body.gx-app .topbar .sb-hamburger,body.gx-app .topbar .search,body.gx-app .topbar .gx-crumb,body.gx-app .topbar .tb-name,
+body.gx-app .tb-right>.ico-btn:not(.gxn-bell):not(#gx-theme-btn):not([onclick*="toggleSoundPref"]){display:none!important}
+body.gx-app .topbar .logo{flex:1}
+body.gx-app #ann-bar{display:none!important}
+/* Área de conteúdo com espaço para a barra de baixo */
+body.gx-app .page{padding:14px 14px calc(84px + env(safe-area-inset-bottom,0px))!important}
+/* Barra de abas */
+body.gx-app #gx-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:140;background:var(--card,#fff);border-top:1px solid var(--border,#E5E7EB);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(20,16,40,.06)}
+#gx-tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted,#6B7280);font:600 10.5px Inter,system-ui,sans-serif;padding:5px 0;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+#gx-tabbar button svg{width:22px;height:22px}
+#gx-tabbar button.on{color:#7C3AED}
+#gx-tabbar button.on::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:#7C3AED}
+#gx-tabbar .gx-tb-badge{position:absolute;top:0;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#EF4444;color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center}
+body.gx-app.sb-mobile-open #gx-tabbar,body.gx-app.sb-mobile-open #gx-fab{display:none!important}
+/* Botão + (novo lead) */
+body.gx-app.gx-app-pipe #gx-fab{display:flex;position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:139;width:56px;height:56px;border-radius:18px;border:0;background:#7C3AED;color:#fff;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(124,58,237,.38);cursor:pointer}
+#gx-fab svg{width:26px;height:26px}
+/* INÍCIO */
+body.gx-app #welcome-actions,body.gx-app #gx-ini-toggle,body.gx-app #gx-ini-custbtn,body.gx-app #gx-ini-orgbtn,body.gx-app #gx-org-bar,body.gx-app #dash-filter-info,body.gx-app .dash-filter-label{display:none!important}
+body.gx-app #page-inicio .welcome-box{padding:4px 2px 10px!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important}
+body.gx-app #page-inicio .welcome-av{display:none!important}
+body.gx-app #welcome-title{font-size:22px!important}
+body.gx-app #welcome-sub{font-size:13px!important}
+body.gx-app #dash-filter-bar{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;padding:10px!important;margin-bottom:12px!important}
+body.gx-app #dash-filter-bar>select{width:100%!important;max-width:none!important;min-width:0!important;height:40px}
+body.gx-app #dash-filter-bar #dash-quick{grid-column:1/-1;display:flex!important;width:100%}
+body.gx-app #dash-filter-bar #dash-quick .gx-qchip{flex:1}
+body.gx-app #dash-filter-bar #dash-funil,body.gx-app #dash-filter-bar #dash-resp{grid-column:auto}
+body.gx-app .gxb-kpis{grid-template-columns:1fr 1fr!important;gap:10px!important}
+body.gx-app .gxb-card{padding:13px!important;border-radius:14px!important}
+body.gx-app .gxb-v{font-size:19px!important}
+body.gx-app .gxb-hero{grid-column:1/-1}
+body.gx-app .gxb-hero .gxb-v{font-size:26px!important}
+body.gx-app #page-inicio .kpi-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+body.gx-app #page-inicio .kpi-card{min-width:0!important}
+/* COMERCIAL */
+body.gx-app #page-comercial>.page-header{display:none!important}
+body.gx-app #gx-ptool{padding:10px!important;margin-bottom:10px!important;gap:8px!important}
+body.gx-app #gx-ptool .gx-pviews #gx-cards-btn{display:none!important}
+body.gx-app #pipeline-filter-bar{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+body.gx-app #pipeline-filter-bar .gx-psearch{flex:1 1 100%!important;order:-1;min-width:0!important}
+body.gx-app #pipeline-filter-bar .gx-pviews{margin-left:auto}
+body.gx-app #com-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin-bottom:10px!important}
+body.gx-app #com-stats .stat-card{padding:9px 10px!important;min-width:0;border-radius:12px!important}
+body.gx-app #com-stats .stat-card *{font-size:11px!important;line-height:1.25!important;overflow-wrap:anywhere}
+body.gx-app #com-stats .stat-card>:last-child,body.gx-app #com-stats .stat-card [class*=val],body.gx-app #com-stats .stat-card [class*=num]{font-size:13px!important;font-weight:800!important;letter-spacing:-.01em}
+html body.gx-app #funnel-selector-bar{display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;margin:0!important;box-sizing:border-box}
+html body.gx-app #funnel-selector-bar .funnel-default-badge{display:none!important}
+html body.gx-app #funnel-selector-bar>.funnel-select-wrap:first-child{flex:1 1 100%!important;width:100%!important;min-width:0!important;margin:0!important}
+html body.gx-app #funnel-select-dd{width:100%!important;min-width:0!important;max-width:100%!important}
+html body.gx-app #funnel-selector-bar>.funnel-select-wrap:not(:first-child){flex:1 1 0!important;min-width:0!important;width:auto!important;margin:0!important}
+html body.gx-app #funnel-selector-bar .gx-owner-filter,html body.gx-app #funnel-selector-bar .gx-owner-filter-btn{width:100%!important;max-width:100%!important;min-width:0!important}
+html body.gx-app #funnel-selector-bar>.gx-menu{flex:none!important;margin:0!important}
+html body.gx-app #com-tab-pipeline #com-stats .stat-card .stat-val{font-size:13px!important;font-weight:800!important;white-space:nowrap}
+html body.gx-app #com-tab-pipeline #com-stats .stat-card .stat-lbl{font-size:10.5px!important}
+body.gx-app #gx-ptool{box-sizing:border-box;max-width:100%;overflow:hidden}
+body.gx-app #pipeline-board{display:flex!important;grid-template-columns:none!important;gap:10px!important;overflow-x:auto!important;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;height:calc(100dvh - 330px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px))!important;min-height:360px!important;margin:0 -14px;padding:0 14px 6px;scroll-padding:0 14px}
+body.gx-app #pipeline-board>.pipe-col{flex:0 0 84%!important;max-width:none!important;scroll-snap-align:start;min-width:0!important}
+body.gx-app .pipe-col-body{-webkit-overflow-scrolling:touch}
+body.gx-app #pipeline-list-wrap{margin:0 -4px}
+/* Detalhe do lead e janelas em tela cheia */
+body.gx-app .deal-overlay .deal-panel,body.gx-app .deal-panel{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding-top:env(safe-area-inset-top,0px)}
+body.gx-app .modal{max-width:calc(100vw - 16px)!important}
+/* Menu lateral por cima das abas */
+body.gx-app .sidebar{padding-top:env(safe-area-inset-top,0px)}
+</style>
+<nav id="gx-tabbar" aria-label="Navegação do app">
+  <button type="button" data-t="inicio" onclick="gxAppTab('inicio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
+  <button type="button" data-t="pipeline" onclick="gxAppTab('pipeline')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</button>
+  <button type="button" data-t="tarefas" onclick="gxAppTab('tarefas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tarefas</button>
+  <button type="button" data-t="conversas" onclick="gxAppTab('conversas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>Conversas</button>
+  <button type="button" data-t="menu" onclick="gxAppTab('menu')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button>
+</nav>
+<button type="button" id="gx-fab" aria-label="Novo lead" onclick="gxAppNovoLead()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<script>
+(function(){
+  const mq=window.matchMedia('(max-width: 760px)');
+  const tem=sel=>{const el=document.querySelector(sel);return !!el&&getComputedStyle(el).display!=='none'};
+  function aplicar(){document.body.classList.toggle('gx-app',mq.matches);marcar()}
+  function abaAtual(){
+    const pg=document.querySelector('.page.active');const id=pg?pg.id.replace('page-',''):'';
+    if(id==='inicio')return 'inicio';
+    if(id==='whatsapp-chat')return 'conversas';
+    if(id==='comercial'){const t=document.getElementById('com-tab-tarefas');if(t&&t.style.display!=='none')return 'tarefas';const pp=document.getElementById('com-tab-pipeline');if(pp&&pp.style.display!=='none')return 'pipeline';}
+    return '';
+  }
+  function marcar(){
+    const a=abaAtual();
+    document.querySelectorAll('#gx-tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.t===a));
+    document.body.classList.toggle('gx-app-pipe',a==='pipeline');
+    // Mostra só as abas que a pessoa pode usar (mesmas regras do menu lateral)
+    const pode={inicio:"navigate('inicio')",pipeline:"switchComTab('pipeline')",tarefas:"switchComTab('tarefas')",conversas:"navigate('whatsapp-chat')"};
+    Object.keys(pode).forEach(k=>{const it=[...document.querySelectorAll('.sidebar [onclick]')].find(e=>(e.getAttribute('onclick')||'').includes(pode[k]));
+      const b=document.querySelector('#gx-tabbar button[data-t="'+k+'"]');if(b)b.style.display=(!it||it.style.display==='none'||(it.closest('[style*="display:none"],[style*="display: none"]')))?'none':''});
+  }
+  window.gxAppTab=function(t){
+    try{
+      document.body.classList.remove('sb-mobile-open');
+      if(t==='menu'){toggleMobileSidebar();return}
+      if(t==='inicio')navigate('inicio');
+      else if(t==='pipeline'){navigateSub('comercial','comercial');switchComTab('pipeline')}
+      else if(t==='tarefas'){navigateSub('comercial','comercial');switchComTab('tarefas')}
+      else if(t==='conversas')navigate('whatsapp-chat');
+      const pg=document.querySelector('.page.active');if(pg)pg.scrollTop=0;
+    }catch(e){console.warn('[GexFlow app]',e)}
+    setTimeout(marcar,60);
+  };
+  window.gxAppNovoLead=function(){const b=[...document.querySelectorAll('#comercial-header-actions .btn-primary')][0];if(b)b.click();else if(typeof openNewLeadModal==='function')openNewLeadModal()};
+  // Fecha o menu lateral ao escolher um item
+  document.addEventListener('click',e=>{if(!document.body.classList.contains('gx-app'))return;const it=e.target.closest('.sidebar [onclick*="navigate"]');if(it)setTimeout(()=>{document.body.classList.remove('sb-mobile-open');marcar()},50)},true);
+  // Acompanha a troca de tela
+  const obs=new MutationObserver(()=>{clearTimeout(obs.t);obs.t=setTimeout(marcar,40)});
+  function observar(){document.querySelectorAll('.page,#com-tab-tarefas,#com-tab-pipeline').forEach(el=>obs.observe(el,{attributes:true,attributeFilter:['class','style']}))}
+  // Selo de não lidas na aba Avisos não existe — o sino segue no topo
+  (mq.addEventListener?mq.addEventListener('change',aplicar):mq.addListener(aplicar));
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{aplicar();observar()});else{aplicar();observar()}
+  window.addEventListener('load',()=>{aplicar();observar()});
 })();
 </script>
 </body>
