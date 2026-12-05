@@ -2366,7 +2366,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12k</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12l</span></div>
   </div>
 </aside>
 
@@ -34780,7 +34780,9 @@ body.gx-app .btn,body.gx-app .gx-qchip,body.gx-app #gx-tabbar button,body.gx-app
 /* Chat da equipe acima das abas; + do pipeline acima do chat */
 body.gx-app .gxc-fab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important;right:14px!important;width:50px!important;height:50px!important}
 body.gx-app .gxc-fab.mini{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
-body.gx-app.gx-app-pipe #gx-fab{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
+body.gx-app.gx-app-pipe #gx-fab,body.gx-app.gx-app-tar #gx-fab{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
+body.gx-app .gxc-fab{padding:0!important;min-width:0!important;justify-content:center!important;border-radius:50%!important}
+body.gx-app .gxc-fab .gxc-lbl,body.gx-app .gxc-fab .gxc-on{display:none!important}
 /* Abas do Comercial (chips) */
 #gx-comnav{display:none}
 body.gx-app #gx-comnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px -14px 12px;padding:2px 14px 4px;position:sticky;top:-14px;z-index:5;background:var(--bg,#F6F5FA)}
