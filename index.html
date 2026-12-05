@@ -17,6 +17,11 @@
 <!-- Atualização: Sidebar inicia compacta + setores abrem apenas quando selecionados -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap">
 <!-- Supabase SDK -->
+
+<script>
+/* 05.12p — o squad "Solicitação de criativos" foi excluído sem querer e restaurado no banco; tira a "lápide" local para ele voltar já */
+(function(){try{const k='gx2_tombstone__squads';const a=JSON.parse(localStorage.getItem(k)||'[]');const b=a.filter(t=>String(t&&t.id)!=='mw3o20pok14');if(b.length!==a.length)localStorage.setItem(k,JSON.stringify(b))}catch(e){}})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -2366,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12o</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12p</span></div>
   </div>
 </aside>
 
@@ -13167,6 +13172,11 @@ async function deleteSquad(id){
       if(c.squad===s.nome||!resto.includes(c.squad))upd.squad=resto[0]||'';
       DB.update('clientes',c.id,upd);
     });
+  }else{
+    // 05.12p: sempre pergunta antes de excluir (evita clique sem querer no ✕)
+    let nTar=0;try{const ls=(DB.get('op_listas')||[]).filter(l=>l.squadId===s.id).map(l=>l.id);nTar=(DB.get('op_tarefas')||[]).filter(t=>ls.includes(t.listaId)&&!t.arquivada).length}catch(e){}
+    const ok=await (typeof gxConfirm==='function'?gxConfirm(`Excluir o squad "${s.nome}"?${nTar?`\n\nEle tem ${nTar} tarefa(s) na Gestão de entregas, que deixam de aparecer junto com o squad.`:''}`):Promise.resolve(confirm('Excluir o squad?')));
+    if(!ok)return;
   }
   DB.remove('squads',id);
   if(projFolderView===s.nome)projFolderView=null;
