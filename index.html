@@ -2366,7 +2366,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12h</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12j</span></div>
   </div>
 </aside>
 
@@ -19171,9 +19171,10 @@ let _tdiaUpcomingOpen=true;
 function renderTarefasDia(){
   const el=document.getElementById('tarefas-dia-panel');
   if(!el) return;
-  const overdue=getOverdueTasks();
-  const today=getTodayTasks();
-  const upcoming=getUpcomingTasks();
+  const _mine=t=>typeof gxTaskIsMine==='function'?gxTaskIsMine(t):true; // 05.12j: aqui cada um vê só as próprias tarefas
+  const overdue=getOverdueTasks().filter(_mine);
+  const today=getTodayTasks().filter(_mine);
+  const upcoming=getUpcomingTasks().filter(_mine);
   const total=overdue.length+today.length+upcoming.length;
 
   if(!total){el.innerHTML=`<div class="tdia-wrap"><div class="tdia-top"><div class="tdia-heading">Tarefas</div></div>
@@ -30689,13 +30690,13 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
       // Proporcional (padrão): a comissão vai crescendo conforme a entrega, até o valor cheio da faixa
       if(r.proporcional!==false&&fs.length){
         const asc=fs.slice().reverse(),val=x=>cart.total*(+x.pct||0)/100,top=asc[asc.length-1];
-        if(pct>=+top.min)return {valor:val(top),txt:`${NUM(top.pct)}% da carteira de ${BRL(cart.total)} (${cli})`,base:cart.total,nCli};
+        if(pct>=+top.min)return {valor:val(top),txt:`${NUM(top.pct)}% da carteira${gestor()?' de '+BRL(cart.total):''} (${cli})`,base:cart.total,nCli};
         const prox=asc.find(x=>+x.min>pct),ant=asc.filter(x=>+x.min<=pct).pop()||{min:0,pct:0};
         const v=val(ant)+(val(prox)-val(ant))*Math.max(0,pct-+ant.min)/Math.max(1,+prox.min-+ant.min);
-        return {valor:v,txt:`Acumulando: ${BRL(val(prox))} (${NUM(prox.pct)}% da carteira de ${BRL(cart.total)}) ao chegar em ${prox.min}%`,base:cart.total,nCli};
+        return {valor:v,txt:`Acumulando: ${BRL(val(prox))} (${NUM(prox.pct)}% da carteira${gestor()?' de '+BRL(cart.total):''}) ao chegar em ${prox.min}%`,base:cart.total,nCli};
       }
-      if(!f){const prox=fs[fs.length-1];return {valor:0,txt:prox?`Ganha ${NUM(prox.pct)}% da carteira (${BRL(cart.total)}) ao bater ${prox.min}%`:'Sem faixas',base:cart.total,nCli}}
-      return {valor:cart.total*(+f.pct||0)/100,txt:`${NUM(f.pct)}% da carteira de ${BRL(cart.total)} (${cli})`,base:cart.total,nCli};
+      if(!f){const prox=fs[fs.length-1];return {valor:0,txt:prox?`Ganha ${NUM(prox.pct)}% da carteira${gestor()?' ('+BRL(cart.total)+')':''} ao bater ${prox.min}%`:'Sem faixas',base:cart.total,nCli}}
+      return {valor:cart.total*(+f.pct||0)/100,txt:`${NUM(f.pct)}% da carteira${gestor()?' de '+BRL(cart.total):''} (${cli})`,base:cart.total,nCli};
     }
     if(r.tipo==='faixas'){
       const fs=(r.faixas||[]).filter(f=>+f.min>0).slice().sort((a,b)=>b.min-a.min);
@@ -34712,7 +34713,7 @@ body.gx-app #gx-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-ind
 #gx-tabbar .gx-tb-badge{position:absolute;top:0;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#EF4444;color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center}
 body.gx-app.sb-mobile-open #gx-tabbar,body.gx-app.sb-mobile-open #gx-fab{display:none!important}
 /* Botão + (novo lead) */
-body.gx-app.gx-app-pipe #gx-fab{display:flex;position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:139;width:56px;height:56px;border-radius:18px;border:0;background:#7C3AED;color:#fff;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(124,58,237,.38);cursor:pointer}
+body.gx-app.gx-app-pipe #gx-fab,body.gx-app.gx-app-tar #gx-fab{display:flex;position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:139;width:56px;height:56px;border-radius:18px;border:0;background:#7C3AED;color:#fff;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(124,58,237,.38);cursor:pointer}
 #gx-fab svg{width:26px;height:26px}
 /* INÍCIO */
 body.gx-app #welcome-actions,body.gx-app #gx-ini-toggle,body.gx-app #gx-ini-custbtn,body.gx-app #gx-ini-orgbtn,body.gx-app #gx-org-bar,body.gx-app #dash-filter-info,body.gx-app .dash-filter-label{display:none!important}
@@ -34799,6 +34800,8 @@ body.gx-app .gx-stack tbody td:first-child::before{display:none}
 body.gx-app .gx-stack tbody td.gx-acoes{grid-column:1/-1;display:flex!important;justify-content:flex-end;gap:6px;border-top:1px solid var(--border,#EEE)!important;padding-top:8px!important}
 body.gx-app .gx-stack tbody td.gx-acoes::before{display:none}
 body.gx-app .gx-stack tbody td:empty{display:none!important}
+body.gx-app .gx-stack tbody td *{white-space:normal!important;max-width:100%;overflow-wrap:anywhere}
+
 body.gx-app .gx-stack .mt-prog,body.gx-app .gx-stack .mt-track{min-width:0!important;width:100%!important}
 /* Filtros que viram grade */
 body.gx-app #com-tab-relatorio select,body.gx-app #com-tab-equipe select{width:100%!important;max-width:none!important;min-width:0!important}
@@ -34854,6 +34857,7 @@ body.gx-app #toast{left:12px!important;right:12px!important;bottom:calc(84px + e
     const a=abaAtual();
     document.querySelectorAll('#gx-tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.t===a));
     document.body.classList.toggle('gx-app-pipe',a==='pipeline');
+    document.body.classList.toggle('gx-app-tar',a==='tarefas');
     // Mostra só as abas que a pessoa pode usar (mesmas regras do menu lateral)
     const pode={inicio:"navigate('inicio')",pipeline:"switchComTab('pipeline')",tarefas:"switchComTab('tarefas')",metas:"navigate('metas')"};
     Object.keys(pode).forEach(k=>{const it=[...document.querySelectorAll('.sidebar [onclick]')].find(e=>(e.getAttribute('onclick')||'').includes(pode[k]));
@@ -34872,7 +34876,7 @@ body.gx-app #toast{left:12px!important;right:12px!important;bottom:calc(84px + e
     }catch(e){console.warn('[GexFlow app]',e)}
     setTimeout(marcar,60);
   };
-  window.gxAppNovoLead=function(){const b=[...document.querySelectorAll('#comercial-header-actions .btn-primary')][0];if(b)b.click();else if(typeof openNewLeadModal==='function')openNewLeadModal()};
+  window.gxAppNovoLead=function(){if(document.body.classList.contains('gx-app-tar')&&typeof window.gxTfNova==='function'){window.gxTfNova();return}const b=[...document.querySelectorAll('#comercial-header-actions .btn-primary')][0];if(b)b.click();else if(typeof openNewLeadModal==='function')openNewLeadModal()};
   // Fecha o menu lateral ao escolher um item
   document.addEventListener('click',e=>{if(!document.body.classList.contains('gx-app'))return;const it=e.target.closest('.sidebar [onclick*="navigate"]');if(it)setTimeout(()=>{document.body.classList.remove('sb-mobile-open');marcar()},50)},true);
   // Acompanha a troca de tela
@@ -34937,6 +34941,180 @@ body.gx-app #toast{left:12px!important;right:12px!important;bottom:calc(84px + e
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checar()});
   setInterval(checar,10*60000);setTimeout(checar,8000);
+})();
+</script>
+
+<style id="gx-tf-css">
+/* 05.12j — Tarefas no celular, no jeito de app de tarefas: Hoje, Atrasada, Em breve e adicionar rápido */
+.gxtf{--tf-red:#DC4C3E;--tf-line:var(--g-line,var(--border,#ECEAF2));padding:4px 2px 20px;color:var(--g-tx,var(--txt,#1A1A2E))}
+.gxtf-h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:6px 0 2px}
+.gxtf-sub{font-size:13px;color:var(--g-mu,var(--muted,#6B7280));margin-bottom:18px}
+.gxtf-sec{display:flex;align-items:center;gap:10px;margin:18px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--tf-line)}
+.gxtf-sec b{font-size:15.5px;font-weight:800;flex:1}
+.gxtf-sec button{border:0;background:none;color:var(--tf-red);font:600 15px Inter,system-ui,sans-serif;padding:4px 2px;cursor:pointer}
+.gxtf-sec .chev{color:var(--g-mu,#6B7280);width:30px;height:30px;display:grid;place-items:center;transition:transform .18s}
+.gxtf-sec .chev.fech{transform:rotate(-90deg)}
+.gxtf-it{display:flex;gap:12px;padding:12px 0 12px;border-bottom:1px solid var(--tf-line);align-items:flex-start;cursor:pointer;transition:opacity .25s,transform .25s}
+.gxtf-it.saindo{opacity:0;transform:translateX(24px)}
+.gxtf-ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #A1A1AA;background:transparent;margin-top:1px;display:grid;place-items:center;cursor:pointer;padding:0}
+.gxtf-ck.p1{border-color:#DC4C3E;background:rgba(220,76,62,.08)}.gxtf-ck.p2{border-color:#EB8909;background:rgba(235,137,9,.08)}
+.gxtf-ck svg{width:13px;height:13px;opacity:0;color:#fff}
+.gxtf-ck.ok{background:#7C3AED;border-color:#7C3AED}.gxtf-ck.ok svg{opacity:1}
+.gxtf-bd{flex:1;min-width:0}
+.gxtf-t{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.gxtf-m{display:flex;align-items:center;gap:10px;margin-top:5px;font-size:13px;color:var(--g-mu,#6B7280)}
+.gxtf-m .dt{display:inline-flex;align-items:center;gap:4px}
+.gxtf-m .dt.atr{color:var(--tf-red)}.gxtf-m .dt.hj{color:#16A34A}
+.gxtf-m .dt svg{width:13px;height:13px}
+.gxtf-m .ld{margin-left:auto;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gxtf-dia{font-size:15.5px;font-weight:800;margin:22px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--tf-line)}
+.gxtf-vazio{color:var(--g-mu,#6B7280);font-size:14px;padding:14px 0}
+.gxtf-add{display:flex;align-items:center;gap:12px;padding:12px 0;color:var(--g-mu,#6B7280);font-size:15px;cursor:pointer;border:0;background:none;width:100%;text-align:left;font-family:inherit}
+.gxtf-add span{color:#7C3AED;font-size:22px;line-height:1;width:24px;text-align:center}
+/* Folha de adicionar */
+#gxtf-ov{position:fixed;inset:0;z-index:99985;background:rgba(15,12,30,.32);display:none}
+#gxtf-ov.on{display:block}
+#gxtf-sh{position:fixed;left:8px;right:8px;bottom:8px;z-index:99986;background:var(--g-card,var(--card,#fff));color:var(--g-tx,var(--txt,#1A1A2E));border-radius:22px;padding:16px 14px 12px;box-shadow:0 -8px 40px rgba(15,12,30,.18);display:none;transform:translateY(20px);opacity:0;transition:transform .18s ease-out,opacity .18s}
+#gxtf-sh.on{display:block}#gxtf-sh.vis{transform:none;opacity:1}
+#gxtf-in,#gxtf-desc{box-shadow:none!important;border:0!important;outline:0!important;border-radius:0!important;min-height:0!important;height:auto!important}
+#gxtf-in{width:100%;border:0;outline:0;background:transparent;font:500 18px Inter,system-ui,sans-serif!important;color:inherit;padding:4px 4px 2px}
+#gxtf-desc{width:100%;border:0;outline:0;background:transparent;font:400 15px Inter,system-ui,sans-serif!important;color:var(--g-mu,#6B7280);padding:2px 4px 6px}
+.gxtf-row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.gxtf-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--tf-line,#E5E7EB);background:var(--g-card,#fff);color:inherit;border-radius:999px;padding:8px 13px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;position:relative}
+.gxtf-chip.on{color:#16A34A;border-color:rgba(22,163,74,.35)}
+.gxtf-chip.p1{color:#DC4C3E;border-color:rgba(220,76,62,.4)}.gxtf-chip.p2{color:#EB8909;border-color:rgba(235,137,9,.4)}
+.gxtf-chip input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.gxtf-env{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:#7C3AED;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.gxtf-env:disabled{opacity:.4}
+.gxtf-env svg{width:20px;height:20px}
+</style>
+<script>
+/* 05.12j — Tarefas no celular (só as minhas, para todos os papéis) */
+(function(){
+  const N=v=>(typeof _normTaskIdentity==='function'?_normTaskIdentity(v):String(v||'').trim().toLowerCase());
+  // "Minha" = atribuída a mim; sem responsável, quem criou
+  window.gxTaskIsMine=function(t){
+    if(!t)return false;
+    const eu=(typeof _currentTaskUserKeys==='function'?_currentTaskUserKeys():[]);if(!eu.length)return false;
+    const atrib=[t.assignedToId,t.assignedToEmail,t.assignedTo,t.responsavelId,t.responsavelEmail].map(N).filter(Boolean);
+    if(atrib.length)return atrib.some(k=>eu.includes(k));
+    return [t.createdById,t.createdByEmail,t.createdBy].map(N).filter(Boolean).some(k=>eu.includes(k));
+  };
+  // Mesma regra do banco (gex_task_is_mine): atribuída a mim OU criada por mim.
+  // Tira do cache deste aparelho as tarefas de outras pessoas que ficaram de antes (só local; não apaga nada na nuvem).
+  window.gxTaskVisivel=function(t){
+    if(!t)return false;const eu=(typeof _currentTaskUserKeys==='function'?_currentTaskUserKeys():[]);if(!eu.length)return true;
+    return [t.assignedToId,t.assignedToEmail,t.createdById,t.createdByEmail,t.assignedTo,t.createdBy].map(N).filter(Boolean).some(k=>eu.includes(k));
+  };
+  function faxinaLocal(){
+    try{
+      if(typeof sessionUser==='undefined'||!sessionUser||!sessionUser.id||typeof DB==='undefined')return;
+      const all=DB.get('com_tasks')||[];const so=all.filter(gxTaskVisivel);
+      if(so.length<all.length)DB.set('com_tasks',so,{skipCloud:true});
+    }catch(e){}
+  }
+  setTimeout(faxinaLocal,5000);setInterval(faxinaLocal,60000);
+  const ymd=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+  const hoje=()=>ymd(new Date());
+  const add=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+  const MES=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'];
+  const DIA=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const rot=s=>{const d=new Date(s+'T12:00:00');return d.getDate()+' '+MES[d.getMonth()]};
+  const curto=s=>{const h=hoje();if(s===h)return 'Hoje';if(s===add(h,1))return 'Amanhã';if(s===add(h,-1))return 'Ontem';return rot(s)};
+  const E=v=>(typeof escHtml==='function'?escHtml(String(v==null?'':v)):String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+  let atrAberta=true;
+  const minhas=()=>(typeof getCommercialTasks==='function'?getCommercialTasks():[]).filter(t=>!t.completed&&gxTaskIsMine(t));
+  const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  const OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function item(t){
+    const h=hoje(),d=t.dueDate||'';const cls=d&&d<h?'atr':d===h?'hj':'';
+    const p=t.priority==='Alta'?'p1':t.priority==='Média'?'':'';
+    const lead=t.opportunityName||t.companyName||t.contactName||'';
+    return `<div class="gxtf-it" data-id="${E(t.id)}" onclick="openTaskEditModal('${E(t.id)}')">
+      <button type="button" class="gxtf-ck ${p}" aria-label="Concluir tarefa" onclick="event.stopPropagation();gxTfFeita(this,'${E(t.id)}')">${OK}</button>
+      <div class="gxtf-bd"><div class="gxtf-t">${E(t.title||t.titulo||'Tarefa')}</div>
+      ${(d||lead)?`<div class="gxtf-m">${d?`<span class="dt ${cls}">${CAL}${curto(d)}${t.dueTime?' '+E(t.dueTime):''}</span>`:''}${lead?`<span class="ld">${E(lead)}</span>`:''}</div>`:''}</div></div>`;
+  }
+  function render(){
+    const el=document.getElementById('tarefas-dia-panel');if(!el)return;
+    const h=hoje(),L=minhas();
+    const atr=L.filter(t=>t.dueDate&&t.dueDate<h).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+    const hj=L.filter(t=>t.dueDate===h).sort((a,b)=>String(a.dueTime||'99').localeCompare(String(b.dueTime||'99')));
+    const fut=L.filter(t=>t.dueDate&&t.dueDate>h).sort((a,b)=>(a.dueDate+(a.dueTime||'')).localeCompare(b.dueDate+(b.dueTime||'')));
+    const sem=L.filter(t=>!t.dueDate);
+    const dh=new Date(h+'T12:00:00');
+    let html=`<div class="gxtf"><div class="gxtf-h1">Hoje</div><div class="gxtf-sub">${hj.length+atr.length} tarefa${hj.length+atr.length!==1?'s':''}</div>`;
+    if(atr.length)html+=`<div class="gxtf-sec"><b>Atrasada</b><button type="button" onclick="gxTfReagendar()">Reagendar</button><button type="button" class="chev ${atrAberta?'':'fech'}" aria-label="Mostrar ou esconder" onclick="gxTfAtr()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div>${atrAberta?atr.map(item).join(''):''}`;
+    html+=`<div class="gxtf-dia">${dh.getDate()} ${MES[dh.getMonth()]} · ${DIA[dh.getDay()]}</div>${hj.map(item).join('')}<button type="button" class="gxtf-add" onclick="gxTfNova()"><span>+</span>Adicionar tarefa</button>`;
+    if(fut.length){
+      html+=`<div class="gxtf-sec" style="margin-top:28px"><b>Em breve</b></div>`;
+      let ult='';fut.slice(0,60).forEach(t=>{if(t.dueDate!==ult){ult=t.dueDate;const d=new Date(ult+'T12:00:00');html+=`<div class="gxtf-dia" style="font-size:14px;margin-top:16px">${curto(ult)==='Amanhã'?'Amanhã · ':''}${d.getDate()} ${MES[d.getMonth()]} · ${DIA[d.getDay()]}</div>`}html+=item(t)});
+    }
+    if(sem.length)html+=`<div class="gxtf-sec" style="margin-top:28px"><b>Sem data</b></div>${sem.map(item).join('')}`;
+    html+='</div>';
+    el.innerHTML=html;
+  }
+  window.gxTfAtr=()=>{atrAberta=!atrAberta;render()};
+  window.gxTfFeita=function(btn,id){
+    btn.classList.add('ok');const it=btn.closest('.gxtf-it');
+    setTimeout(()=>{if(it)it.classList.add('saindo')},180);
+    setTimeout(()=>{try{completeCommercialTask(id)}catch(e){}render()},430);
+  };
+  window.gxTfReagendar=async function(){
+    const h=hoje(),atr=minhas().filter(t=>t.dueDate&&t.dueDate<h);if(!atr.length)return;
+    const ok=typeof gxConfirm==='function'?await gxConfirm(`Passar ${atr.length} tarefa${atr.length!==1?'s':''} atrasada${atr.length!==1?'s':''} para hoje?`):true;
+    if(!ok)return;atr.forEach(t=>{try{updateCommercialTask(t.id,{dueDate:h})}catch(e){}});render();
+  };
+  // ── Adicionar rápido ──
+  let nv={data:'',prio:'Média'};
+  function folha(){
+    if(document.getElementById('gxtf-sh'))return;
+    const ov=document.createElement('div');ov.id='gxtf-ov';ov.onclick=fechar;document.body.appendChild(ov);
+    const sh=document.createElement('div');sh.id='gxtf-sh';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Nova tarefa');
+    sh.innerHTML=`<input id="gxtf-in" type="text" placeholder="Nome da tarefa" autocomplete="off" enterkeyhint="send"><input id="gxtf-desc" type="text" placeholder="Descrição" autocomplete="off">
+      <div class="gxtf-row"><span class="gxtf-chip" id="gxtf-dt">${CAL}<b>Hoje</b><input type="date" id="gxtf-dtin" aria-label="Escolher data"></span>
+      <button type="button" class="gxtf-chip" id="gxtf-pr" onclick="gxTfPrio()">⚑ <b>Prioridade</b></button>
+      <button type="button" class="gxtf-env" id="gxtf-ok" aria-label="Adicionar" onclick="gxTfSalvar()" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>`;
+    document.body.appendChild(sh);
+    const inp=sh.querySelector('#gxtf-in');
+    inp.addEventListener('input',()=>{sh.querySelector('#gxtf-ok').disabled=!inp.value.trim()});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();gxTfSalvar()}});
+    sh.querySelector('#gxtf-dtin').addEventListener('change',e=>{nv.data=e.target.value||'';pintar()});
+    const vv=window.visualViewport;
+    if(vv){const pos=()=>{const el=document.getElementById('gxtf-sh');if(!el)return;const fundo=window.innerHeight-vv.height-vv.offsetTop;el.style.bottom=(Math.max(0,fundo)+8)+'px'};vv.addEventListener('resize',pos);vv.addEventListener('scroll',pos)}
+  }
+  function pintar(){
+    const c=document.getElementById('gxtf-dt');if(c){c.querySelector('b').textContent=nv.data?curto(nv.data):'Sem data';c.classList.toggle('on',nv.data===hoje())}
+    const p=document.getElementById('gxtf-pr');if(p){p.classList.remove('p1','p2');p.classList.toggle('p1',nv.prio==='Alta');p.querySelector('b').textContent=nv.prio==='Alta'?'Alta':nv.prio==='Baixa'?'Baixa':'Prioridade'}
+  }
+  window.gxTfPrio=()=>{nv.prio=nv.prio==='Média'?'Alta':nv.prio==='Alta'?'Baixa':'Média';pintar()};
+  function fechar(){
+    const sh=document.getElementById('gxtf-sh'),ov=document.getElementById('gxtf-ov');
+    if(sh){sh.classList.remove('vis');setTimeout(()=>sh.classList.remove('on'),160)}if(ov)ov.classList.remove('on');
+    try{document.activeElement&&document.activeElement.blur()}catch(e){}
+  }
+  window.gxTfFechar=fechar;
+  window.gxTfNova=function(){
+    folha();nv={data:hoje(),prio:'Média'};
+    const sh=document.getElementById('gxtf-sh');sh.querySelector('#gxtf-in').value='';sh.querySelector('#gxtf-desc').value='';sh.querySelector('#gxtf-ok').disabled=true;sh.querySelector('#gxtf-dtin').value=nv.data;pintar();
+    document.getElementById('gxtf-ov').classList.add('on');sh.classList.add('on');requestAnimationFrame(()=>sh.classList.add('vis'));
+    sh.querySelector('#gxtf-in').focus();
+  };
+  window.gxTfSalvar=function(){
+    const sh=document.getElementById('gxtf-sh');if(!sh)return;const tt=sh.querySelector('#gxtf-in').value.trim();if(!tt)return;
+    try{createCommercialTask({title:tt,description:sh.querySelector('#gxtf-desc').value.trim(),dueDate:nv.data,priority:nv.prio,type:'Tarefa interna',
+      assignedTo:sessionUser?.nome||'',assignedToId:sessionUser?.id||'',assignedToEmail:sessionUser?.email||''})}catch(e){console.warn('[GexFlow tarefas]',e)}
+    // continua aberta para a próxima, como nos apps de tarefa
+    sh.querySelector('#gxtf-in').value='';sh.querySelector('#gxtf-desc').value='';sh.querySelector('#gxtf-ok').disabled=true;sh.querySelector('#gxtf-in').focus();
+    if(typeof toast==='function')toast('Tarefa adicionada','#7C3AED');render();
+  };
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
+  // No celular a aba Tarefas usa este desenho; no computador continua o de sempre
+  const orig=window.renderTarefasDia;
+  if(typeof orig==='function'){
+    window.renderTarefasDia=function(){if(document.body.classList.contains('gx-app'))return render();return orig.apply(this,arguments)};
+  }
+  window.matchMedia('(max-width: 760px)').addEventListener?.('change',()=>{try{window.renderTarefasDia()}catch(e){}});
 })();
 </script>
 </body>
