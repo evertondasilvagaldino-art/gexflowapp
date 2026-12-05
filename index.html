@@ -2366,7 +2366,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12l</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12m</span></div>
   </div>
 </aside>
 
@@ -35114,5 +35114,96 @@ body.gx-app #toast{left:12px!important;right:12px!important;bottom:calc(84px + e
   window.matchMedia('(max-width: 760px)').addEventListener?.('change',()=>{try{window.renderTarefasDia()}catch(e){}});
 })();
 </script>
+
+<style id="gx-dark-v3">
+/* 05.12m — Tema escuro v3: tinta com fundo violeta, cartões com relevo, acento roxo vivo. Só aparência. */
+html[data-theme="dark"]{
+  --g-bg:#0B0A12;--g-card:#15131E;--g-line:#262234;--g-line2:#1D1A28;--g-soft:#1B1826;
+  --g-tx:#EFEEF7;--g-mu:#A6A3BA;--g-li:#77738C;
+  --g-p:#9B6CFF;--g-p-d:#8B5CF6;--g-p-soft:rgba(155,108,255,.15);--g-p-ring:rgba(155,108,255,.32);
+  --g-ok-bg:rgba(34,197,94,.14);--g-ok:#5BE49B;--g-wa-bg:rgba(251,191,36,.14);--g-wa:#FCD34D;--g-er-bg:rgba(248,113,113,.15);--g-er:#FCA5A5;--g-in-bg:rgba(155,108,255,.18);--g-in:#CDBBFF;
+  --g-track:#231F31;
+  --dk-card-hi:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0) 60%);
+  --dk-sh:inset 0 1px 0 rgba(255,255,255,.045),0 10px 28px -18px rgba(0,0,0,.85);
+  --dk-glow:0 0 0 1px rgba(155,108,255,.45),0 12px 30px -14px rgba(124,58,237,.55);
+}
+html[data-theme="dark"] body.gex-premium-ui{
+  background:radial-gradient(1100px 520px at 85% -8%,rgba(124,58,237,.13),transparent 60%),radial-gradient(800px 420px at -10% 110%,rgba(91,33,182,.10),transparent 60%),#0B0A12 fixed!important;
+}
+html[data-theme="dark"] body.gex-premium-ui .main,html[data-theme="dark"] body.gex-premium-ui .page{background:transparent!important}
+/* Topo e faixa */
+html[data-theme="dark"] body.gex-premium-ui .topbar{background:rgba(14,12,22,.78)!important;backdrop-filter:saturate(140%) blur(14px)!important;-webkit-backdrop-filter:saturate(140%) blur(14px)!important;border-bottom:1px solid rgba(255,255,255,.06)!important}
+html[data-theme="dark"] body.gex-premium-ui .ann-bar{background:rgba(155,108,255,.06)!important;border-bottom:1px solid rgba(255,255,255,.05)!important}
+html[data-theme="dark"] body.gex-premium-ui .ico-btn{background:rgba(255,255,255,.03)!important;border-color:rgba(255,255,255,.08)!important}
+html[data-theme="dark"] body.gex-premium-ui .ico-btn:hover{background:var(--g-p-soft)!important;border-color:rgba(155,108,255,.5)!important;color:#CDBBFF!important}
+/* Menu lateral */
+html[data-theme="dark"] body.gex-premium-ui .sidebar{background:linear-gradient(180deg,#120F1F 0%,#0C0A14 100%)!important;border-right:1px solid rgba(255,255,255,.05)!important}
+html[data-theme="dark"] body.gex-premium-ui .nav-item.active,html[data-theme="dark"] body.gex-premium-ui .nav-sub.active{background:linear-gradient(90deg,rgba(155,108,255,.30),rgba(155,108,255,.06))!important;box-shadow:inset 3px 0 0 #A78BFA!important;color:#fff!important}
+/* Cartões */
+html[data-theme="dark"] body.gex-premium-ui :is(.card,.stat-card,.kpi-card,.chart-section,.metric-card,.gxb-card,.welcome-box,.dash-filter-bar,.gx-ptool,.tdia-wrap,.sales-card,.mt-card,.gxp-card):not(.gxb-hero){
+  background:var(--dk-card-hi),var(--g-card)!important;border:1px solid var(--g-line)!important;box-shadow:var(--dk-sh)!important}
+html[data-theme="dark"] body.gex-premium-ui #page-inicio .welcome-box{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-theme="dark"] body.gex-premium-ui .gxb-hero{background:radial-gradient(420px 180px at 90% 0%,rgba(196,181,253,.28),transparent 60%),linear-gradient(135deg,#3B1A8F 0%,#6D28D9 55%,#8B5CF6 100%)!important;box-shadow:0 18px 40px -18px rgba(124,58,237,.75),inset 0 1px 0 rgba(255,255,255,.14)!important}
+html[data-theme="dark"] body.gex-premium-ui .gxb-v,html[data-theme="dark"] body.gex-premium-ui .stat-val{color:#F5F3FF}
+/* Gráfico de barras com degradê */
+html[data-theme="dark"] body.gex-premium-ui .gxb-bar i{background:linear-gradient(180deg,#8B5CF6,#4C1D95)!important;opacity:.55}
+html[data-theme="dark"] body.gex-premium-ui .gxb-bar.cur i{background:linear-gradient(180deg,#C4B5FD,#7C3AED)!important;opacity:1;box-shadow:0 0 18px rgba(155,108,255,.45)}
+html[data-theme="dark"] body.gex-premium-ui .gxb-bars{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px)!important}
+/* Campos */
+html[data-theme="dark"] body.gex-premium-ui :is(input[type=text],input[type=email],input[type=number],input[type=password],input[type=date],input[type=tel],input[type=search],textarea,select,.form-input,.dash-filter-sel){background-color:#100E19!important;border-color:rgba(255,255,255,.09)!important;color:var(--g-tx)!important}
+html[data-theme="dark"] body.gex-premium-ui :is(input,textarea,select):focus{border-color:#9B6CFF!important;box-shadow:0 0 0 4px rgba(155,108,255,.22)!important}
+html[data-theme="dark"] body.gex-premium-ui ::placeholder{color:#6F6B85!important}
+/* Botões */
+html[data-theme="dark"] body.gex-premium-ui .btn-primary{background:linear-gradient(135deg,#8B5CF6,#7C3AED)!important;box-shadow:0 6px 18px -8px rgba(124,58,237,.8),inset 0 1px 0 rgba(255,255,255,.18)!important;border:0!important}
+html[data-theme="dark"] body.gex-premium-ui .btn-primary:hover{filter:brightness(1.08)}
+html[data-theme="dark"] body.gex-premium-ui .btn-ghost{background:rgba(255,255,255,.035)!important;border-color:rgba(255,255,255,.09)!important}
+html[data-theme="dark"] body.gex-premium-ui .btn-ghost:hover{background:rgba(155,108,255,.10)!important;border-color:rgba(155,108,255,.45)!important}
+html[data-theme="dark"] body.gex-premium-ui :is(.gx-qchip.on,.gx-qchip.active,#pipe-view-kanban.on,.gxn-tab.on){background:rgba(155,108,255,.18)!important;color:#DCCFFF!important}
+/* Pipeline */
+html[data-theme="dark"] body.gex-premium-ui .pipe-col{background:rgba(255,255,255,.018)!important;border:1px solid rgba(255,255,255,.055)!important;border-top-width:3px!important;box-shadow:none!important}
+html[data-theme="dark"] body.gex-premium-ui .pcard{background:var(--dk-card-hi),#17142199!important;background-color:#171421!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important;transition:border-color .16s,box-shadow .16s,transform .16s}
+html[data-theme="dark"] body.gex-premium-ui .pcard:hover{border-color:rgba(155,108,255,.5)!important;box-shadow:var(--dk-glow)!important;transform:translateY(-1px)}
+/* Tabelas */
+html[data-theme="dark"] body.gex-premium-ui table th{background:#181523!important;color:#9D99B3!important;border-bottom-color:rgba(255,255,255,.07)!important}
+html[data-theme="dark"] body.gex-premium-ui table td{border-bottom-color:rgba(255,255,255,.05)!important}
+html[data-theme="dark"] body.gex-premium-ui tbody tr:hover td{background:rgba(155,108,255,.05)!important}
+/* Detalhe do lead */
+html[data-theme="dark"] body.gex-premium-ui .deal-ov{background:rgba(6,5,12,.72)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+html[data-theme="dark"] body.gex-premium-ui .deal-ov-box{background:#110F1A!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:0 40px 90px -30px rgba(0,0,0,.9),0 0 0 1px rgba(155,108,255,.08)!important}
+html[data-theme="dark"] body.gex-premium-ui .deal-topbar{background:#15131E!important;border-bottom:1px solid rgba(255,255,255,.06)!important}
+html[data-theme="dark"] body.gex-premium-ui .deal-breadcrumb{background:linear-gradient(90deg,#17132A,#120F1E)!important;border-bottom:1px solid rgba(255,255,255,.05)!important}
+/* Janelas */
+html[data-theme="dark"] body.gex-premium-ui .modal{background:#14121D!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 40px 90px -30px rgba(0,0,0,.9)!important}
+html[data-theme="dark"] body.gex-premium-ui :is(.overlay,.fm-overlay,.confirm-overlay,.task-edit-ov){background:rgba(6,5,12,.7)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+html[data-theme="dark"] .gxn-panel{background:#15131E!important;border-color:rgba(255,255,255,.08)!important;box-shadow:0 30px 70px -20px rgba(0,0,0,.85)!important}
+/* Cores fixas escuras escritas direto nos elementos: clareia no tema escuro */
+html[data-theme="dark"] body [style*="color:#6D28D9"],html[data-theme="dark"] body [style*="color:#5B21B6"],html[data-theme="dark"] body [style*="color:#4C1D95"]{color:#C4B5FD!important}
+html[data-theme="dark"] body [style*="color:#166534"],html[data-theme="dark"] body [style*="color:#15803D"],html[data-theme="dark"] body [style*="color:#065F46"],html[data-theme="dark"] body [style*="color:#047857"]{color:#86EFAC!important}
+html[data-theme="dark"] body [style*="color:#991B1B"],html[data-theme="dark"] body [style*="color:#B91C1C"],html[data-theme="dark"] body [style*="color:#7F1D1D"]{color:#FCA5A5!important}
+html[data-theme="dark"] body [style*="color:#92400E"],html[data-theme="dark"] body [style*="color:#9A3412"],html[data-theme="dark"] body [style*="color:#854D0E"]{color:#FCD34D!important}
+html[data-theme="dark"] body [style*="color:#1E40AF"],html[data-theme="dark"] body [style*="color:#1D4ED8"],html[data-theme="dark"] body [style*="color:#1E3A8A"]{color:#93C5FD!important}
+html[data-theme="dark"] body span[style*="background:#DCFCE7"]{background:rgba(34,197,94,.16)!important}
+html[data-theme="dark"] body span[style*="background:#FEE2E2"]{background:rgba(248,113,113,.16)!important}
+html[data-theme="dark"] body.gex-premium-ui .dstatus-btn{background:rgba(255,255,255,.04)!important}
+html[data-theme="dark"] body.gex-premium-ui .dstatus-btn[style*="#C4B5FD"]{border-color:rgba(167,139,250,.55)!important}
+/* Barra de rolagem */
+html[data-theme="dark"] *{scrollbar-color:#2E2A40 transparent}
+html[data-theme="dark"] ::-webkit-scrollbar{width:10px;height:10px}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb{background:#2E2A40;border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover{background:#3F3958;background-clip:padding-box}
+/* Celular (modo app) */
+html[data-theme="dark"] body.gx-app #gx-tabbar{background:rgba(14,12,22,.88)!important;backdrop-filter:saturate(150%) blur(16px);-webkit-backdrop-filter:saturate(150%) blur(16px);border-top:1px solid rgba(255,255,255,.07)!important;box-shadow:none!important}
+html[data-theme="dark"] #gx-tabbar button.on{color:#C4B5FD}
+html[data-theme="dark"] #gx-tabbar button.on::before{background:#A78BFA;box-shadow:0 0 12px rgba(167,139,250,.8)}
+html[data-theme="dark"] body.gx-app #gx-comnav{background:transparent!important}
+html[data-theme="dark"] #gx-comnav button{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.09)!important;color:#D9D6E8!important}
+html[data-theme="dark"] #gx-comnav button.on{background:linear-gradient(135deg,#8B5CF6,#7C3AED)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 6px 16px -8px rgba(124,58,237,.9)}
+html[data-theme="dark"] body.gx-app .gx-stack tbody tr{background:var(--dk-card-hi),#15131E!important;border-color:rgba(255,255,255,.07)!important;box-shadow:var(--dk-sh)!important}
+html[data-theme="dark"] #gx-fab{box-shadow:0 12px 28px -8px rgba(124,58,237,.75),inset 0 1px 0 rgba(255,255,255,.2)}
+html[data-theme="dark"] #gxtf-sh{background:#17142199;background-color:#171421!important;border:1px solid rgba(255,255,255,.08);box-shadow:0 -10px 50px rgba(0,0,0,.6)!important}
+html[data-theme="dark"] .gxtf-chip{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.1)!important}
+html[data-theme="dark"] .gxtf{--tf-line:rgba(255,255,255,.07)}
+html[data-theme="dark"] .gxtf-ck{border-color:#5E5A74}
+</style>
 </body>
 </html>
