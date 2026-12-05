@@ -12,6 +12,9 @@ self.addEventListener('push', (e) => {
     badge: '/badge-96.png',
     tag: d.tag || undefined,
     renotify: !!d.tag,
+    silent: false,
+    vibrate: [250, 120, 250],
+    requireInteraction: /lead/i.test(d.title || ''),
     data: { url: d.url || '/' },
   }));
 });
