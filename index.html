@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12v</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12w</span></div>
   </div>
 </aside>
 
@@ -35291,8 +35291,12 @@ html[data-theme="dark"] #gxcb-ov .cv{background-color:#0F0D17;background-image:r
 #gxcb-ov .cv.pan{cursor:grabbing}
 #gxcb-ov .wd{position:absolute;left:0;top:0;transform-origin:0 0}
 #gxcb-ov svg.ln{position:absolute;left:0;top:0;width:4000px;height:3000px;overflow:visible;pointer-events:none}
-#gxcb-ov svg.ln path.e{pointer-events:stroke;cursor:pointer}
-#gxcb-ov svg.ln path.e:hover{stroke-width:4}
+#gxcb-ov svg.ln path.e,#gxcb-ov svg.ln path.eh{pointer-events:stroke;cursor:pointer}
+#gxcb-ov svg.ln .eg:hover path.e{stroke-width:4}
+#gxcb-ov svg.ln .ex{pointer-events:all;cursor:pointer;opacity:.55;transition:opacity .12s}
+#gxcb-ov svg.ln .eg:hover .ex,#gxcb-ov svg.ln .ex:hover{opacity:1}
+#gxcb-ov svg.ln .ex:hover circle{fill:#FEE2E2}
+@media(hover:none){#gxcb-ov svg.ln .ex{opacity:1}}
 #gxcb-ov .nd{position:absolute;width:230px;background:var(--g-card,#fff);border:1px solid #E4E1EE;border-radius:14px;box-shadow:0 8px 22px -14px rgba(30,20,70,.35);font-size:12px;cursor:default}
 html[data-theme="dark"] #gxcb-ov .nd{border-color:#2C283C}
 #gxcb-ov .nd.sel{border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,.2),0 10px 26px -14px rgba(76,29,149,.5)}
@@ -35429,7 +35433,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
         </div>
         <div class="cv" id="gxcb-cv"><div class="wd" id="gxcb-wd"><svg class="ln" id="gxcb-ln"></svg>${bot.fluxo.nodes.map(nodeHtml).join('')}</div>
           <div class="tb"><button onclick="gxcbZoom(-1)">－</button><button onclick="gxcbZoom(0)">${Math.round(view.z*100)}%</button><button onclick="gxcbZoom(1)">＋</button></div>
-          <div class="hint">Arraste os blocos e ligue as bolinhas · clique numa linha para apagar</div></div>
+          <div class="hint">Arraste os blocos e ligue as bolinhas · clique no ✕ da linha para remover</div></div>
         <div class="sd" id="gxcb-sd">${runsOpen?runsHtml():ladoHtml()}</div>
       </div></div>`;
     aplicarView();linhas();eventos();
@@ -35466,7 +35470,9 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
       const p=document.querySelector(`#gxcb-cv .port[data-n="${CSS.escape(e.de)}"][data-s="${CSS.escape(e.saida)}"]`);const t=document.getElementById('gxcbn-'+e.para);
       if(!p||!t)return;const pin=t.querySelector('.pin');if(!pin)return;
       const [x1,y1]=centro(p,'r'),[x2,y2]=centro(pin,'l');const c=p.style.borderColor||'#7C3AED';
-      s+=`<path class="e" data-i="${i}" d="${curva(x1+7,y1,x2-7,y2)}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x2-7}" cy="${y2}" r="3.5" fill="${c}"/>`;
+      const d=curva(x1+7,y1,x2-7,y2),mx=(x1+x2)/2,my=(y1+y2)/2;
+      s+=`<g class="eg"><path class="eh" data-i="${i}" d="${d}" fill="none" stroke="transparent" stroke-width="16"/><path class="e" data-i="${i}" d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x2-7}" cy="${y2}" r="3.5" fill="${c}"/>
+        <g class="ex" data-i="${i}" transform="translate(${mx} ${my})"><title>Remover ligação</title><circle r="9" fill="var(--g-card,#fff)" stroke="${c}" stroke-width="1.6"/><path d="M-3.2 -3.2L3.2 3.2M3.2 -3.2L-3.2 3.2" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/></g></g>`;
     });
     if(lig)s+=`<path d="${curva(lig.x1,lig.y1,lig.x2,lig.y2)}" fill="none" stroke="#7C3AED" stroke-width="2.4" stroke-dasharray="6 5"/>`;
     svg.innerHTML=s;
@@ -35482,7 +35488,8 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
       if(nh&&nd){e.preventDefault();const n=no(nd.dataset.id);const [x,y]=pt(e);drag={tipo:'no',id:n.id,dx:x-n.x,dy:y-n.y,mov:false};cv.setPointerCapture(e.pointerId);return}
       if(nd){selecionar(nd.dataset.id);return}
       if(e.target.closest('.tb'))return;
-      if(e.target.matches('path.e')){apagarLig(Number(e.target.dataset.i));return}
+      const ex=e.target.closest('.ex');if(ex){e.preventDefault();e.stopPropagation();apagarLig(Number(ex.dataset.i),true);return}
+      if(e.target.matches('path.e,path.eh')){apagarLig(Number(e.target.dataset.i));return}
       drag={tipo:'pan',sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};cv.classList.add('pan');cv.setPointerCapture(e.pointerId);
     });
     cv.addEventListener('pointermove',e=>{
@@ -35510,7 +35517,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     bot.fluxo.nodes.push(n);sel=n.id;sujo=true;runsOpen=false;render();
   }
   window.gxcbAdd=t=>{const cv=document.getElementById('gxcb-cv').getBoundingClientRect();addNode(t,(cv.width/2-view.x)/view.z-115,(cv.height/2-view.y)/view.z-40)};
-  async function apagarLig(i){if(await conf('Apagar esta ligação?')){bot.fluxo.edges.splice(i,1);sujo=true;render()}}
+  async function apagarLig(i,direto){if(!bot.fluxo.edges[i])return;if(direto||await conf('Remover esta ligação?')){bot.fluxo.edges.splice(i,1);sujo=true;render()}}
   function selecionar(id){sel=id;runsOpen=false;document.querySelectorAll('#gxcb-cv .nd').forEach(x=>x.classList.toggle('sel',x.dataset.id===id));document.getElementById('gxcb-sd').innerHTML=ladoHtml()}
   function repNo(id){const n=no(id);const el=document.getElementById('gxcbn-'+id);if(n&&el){el.outerHTML=nodeHtml(n);linhas()}}
 
