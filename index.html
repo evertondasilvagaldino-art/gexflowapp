@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12u</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12v</span></div>
   </div>
 </aside>
 
@@ -35548,14 +35548,14 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
       h+=`<p class="sub">Espera o lead responder e segue pelo caminho da resposta. Ligue cada saída do bloco a uma mensagem diferente.</p>
         <label>Esperar até (minutos)</label><input type="number" min="1" max="10080" value="${E(d.minutos||20)}" onchange="gxcbD('minutos',Math.max(1,+this.value||20),true)">
         <label>Caminhos por resposta</label>
-        <p class="sub" style="margin:0 0 8px">Cada caminho vira uma saída do bloco. Se a resposta tiver o nome do caminho ou uma das palavras dele, vai por ele. Qualquer outra coisa vai por <b>Outra resposta</b>.</p>
+        <p class="sub" style="margin:0 0 8px">Cada opção vira uma saída do bloco. O lead responde com o número ou com o texto da opção. Qualquer outra coisa vai por <b>Outra resposta</b>.</p>
         ${op.length?`<div class="blk" style="background:transparent"><label style="display:flex!important;align-items:center;gap:8px;margin:0!important;text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;color:inherit!important;cursor:pointer"><input type="checkbox" style="width:auto" ${d.menu?'checked':''} onchange="gxcbD('menu',this.checked,true)"> Mandar as opções numeradas</label>
           ${d.menu?`<p class="sub" style="margin:8px 0 6px">O chatbot manda a pergunta com a lista abaixo. A pessoa pode responder com o número ou com o nome. Se responder outra coisa, ele pergunta de novo uma vez.</p>
           <textarea style="min-height:52px" placeholder="Pergunta (ex.: Qual é o melhor momento pra você?)" oninput="gxcbD('menu_texto',this.value)" onchange="gxcbD('menu_texto',this.value,true)">${E(d.menu_texto||'')}</textarea>
           <div class="bub" style="margin-top:6px;-webkit-line-clamp:unset;white-space:pre-line">${E((d.menu_texto?d.menu_texto+'\n\n':'')+op.map((o,i)=>`${i+1} - ${o.nome||'Opção '+(i+1)}`).join('\n'))}</div>`:''}</div>`:''}
         ${op.map((o,i)=>`<div class="blk"><div class="bt"><i style="width:10px;height:10px;border-radius:50%;background:${OPC_COR[i%OPC_COR.length]};display:inline-block"></i>Caminho ${i+1}<span><button title="Remover" onclick="gxcbOpDel(${i})">✕</button></span></div>
-          <input value="${E(o.nome||'')}" placeholder="Nome do caminho (ex.: Sim)" oninput="gxcbOp(${i},'nome',this.value)" onchange="gxcbOp(${i},'nome',this.value,true)" style="margin-bottom:6px">
-          <textarea style="min-height:52px" placeholder="Outras palavras que valem (opcional): quero, pode, claro" oninput="gxcbOp(${i},'palavras',this.value)">${E(o.palavras||'')}</textarea></div>`).join('')}
+          <input value="${E(o.nome||'')}" placeholder="Opção (ex.: Quero)" oninput="gxcbOp(${i},'nome',this.value)" onchange="gxcbOp(${i},'nome',this.value,true)">
+</div>`).join('')}
         <div class="addb"><button style="grid-column:1/-1" onclick="gxcbOpAdd()">+ Caminho por resposta</button></div>
         <label>Palavras de saída (separadas por vírgula)</label><textarea oninput="gxcbD('palavras_saida',this.value)" placeholder="não quero, parar, sair">${E(d.palavras_saida||'')}</textarea>
         <p class="sub" style="margin-top:8px">Na fase 2, a IA vai entender respostas livres (dúvida, interesse, objeção) sem depender das palavras.</p>`;
@@ -35569,7 +35569,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     if(n.tipo!=='inicio')h+=`<button class="bn del" onclick="gxcbDel()">Apagar bloco</button>`;
     return h;
   }
-  window.gxcbOpAdd=()=>{const n=no(sel);if(!n)return;const d=n.dados;d.opcoes=Array.isArray(d.opcoes)?d.opcoes:[];if(d.opcoes.length>=6){alerta('Até 6 caminhos por bloco.');return}d.opcoes.push({id:Math.random().toString(36).slice(2,8),nome:d.opcoes.length?'':'Sim',palavras:d.opcoes.length?'':'quero, pode, claro'});sujar();repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()};
+  window.gxcbOpAdd=()=>{const n=no(sel);if(!n)return;const d=n.dados;d.opcoes=Array.isArray(d.opcoes)?d.opcoes:[];if(d.opcoes.length>=6){alerta('Até 6 caminhos por bloco.');return}d.opcoes.push({id:Math.random().toString(36).slice(2,8),nome:d.opcoes.length?'':'Sim',palavras:''});sujar();repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()};
   window.gxcbOp=(i,k,v,re)=>{const n=no(sel);if(!n||!n.dados.opcoes?.[i])return;n.dados.opcoes[i][k]=v;sujar();if(k==='nome'){repNo(n.id);if(re&&n.dados.menu)document.getElementById('gxcb-sd').innerHTML=ladoHtml()}};
   window.gxcbOpDel=async i=>{const n=no(sel);if(!n||!n.dados.opcoes?.[i])return;if(!(await conf('Remover este caminho? A ligação dele também sai.')))return;const o=n.dados.opcoes.splice(i,1)[0];bot.fluxo.edges=bot.fluxo.edges.filter(e=>!(e.de===n.id&&e.saida==='op_'+o.id));sujar();repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()};
   window.gxcbD=(k,v,re)=>{const n=no(sel);if(!n)return;n.dados[k]=v;sujo=true;sujar();if(re){repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()}else repNo(n.id)};
