@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12r</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12s</span></div>
   </div>
 </aside>
 
@@ -35366,9 +35366,10 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
   }
   function pintarCard(){
     const g=document.querySelector('#page-automacoes .auto-grid');if(!g)return;
-    const c=document.getElementById('gxcb-card');const h=cardHtml();
-    if(c){if(c.parentElement!==g){c.remove();g.insertAdjacentHTML('afterbegin',h)}else if(c.outerHTML!==h)c.outerHTML=h}
-    else g.insertAdjacentHTML('afterbegin',h);
+    const c=document.getElementById('gxcb-card');const sig=String(bots.filter(b=>b.ativo).length);
+    if(c&&c.parentElement===g&&c.dataset.sig===sig)return; // nada mudou: não mexe (evita laço que engolia o clique)
+    if(c)c.remove();g.insertAdjacentHTML('afterbegin',cardHtml());
+    const n=document.getElementById('gxcb-card');if(n)n.dataset.sig=sig;
   }
   const obs=new MutationObserver(()=>{clearTimeout(obs.t);obs.t=setTimeout(pintarCard,80)});
   function ligar(){const p=document.getElementById('page-automacoes');if(p){obs.observe(p,{childList:true,subtree:true});pintarCard()}}
