@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12z</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13a</span></div>
   </div>
 </aside>
 
@@ -35354,7 +35354,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     humano:{nome:'Passar p/ humano',cor:'#DB2777',ico:'👤',outs:[]},
     fim:{nome:'Encerrar',cor:'#DC2626',ico:'■',outs:[]},
   };
-  const PAL=[['MENSAGENS',[['mensagem','💬','#EDE9FE','#5B21B6','Mensagem']]],['ESPERAR',[['esperar','⏳','#E0E7FF','#4338CA','Resposta'],['tempo','⏰','#FEF3C7','#B45309','Tempo']]],['AÇÕES',[['etapa','⇄','#E0F2FE','#0369A1','Mover etapa'],['humano','👤','#FCE7F3','#BE185D','Passar p/ humano'],['fim','■','#FDEBEA','#B42318','Encerrar']]]];
+  const PAL=[['INÍCIO',[['inicio','▶','#DCFCE7','#15803D','Início']]],['MENSAGENS',[['mensagem','💬','#EDE9FE','#5B21B6','Mensagem']]],['ESPERAR',[['esperar','⏳','#E0E7FF','#4338CA','Resposta'],['tempo','⏰','#FEF3C7','#B45309','Tempo']]],['AÇÕES',[['etapa','⇄','#E0F2FE','#0369A1','Mover etapa'],['humano','👤','#FCE7F3','#BE185D','Passar p/ humano'],['fim','■','#FDEBEA','#B42318','Encerrar']]]];
   let bots=[],bot=null,sel=null,sujo=false,view={x:40,y:40,z:1},drag=null,lig=null,runsOpen=false;
   const uidc=()=>'n'+Math.random().toString(36).slice(2,9);
   const sb=()=>typeof supabaseClient!=='undefined'?supabaseClient:null;
@@ -35513,6 +35513,9 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
   const no=id=>bot.fluxo.nodes.find(n=>n.id===id);
   function sujar(re=true){sujo=true;const b=document.querySelector('#gxcb-ov .hd .primary');if(b)b.textContent='Salvar •';if(re){}}
   function addNode(t,x,y){
+    if(t==='inicio'){const ex=bot.fluxo.nodes.find(n=>n.tipo==='inicio');
+      if(ex){sel=ex.id;const cv=document.getElementById('gxcb-cv').getBoundingClientRect();view.x=cv.width/2-(ex.x+115)*view.z;view.y=cv.height/2-(ex.y+50)*view.z;render();alerta('O chatbot tem um Início só: ele já está no quadro e foi selecionado.');return}
+      bot.fluxo.nodes.push({id:'inicio',tipo:'inicio',x:Math.round(x),y:Math.round(y),dados:{}});sel='inicio';sujo=true;render();return}
     if(!TIPOS[t])return;const n={id:uidc(),tipo:t,x:Math.round(x),y:Math.round(y),dados:t==='mensagem'?{blocos:[{tipo:'texto',texto:'',digitando:3}]}:t==='esperar'?{minutos:20}:t==='tempo'?{minutos:60}:{}};
     bot.fluxo.nodes.push(n);sel=n.id;sujo=true;runsOpen=false;render();
   }
@@ -35575,8 +35578,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
 </div>`).join('')}
         <div class="addb"><button style="grid-column:1/-1" onclick="gxcbOpAdd()">+ Caminho por resposta</button></div>
         <p class="sub" style="margin-top:8px">Se o lead responder por uma saída sem ligação, o chatbot para e avisa você no sino e no celular para continuar a conversa. Ninguém fica sem resposta.</p>
-        <label>Palavras de saída (separadas por vírgula)</label><textarea oninput="gxcbD('palavras_saida',this.value)" placeholder="não quero, parar, sair">${E(d.palavras_saida||'')}</textarea>
-        <p class="sub" style="margin-top:8px">Na fase 2, a IA vai entender respostas livres (dúvida, interesse, objeção) sem depender das palavras.</p>`;
+`;
     }
     if(n.tipo==='tempo'){const m=Number(d.minutos||60);const un=m<1?(1/60):m%1440===0?1440:m%60===0?60:1;
       h+=`<label>Esperar</label><div style="display:flex;gap:6px"><input type="number" min="1" value="${Math.round(m/un)}" id="gxcb-tq"><select id="gxcb-tu"><option value="${1/60}" ${un<1?'selected':''}>segundos</option><option value="1" ${un===1?'selected':''}>minutos</option><option value="60" ${un===60?'selected':''}>horas</option><option value="1440" ${un===1440?'selected':''}>dias</option></select></div><button class="bn" style="margin-top:8px;width:100%" onclick="gxcbTempo()">Aplicar</button><p class="sub" style="margin-top:8px">Até 50 segundos a pausa é exata. Acima disso o chatbot segue na próxima conferência, que acontece a cada minuto.</p>`}
