@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12x</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12z</span></div>
   </div>
 </aside>
 
@@ -35441,7 +35441,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
   function resumo(n){
     const d=n.dados||{};
     if(n.tipo==='inicio'){const f=funis().find(x=>x.id===bot.gatilho?.funnelId);const s=f?.stages?.find(x=>x.id===bot.gatilho?.stageId);return `<div>${f?`Lead entra em <b>${E(s?.name||'qualquer etapa')}</b><br>${E(f.name)}`:'<span class="vz">Escolha o funil e a etapa →</span>'}</div><div style="color:var(--g-mu)">Sai pelo WhatsApp de quem criou</div>`}
-    if(n.tipo==='mensagem'){const bl=d.blocos||[];if(!bl.length)return '<span class="vz">Sem conteúdo — clique para editar</span>';return bl.slice(0,4).map(b=>b.tipo==='audio'?`<div class="chipm">🎙 Áudio${b.nome?' · '+E(b.nome):''}</div>`:b.tipo==='video'?`<div class="chipm v">▶ Vídeo${b.texto?' · '+E(b.texto):''}</div>`:b.tipo==='imagem'?`<div class="chipm i">🖼 Imagem${b.texto?' · '+E(b.texto):''}</div>`:`<div class="bub">${E(b.texto||'…')}</div>`).join('')+(bl.length>4?`<div class="vz">+${bl.length-4} bloco(s)</div>`:'')}
+    if(n.tipo==='mensagem'){const bl=d.blocos||[];if(!bl.length)return '<span class="vz">Sem conteúdo — clique para editar</span>';return bl.slice(0,4).map(b=>b.tipo==='modelo'?`<div class="chipm" style="background:#ECFDF5;color:#047857">📋 Modelo · ${E(b.nome||'escolha')}</div>`:b.tipo==='audio'?`<div class="chipm">🎙 Áudio${b.nome?' · '+E(b.nome):''}</div>`:b.tipo==='video'?`<div class="chipm v">▶ Vídeo${b.texto?' · '+E(b.texto):''}</div>`:b.tipo==='imagem'?`<div class="chipm i">🖼 Imagem${b.texto?' · '+E(b.texto):''}</div>`:`<div class="bub">${E(b.texto||'…')}</div>`).join('')+(bl.length>4?`<div class="vz">+${bl.length-4} bloco(s)</div>`:'')}
     if(n.tipo==='esperar'){const op=d.opcoes||[];return (d.menu&&op.length?`<div class="bub" style="white-space:pre-line">${E((d.menu_texto?d.menu_texto+'\n':'')+op.map((o,i)=>`${i+1} - ${o.nome||'Opção '+(i+1)}`).join('\n'))}</div>`:'')+`<div>Espera até <b>${E(d.minutos||20)} min</b> pela resposta.</div>`+(op.length&&!d.menu?`<div style="color:var(--g-mu)">Segue pelo caminho da resposta.</div>`:'')}
     if(n.tipo==='tempo')return `<div>Espera <b>${E(fmtMin(d.minutos||60))}</b> e segue.</div>`;
     if(n.tipo==='etapa'){const f=funis().find(x=>x.id===d.funnelId);const s=f?.stages?.find(x=>x.id===d.stageId);return s?`<div>Move para <b>${E(s.name)}</b></div>`:'<span class="vz">Escolha a etapa →</span>'}
@@ -35449,7 +35449,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     if(n.tipo==='fim')return '<div>Encerra a conversa.</div>';
     return '';
   }
-  const fmtMin=m=>{m=Number(m)||0;if(m%1440===0)return (m/1440)+' dia(s)';if(m%60===0)return (m/60)+' h';return m+' min'};
+  const fmtMin=m=>{m=Number(m)||0;if(m<1)return Math.round(m*60)+' seg';if(m%1440===0)return (m/1440)+' dia(s)';if(m%60===0)return (m/60)+' h';return m+' min'};
   const OPC_COR=['#0EA5E9','#7C3AED','#DB2777','#0D9488','#CA8A04','#4F46E5'];
   function outsDe(n){const T=TIPOS[n.tipo]||TIPOS.fim;const d=n.dados||{};
     if(n.tipo!=='esperar'||!Array.isArray(d.opcoes)||!d.opcoes.length)return T.outs;
@@ -35538,8 +35538,18 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     if(n.tipo==='mensagem'){
       h+=`<p class="sub">Os blocos saem na ordem, com “digitando…” antes de cada um. Use {{primeiro_nome}} no texto.</p>`;
       (d.blocos||[]).forEach((b,i)=>{
-        const ic=b.tipo==='audio'?'🎙 Áudio de voz':b.tipo==='video'?'▶ Vídeo':b.tipo==='imagem'?'🖼 Imagem':b.tipo==='link'?'🔗 Link':'T Texto';
+        const ic=b.tipo==='modelo'?'📋 Modelo oficial (Meta)':b.tipo==='audio'?'🎙 Áudio de voz':b.tipo==='video'?'▶ Vídeo':b.tipo==='imagem'?'🖼 Imagem':b.tipo==='link'?'🔗 Link':'T Texto';
         h+=`<div class="blk"><div class="bt">${ic}<span><button title="Subir" onclick="gxcbBl(${i},'up')">↑</button><button title="Descer" onclick="gxcbBl(${i},'dn')">↓</button><button title="Apagar" onclick="gxcbBl(${i},'del')">✕</button></span></div>`;
+        if(b.tipo==='modelo'){
+          if(!tpls)setTimeout(carregarTpls,0);const ms=tpls||[];const ap=ms.filter(t=>t.status==='APPROVED');
+          h+=tplsErro?`<p class="sub" style="color:#B42318">${E(tplsErro)}</p>`:!tpls?`<p class="sub">Carregando modelos…</p>`:!ap.length?`<p class="sub">Nenhum modelo aprovado. Crie em Conversas › Modelos e espere a Meta aprovar.</p>`:'';
+          h+=`<select onchange="gxcbTpl(${i},this.value)"><option value="">Escolha o modelo aprovado…</option>${ap.map(t=>`<option value="${E(t.name)}|${E(t.language)}" ${b.nome===t.name?'selected':''}>${E(t.name)}</option>`).join('')}${b.nome&&!ap.find(t=>t.name===b.nome)?`<option selected>${E(b.nome)}</option>`:''}</select>`;
+          if(b.texto)h+=`<div class="bub" style="margin-top:6px;-webkit-line-clamp:unset;white-space:pre-line">${E(b.texto)}</div>`;
+          (b.params||[]).forEach((pv,pi)=>{h+=`<input style="margin-top:6px" value="${E(pv)}" placeholder="Valor de {{${pi+1}}}" oninput="gxcbTplP(${i},${pi},this.value)">`});
+          if((b.botoes||[]).length)h+=`<p class="sub" style="margin-top:6px">Botões: <b>${(b.botoes||[]).map(E).join('</b>, <b>')}</b>. Depois deste bloco, use <b>Esperar resposta</b> com caminhos de mesmo nome.</p>`;
+          h+=`<p class="sub" style="margin-top:6px">Só para a conexão oficial (Meta). Use para começar a conversa: fora das 24 h, só modelo aprovado chega ao lead. Em Z-API/Evolution sai o texto do modelo.</p></div>`;
+          return;
+        }
         if(b.tipo==='texto'||b.tipo==='link')h+=`<textarea oninput="gxcbB(${i},'texto',this.value)" placeholder="${b.tipo==='link'?'https://…':'Escreva a mensagem…'}">${E(b.texto||'')}</textarea>`;
         else{
           h+=b.url?`<div class="up">${b.tipo==='audio'?`<audio controls src="${E(b.url)}" preload="none"></audio>`:b.tipo==='video'?`<video src="${E(b.url)}" controls preload="none" style="max-height:120px"></video>`:`<img src="${E(b.url)}" style="max-width:100%;max-height:120px;border-radius:8px">`}</div>`:'';
@@ -35548,7 +35558,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
         }
         h+=`<div class="dg">${b.tipo==='audio'?'Gravando…':'Digitando…'} <input type="number" min="0" max="15" value="${E(b.digitando??3)}" onchange="gxcbB(${i},'digitando',Math.min(15,Math.max(0,+this.value||0)))"> segundos</div></div>`;
       });
-      h+=`<div class="addb"><button onclick="gxcbNb('texto')">+ Texto</button><button onclick="gxcbNb('audio')">+ Áudio</button><button onclick="gxcbNb('video')">+ Vídeo</button><button onclick="gxcbNb('imagem')">+ Imagem</button><button onclick="gxcbNb('link')" style="grid-column:1/-1">+ Link</button></div>`;
+      h+=`<div class="addb"><button onclick="gxcbNb('texto')">+ Texto</button><button onclick="gxcbNb('audio')">+ Áudio</button><button onclick="gxcbNb('video')">+ Vídeo</button><button onclick="gxcbNb('imagem')">+ Imagem</button><button onclick="gxcbNb('link')">+ Link</button><button onclick="gxcbNb('modelo')">+ Modelo oficial</button></div>`;
     }
     if(n.tipo==='esperar'){
       const op=Array.isArray(d.opcoes)?d.opcoes:[];
@@ -35557,7 +35567,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
         <label>Caminhos por resposta</label>
         <p class="sub" style="margin:0 0 8px">Cada opção vira uma saída do bloco. O lead responde com o número ou com o texto da opção. Qualquer outra coisa vai por <b>Outra resposta</b>.</p>
         ${op.length?`<div class="blk" style="background:transparent"><label style="display:flex!important;align-items:center;gap:8px;margin:0!important;text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;color:inherit!important;cursor:pointer"><input type="checkbox" style="width:auto" ${d.menu?'checked':''} onchange="gxcbD('menu',this.checked,true)"> Mandar as opções numeradas</label>
-          ${d.menu?`<p class="sub" style="margin:8px 0 6px">O chatbot manda a pergunta com a lista abaixo. A pessoa pode responder com o número ou com o nome. Se responder outra coisa, ele pergunta de novo uma vez.</p>
+          ${d.menu?`<p class="sub" style="margin:8px 0 6px">O chatbot manda a pergunta com a lista abaixo. A pessoa pode responder com o número ou com o nome. Se responder outra coisa, ele pergunta de novo uma vez. <b>Na conexão oficial (Meta)</b> as opções viram botões clicáveis (até 3) ou uma lista para tocar (até 10).</p>
           <textarea style="min-height:52px" placeholder="Pergunta (ex.: Qual é o melhor momento pra você?)" oninput="gxcbD('menu_texto',this.value)" onchange="gxcbD('menu_texto',this.value,true)">${E(d.menu_texto||'')}</textarea>
           <div class="bub" style="margin-top:6px;-webkit-line-clamp:unset;white-space:pre-line">${E((d.menu_texto?d.menu_texto+'\n\n':'')+op.map((o,i)=>`${i+1} - ${o.nome||'Opção '+(i+1)}`).join('\n'))}</div>`:''}</div>`:''}
         ${op.map((o,i)=>`<div class="blk"><div class="bt"><i style="width:10px;height:10px;border-radius:50%;background:${OPC_COR[i%OPC_COR.length]};display:inline-block"></i>Caminho ${i+1}<span><button title="Remover" onclick="gxcbOpDel(${i})">✕</button></span></div>
@@ -35568,8 +35578,8 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
         <label>Palavras de saída (separadas por vírgula)</label><textarea oninput="gxcbD('palavras_saida',this.value)" placeholder="não quero, parar, sair">${E(d.palavras_saida||'')}</textarea>
         <p class="sub" style="margin-top:8px">Na fase 2, a IA vai entender respostas livres (dúvida, interesse, objeção) sem depender das palavras.</p>`;
     }
-    if(n.tipo==='tempo'){const m=Number(d.minutos||60);const un=m%1440===0?1440:m%60===0?60:1;
-      h+=`<label>Esperar</label><div style="display:flex;gap:6px"><input type="number" min="1" value="${m/un}" id="gxcb-tq"><select id="gxcb-tu"><option value="1" ${un===1?'selected':''}>minutos</option><option value="60" ${un===60?'selected':''}>horas</option><option value="1440" ${un===1440?'selected':''}>dias</option></select></div><button class="bn" style="margin-top:8px;width:100%" onclick="gxcbD('minutos',Math.max(1,(+document.getElementById('gxcb-tq').value||1)*(+document.getElementById('gxcb-tu').value)),true)">Aplicar</button>`}
+    if(n.tipo==='tempo'){const m=Number(d.minutos||60);const un=m<1?(1/60):m%1440===0?1440:m%60===0?60:1;
+      h+=`<label>Esperar</label><div style="display:flex;gap:6px"><input type="number" min="1" value="${Math.round(m/un)}" id="gxcb-tq"><select id="gxcb-tu"><option value="${1/60}" ${un<1?'selected':''}>segundos</option><option value="1" ${un===1?'selected':''}>minutos</option><option value="60" ${un===60?'selected':''}>horas</option><option value="1440" ${un===1440?'selected':''}>dias</option></select></div><button class="bn" style="margin-top:8px;width:100%" onclick="gxcbTempo()">Aplicar</button><p class="sub" style="margin-top:8px">Até 50 segundos a pausa é exata. Acima disso o chatbot segue na próxima conferência, que acontece a cada minuto.</p>`}
     if(n.tipo==='etapa'){const fs=funis();const f=fs.find(x=>x.id===d.funnelId)||fs.find(x=>x.id===bot.gatilho?.funnelId);
       h+=`<label>Funil</label><select onchange="gxcbD('funnelId',this.value,true);gxcbD('stageId','',true)">${fs.map(x=>`<option value="${E(x.id)}" ${f&&x.id===f.id?'selected':''}>${E(x.name)}</option>`).join('')}</select>
         <label>Etapa</label><select onchange="gxcbD('stageId',this.value,true);gxcbD('funnelId','${E(f?.id||'')}',true)"><option value="">Escolha…</option>${(f?.stages||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(s=>`<option value="${E(s.id)}" ${d.stageId===s.id?'selected':''}>${E(s.name)}</option>`).join('')}</select>`}
@@ -35577,12 +35587,24 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     if(n.tipo!=='inicio')h+=`<button class="bn del" onclick="gxcbDel()">Apagar bloco</button>`;
     return h;
   }
+  window.gxcbTempo=()=>{const q=Math.max(1,Math.round(+document.getElementById('gxcb-tq').value||1));const u=+document.getElementById('gxcb-tu').value;const m=u<1?(q>=60?Math.round(q/60):q/60):q*u;gxcbD('minutos',Math.round(m*10000)/10000,true)};
   window.gxcbOpAdd=()=>{const n=no(sel);if(!n)return;const d=n.dados;d.opcoes=Array.isArray(d.opcoes)?d.opcoes:[];if(d.opcoes.length>=6){alerta('Até 6 caminhos por bloco.');return}d.opcoes.push({id:Math.random().toString(36).slice(2,8),nome:d.opcoes.length?'':'Sim',palavras:''});sujar();repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()};
   window.gxcbOp=(i,k,v,re)=>{const n=no(sel);if(!n||!n.dados.opcoes?.[i])return;n.dados.opcoes[i][k]=v;sujar();if(k==='nome'){repNo(n.id);if(re&&n.dados.menu)document.getElementById('gxcb-sd').innerHTML=ladoHtml()}};
   window.gxcbOpDel=async i=>{const n=no(sel);if(!n||!n.dados.opcoes?.[i])return;if(!(await conf('Remover este caminho? A ligação dele também sai.')))return;const o=n.dados.opcoes.splice(i,1)[0];bot.fluxo.edges=bot.fluxo.edges.filter(e=>!(e.de===n.id&&e.saida==='op_'+o.id));sujar();repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()};
   window.gxcbD=(k,v,re)=>{const n=no(sel);if(!n)return;n.dados[k]=v;sujo=true;sujar();if(re){repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()}else repNo(n.id)};
   window.gxcbB=(i,k,v)=>{const n=no(sel);if(!n)return;n.dados.blocos[i][k]=v;sujar();repNo(n.id)};
-  window.gxcbNb=t=>{const n=no(sel);if(!n)return;(n.dados.blocos=n.dados.blocos||[]).push({tipo:t,texto:'',digitando:t==='audio'?5:3});sujar();repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()};
+  let tpls=null,tplsErro='';
+  async function carregarTpls(){
+    if(tpls)return;try{const token=await getGexSupabaseToken();const r=await fetch(getSupabaseFunctionUrl('wa-meta-templates'),{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({action:'list'})});
+      const j=await r.json().catch(()=>({}));if(j.ok){tpls=j.templates||[];tplsErro=''}else{tpls=[];tplsErro=j.message||'Não consegui ler os modelos.'}}
+    catch(e){tpls=[];tplsErro='Não consegui ler os modelos.'}
+    const sd=document.getElementById('gxcb-sd');if(sd&&sel)sd.innerHTML=ladoHtml();
+  }
+  window.gxcbTpl=(i,v)=>{const n=no(sel);if(!n)return;const [nome,lang]=String(v).split('|');const t=(tpls||[]).find(x=>x.name===nome&&x.language===lang);const b=n.dados.blocos[i];
+    if(!t){b.nome='';b.texto='';b.params=[];b.botoes=[]}else{b.nome=t.name;b.idioma=t.language;b.texto=t.body;b.params=Array.from({length:t.params||0},(_,k)=>k===0?'{{primeiro_nome}}':'');b.botoes=(t.buttons||[]).filter(x=>x.type==='QUICK_REPLY').map(x=>x.text)}
+    sujar();repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()};
+  window.gxcbTplP=(i,pi,v)=>{const n=no(sel);if(!n)return;(n.dados.blocos[i].params||[])[pi]=v;sujar()};
+  window.gxcbNb=t=>{const n=no(sel);if(!n)return;if(t==='modelo')carregarTpls();(n.dados.blocos=n.dados.blocos||[]).push({tipo:t,texto:'',digitando:t==='audio'?5:3});sujar();repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()};
   window.gxcbBl=async(i,a)=>{const n=no(sel);if(!n)return;const L=n.dados.blocos;if(a==='del'){if(!(await conf('Apagar este bloco?')))return;L.splice(i,1)}else{const j=a==='up'?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}sujar();repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()};
   window.gxcbDel=async()=>{const n=no(sel);if(!n||n.tipo==='inicio')return;if(!(await conf('Apagar este bloco e as ligações dele?')))return;bot.fluxo.nodes=bot.fluxo.nodes.filter(x=>x.id!==n.id);bot.fluxo.edges=bot.fluxo.edges.filter(e=>e.de!==n.id&&e.para!==n.id);sel=null;sujo=true;render()};
   window.gxcbGat=(k,v)=>{bot.gatilho=bot.gatilho||{};bot.gatilho[k]=v;if(k==='funnelId')bot.gatilho.stageId='';sujo=true;render()};
@@ -35596,7 +35618,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     if(!bot.gatilho?.funnelId)return 'Escolha no bloco Início em qual funil o chatbot começa.';
     const msgs=bot.fluxo.nodes.filter(n=>n.tipo==='mensagem');
     if(!msgs.length)return 'Coloque pelo menos um bloco de Mensagem.';
-    for(const m of msgs)for(const b of (m.dados.blocos||[])){if((b.tipo==='audio'||b.tipo==='video'||b.tipo==='imagem')&&!b.url)return `O bloco "${m.dados.titulo||'Mensagem'}" tem ${b.tipo} sem arquivo.`;if(b.__subindo)return 'Espere o envio do arquivo terminar.'}
+    for(const m of msgs)for(const b of (m.dados.blocos||[])){if(b.tipo==='modelo'&&!b.nome)return `Escolha o modelo aprovado no bloco "${m.dados.titulo||'Mensagem'}".`;if((b.tipo==='audio'||b.tipo==='video'||b.tipo==='imagem')&&!b.url)return `O bloco "${m.dados.titulo||'Mensagem'}" tem ${b.tipo} sem arquivo.`;if(b.__subindo)return 'Espere o envio do arquivo terminar.'}
     if(!bot.fluxo.edges.find(e=>e.de==='inicio'))return 'Ligue o bloco Início ao primeiro bloco da conversa.';
     for(const n of bot.fluxo.nodes.filter(n=>n.tipo==='esperar'))for(const [i,o] of (n.dados.opcoes||[]).entries()){if(!String(o.palavras||'').trim()&&!String(o.nome||'').trim())return `Dê um nome ao caminho ${i+1} do bloco Esperar resposta.`}
     return '';
@@ -35634,7 +35656,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     const tel=typeof gxPrompt==='function'?await gxPrompt('Para qual WhatsApp mandar o teste? (com DDD)'):prompt('WhatsApp para o teste (com DDD)');
     if(!tel)return;
     try{const token=await getGexSupabaseToken();const r=await fetch(getSupabaseFunctionUrl('chatbot-engine'),{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({acao:'testar',bot_id:bot.id,telefone:String(tel),nome:sessionUser?.nome||'Teste'})});
-      const j=await r.json().catch(()=>({}));alerta(j.ok?'Teste começa em até 1 minuto. Responda pelo WhatsApp para ver o caminho.':(j.message||'Não foi possível começar o teste.'));if(j.ok){runsOpen=true;render();setTimeout(()=>runsOpen&&window.gxcbConversas(true),65000)}}
+      const j=await r.json().catch(()=>({}));alerta(j.ok?'Teste começando agora. Responda pelo WhatsApp para ver o caminho.':(j.message||'Não foi possível começar o teste.'));if(j.ok){runsOpen=true;render();setTimeout(()=>runsOpen&&window.gxcbConversas(true),65000)}}
     catch(e){alerta('Não foi possível começar o teste.')}
   };
   let runs=[];
