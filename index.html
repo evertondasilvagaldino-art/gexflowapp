@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12q</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.12r</span></div>
   </div>
 </aside>
 
@@ -35266,5 +35266,363 @@ html[data-theme="dark"] .gxtf-ck{border-color:#5E5A74}
 .gx-prodchip.on{background:#7C3AED!important;border-color:#7C3AED!important;color:#fff!important;opacity:1!important}
 .gx-prodchip.on::before{content:"✓ "}
 </style>
+
+<style id="gx-chatbot-css">
+/* 05.12r — Chatbot com IA (fase 1): card no Banco de Automações + editor arrasta e solta */
+#gxcb-ov{position:fixed;inset:0;z-index:99960;background:rgba(20,16,38,.55);display:none;align-items:stretch;justify-content:center;padding:16px}
+#gxcb-ov.on{display:flex}
+#gxcb-ov .bx{flex:1;max-width:1600px;background:var(--g-card,#fff);color:var(--g-tx,#17171F);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(15,23,42,.35)}
+#gxcb-ov .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--g-line,#E9E9F0);flex-wrap:wrap}
+#gxcb-ov .hd input.nm{font:700 16px Inter,system-ui,sans-serif;border:1px solid transparent;background:transparent;color:inherit;border-radius:8px;padding:6px 8px;min-width:200px}
+#gxcb-ov .hd input.nm:hover,#gxcb-ov .hd input.nm:focus{border-color:var(--g-line,#E9E9F0);outline:none}
+#gxcb-ov .hd select{height:32px;border:1px solid var(--g-line,#E9E9F0);border-radius:8px;background:var(--g-card,#fff);color:inherit;padding:0 8px;font-size:12.5px}
+#gxcb-ov .sw{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;cursor:pointer;user-select:none}
+#gxcb-ov .sw i{width:34px;height:19px;border-radius:99px;background:#CBD5E1;position:relative;transition:background .15s}
+#gxcb-ov .sw i::after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .15s}
+#gxcb-ov .sw.on i{background:#16A34A}#gxcb-ov .sw.on i::after{left:17px}
+#gxcb-ov .bd{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr) 320px}
+#gxcb-ov .pal{border-right:1px solid var(--g-line,#E9E9F0);padding:12px 10px;overflow:auto}
+#gxcb-ov .pal h5{margin:12px 4px 6px;font-size:10.5px;letter-spacing:.08em;color:var(--g-li,#9A9AAC);font-weight:700}
+#gxcb-ov .pi{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid var(--g-line,#E9E9F0);border-radius:10px;margin-bottom:6px;font-size:12.5px;font-weight:600;cursor:grab;background:var(--g-card,#fff);user-select:none}
+#gxcb-ov .pi:hover{border-color:#C4B5FD}
+#gxcb-ov .pi b{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;flex:none}
+#gxcb-ov .cv{position:relative;overflow:hidden;background-color:#F7F6FB;background-image:radial-gradient(#D9D6E6 1.2px,transparent 1.2px);background-size:22px 22px;cursor:grab;touch-action:none}
+html[data-theme="dark"] #gxcb-ov .cv{background-color:#0F0D17;background-image:radial-gradient(#2A2638 1.2px,transparent 1.2px)}
+#gxcb-ov .cv.pan{cursor:grabbing}
+#gxcb-ov .wd{position:absolute;left:0;top:0;transform-origin:0 0}
+#gxcb-ov svg.ln{position:absolute;left:0;top:0;width:4000px;height:3000px;overflow:visible;pointer-events:none}
+#gxcb-ov svg.ln path.e{pointer-events:stroke;cursor:pointer}
+#gxcb-ov svg.ln path.e:hover{stroke-width:4}
+#gxcb-ov .nd{position:absolute;width:230px;background:var(--g-card,#fff);border:1px solid #E4E1EE;border-radius:14px;box-shadow:0 8px 22px -14px rgba(30,20,70,.35);font-size:12px;cursor:default}
+html[data-theme="dark"] #gxcb-ov .nd{border-color:#2C283C}
+#gxcb-ov .nd.sel{border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,.2),0 10px 26px -14px rgba(76,29,149,.5)}
+#gxcb-ov .nh{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:13px 13px 0 0;color:#fff;font-weight:700;font-size:12.5px;cursor:move;user-select:none}
+#gxcb-ov .nh small{margin-left:auto;opacity:.85;font-weight:600;font-size:10.5px}
+#gxcb-ov .nb{padding:8px 11px;display:flex;flex-direction:column;gap:5px;color:var(--g-tx,#2A2640)}
+#gxcb-ov .bub{background:var(--g-soft,#F3F1F9);border-radius:10px 10px 10px 3px;padding:6px 8px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:break-word}
+#gxcb-ov .chipm{display:flex;align-items:center;gap:6px;background:#ECFDF3;color:#166534;border-radius:9px;padding:5px 8px;font-weight:600}
+#gxcb-ov .chipm.v{background:#EFF6FF;color:#1D4ED8}#gxcb-ov .chipm.i{background:#FDF2F8;color:#9D174D}
+html[data-theme="dark"] #gxcb-ov .chipm{background:rgba(34,197,94,.14);color:#86EFAC}
+html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:#93C5FD}html[data-theme="dark"] #gxcb-ov .chipm.i{background:rgba(236,72,153,.15);color:#F9A8D4}
+#gxcb-ov .vz{color:var(--g-li,#9A9AAC);font-style:italic}
+#gxcb-ov .out{position:relative;display:flex;align-items:center;padding:7px 11px;border-top:1px solid var(--g-line2,#F0EEF6);font-weight:600}
+#gxcb-ov .port{position:absolute;right:-8px;top:50%;margin-top:-7px;width:14px;height:14px;border-radius:50%;background:var(--g-card,#fff);border:3px solid #7C3AED;cursor:crosshair}
+#gxcb-ov .port:hover{transform:scale(1.25)}
+#gxcb-ov .pin{position:absolute;left:-8px;top:16px;width:14px;height:14px;border-radius:50%;background:var(--g-card,#fff);border:3px solid #A8A3BC}
+#gxcb-ov .nd.alvo .pin{border-color:#7C3AED;background:#EDE9FE}
+#gxcb-ov .tb{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;z-index:3}
+#gxcb-ov .tb button{min-width:34px;height:34px;border-radius:9px;background:var(--g-card,#fff);border:1px solid var(--g-line,#E9E9F0);font-weight:700;color:var(--g-mu,#6A6A7C);cursor:pointer;padding:0 9px}
+#gxcb-ov .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#1E1B2E;color:#fff;border-radius:99px;padding:7px 14px;font-size:12px;font-weight:600;z-index:3;pointer-events:none;opacity:.92}
+#gxcb-ov .sd{border-left:1px solid var(--g-line,#E9E9F0);overflow:auto;padding:14px}
+#gxcb-ov .sd h4{margin:0 0 4px;font-size:15px}
+#gxcb-ov .sd p.sub{margin:0 0 12px;color:var(--g-mu,#6A6A7C);font-size:12px;line-height:1.45}
+#gxcb-ov .sd label:not(.gl-btn){display:block;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--g-li,#9A9AAC);margin:12px 0 5px;text-transform:uppercase}
+#gxcb-ov .sd input,#gxcb-ov .sd select,#gxcb-ov .sd textarea{width:100%;box-sizing:border-box;border:1px solid var(--g-line,#E9E9F0);border-radius:9px;padding:8px 10px;font:13px Inter,system-ui,sans-serif;background:var(--g-card,#fff);color:inherit}
+#gxcb-ov .sd textarea{min-height:74px;resize:vertical}
+#gxcb-ov .blk{border:1px solid var(--g-line,#E9E9F0);border-radius:11px;padding:9px;margin-bottom:8px;background:var(--g-soft,#FAFAFC)}
+#gxcb-ov .blk .bt{display:flex;align-items:center;gap:6px;font-weight:700;font-size:12px;margin-bottom:6px}
+#gxcb-ov .blk .bt span{margin-left:auto;display:flex;gap:3px}
+#gxcb-ov .blk .bt button{border:1px solid var(--g-line,#E9E9F0);background:var(--g-card,#fff);border-radius:7px;width:26px;height:24px;cursor:pointer;color:var(--g-mu,#6A6A7C)}
+#gxcb-ov .blk .dg{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;color:var(--g-mu,#6A6A7C)}
+#gxcb-ov .blk .dg input{width:56px;padding:4px 6px}
+#gxcb-ov .addb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+#gxcb-ov .addb button,#gxcb-ov .sd .bn{border:1px dashed #C4B5FD;background:transparent;color:#7C3AED;border-radius:9px;padding:7px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+#gxcb-ov .sd .bn.del{border-style:solid;border-color:#FCA5A5;color:#DC2626;width:100%;margin-top:16px}
+#gxcb-ov .up{display:flex;align-items:center;gap:8px;font-size:12px}
+#gxcb-ov .up audio,#gxcb-ov .up video{max-width:100%}
+#gxcb-ov .runs{display:flex;flex-direction:column;gap:6px}
+#gxcb-ov .run{border:1px solid var(--g-line,#E9E9F0);border-radius:10px;padding:8px 10px;font-size:12px}
+#gxcb-ov .run b{display:block;font-size:12.5px}
+#gxcb-ov .pill{display:inline-block;font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 8px}
+@media(max-width:1100px){#gxcb-ov .bd{grid-template-columns:150px minmax(0,1fr) 280px}}
+@media(max-width:760px){#gxcb-ov{padding:0}#gxcb-ov .bx{border-radius:0;padding-top:env(safe-area-inset-top,0px)}#gxcb-ov .bd{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}#gxcb-ov .pal{display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--g-line,#E9E9F0);padding:8px}#gxcb-ov .pal h5,#gxcb-ov .pal .ht{display:none}#gxcb-ov .pi{flex:none;margin:0}#gxcb-ov .sd{max-height:45vh;border-left:0;border-top:1px solid var(--g-line,#E9E9F0)}}
+</style>
+<div id="gxcb-ov" role="dialog" aria-label="Chatbot com IA"></div>
+<script id="gx-chatbot-js">
+(function(){
+  const E=v=>(typeof escHtml==='function'?escHtml(String(v==null?'':v)):String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+  const TIPOS={
+    inicio:{nome:'Início',cor:'#16A34A',ico:'▶',outs:[['proximo','Começar']]},
+    mensagem:{nome:'Mensagem',cor:'#7C3AED',ico:'💬',outs:[['proximo','Próximo']]},
+    esperar:{nome:'Esperar resposta',cor:'#4F46E5',ico:'⏳',outs:[['respondeu','Respondeu','#16A34A'],['sem_resposta','Sem resposta','#D97706'],['nao_quero','Não quero','#DC2626']]},
+    tempo:{nome:'Esperar tempo',cor:'#D97706',ico:'⏰',outs:[['depois','Depois','#D97706']]},
+    etapa:{nome:'Mover etapa',cor:'#0EA5E9',ico:'⇄',outs:[['proximo','Próximo','#0EA5E9']]},
+    humano:{nome:'Passar p/ humano',cor:'#DB2777',ico:'👤',outs:[]},
+    fim:{nome:'Encerrar',cor:'#DC2626',ico:'■',outs:[]},
+  };
+  const PAL=[['MENSAGENS',[['mensagem','💬','#EDE9FE','#5B21B6','Mensagem']]],['ESPERAR',[['esperar','⏳','#E0E7FF','#4338CA','Resposta'],['tempo','⏰','#FEF3C7','#B45309','Tempo']]],['AÇÕES',[['etapa','⇄','#E0F2FE','#0369A1','Mover etapa'],['humano','👤','#FCE7F3','#BE185D','Passar p/ humano'],['fim','■','#FDEBEA','#B42318','Encerrar']]]];
+  let bots=[],bot=null,sel=null,sujo=false,view={x:40,y:40,z:1},drag=null,lig=null,runsOpen=false;
+  const uidc=()=>'n'+Math.random().toString(36).slice(2,9);
+  const sb=()=>typeof supabaseClient!=='undefined'?supabaseClient:null;
+
+  // ── Card no Banco de Automações ──
+  function cardHtml(){
+    const at=bots.filter(b=>b.ativo).length;
+    return `<div class="auto-card" id="gxcb-card" style="border-color:#C4B5FD">
+      <div class="auto-card-ico" style="background:rgba(124,58,237,.1);color:#6D28D9"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></div>
+      <div class="auto-card-name">Chatbot com IA <span style="font-size:10px;background:#7C3AED;color:#fff;border-radius:99px;padding:1px 7px;margin-left:4px;vertical-align:2px">novo</span></div>
+      <div class="auto-card-desc">Conversa no WhatsApp que espera o lead responder: texto, áudio de voz, vídeo, imagem e links, montada arrastando blocos. Funciona com Z-API e Evolution.</div>
+      <div class="auto-card-foot"><span class="auto-pill" style="${at?'background:#E8F7EF;color:#0F7A43':''}">${at?`Ativo · ${at} fluxo${at>1?'s':''}`:'Nativa do sistema'}</span><div style="display:flex;gap:6px"><button class="gl-btn sm primary" onclick="gxcbAbrir()">Abrir</button></div></div></div>`;
+  }
+  function pintarCard(){
+    const g=document.querySelector('#page-automacoes .auto-grid');if(!g)return;
+    const c=document.getElementById('gxcb-card');const h=cardHtml();
+    if(c){if(c.parentElement!==g){c.remove();g.insertAdjacentHTML('afterbegin',h)}else if(c.outerHTML!==h)c.outerHTML=h}
+    else g.insertAdjacentHTML('afterbegin',h);
+  }
+  const obs=new MutationObserver(()=>{clearTimeout(obs.t);obs.t=setTimeout(pintarCard,80)});
+  function ligar(){const p=document.getElementById('page-automacoes');if(p){obs.observe(p,{childList:true,subtree:true});pintarCard()}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ligar);else ligar();
+  setTimeout(carregar,4000);
+
+  async function carregar(){
+    try{const c=sb();if(!c)return;const {data,error}=await c.from('gex_chatbots').select('*').order('created_at');if(error){console.warn('[chatbot]',error.message);return}
+      bots=data||[];pintarCard();}catch(e){}
+  }
+  function fluxoInicial(){
+    const a=uidc(),b=uidc(),c=uidc(),d=uidc();
+    return {nodes:[
+      {id:'inicio',tipo:'inicio',x:40,y:160,dados:{}},
+      {id:a,tipo:'mensagem',x:320,y:80,dados:{titulo:'Boas-vindas',blocos:[{tipo:'texto',texto:'Oi, {{primeiro_nome}}! Tudo bem? Posso te mandar um áudio rapidinho?',digitando:5}]}},
+      {id:b,tipo:'esperar',x:620,y:120,dados:{minutos:20}},
+      {id:c,tipo:'mensagem',x:920,y:40,dados:{titulo:'Respondeu',blocos:[{tipo:'texto',texto:'Perfeito! Então olha só…',digitando:3}]}},
+      {id:d,tipo:'fim',x:920,y:300,dados:{}}],
+     edges:[{de:'inicio',saida:'proximo',para:a},{de:a,saida:'proximo',para:b},{de:b,saida:'respondeu',para:c},{de:b,saida:'sem_resposta',para:d},{de:b,saida:'nao_quero',para:d}]};
+  }
+  window.gxcbAbrir=async function(){
+    await carregar();
+    if(!bots.length)novo(true);else bot=JSON.parse(JSON.stringify(bots[0]));
+    if(!bot.fluxo||!Array.isArray(bot.fluxo.nodes))bot.fluxo=fluxoInicial();if(!Array.isArray(bot.fluxo.edges))bot.fluxo.edges=[];
+    sel=null;sujo=false;runsOpen=false;view={x:40,y:40,z:1};
+    document.getElementById('gxcb-ov').classList.add('on');render();requestAnimationFrame(ajustar);
+  };
+  function novo(silencioso){
+    bot={id:'bot_'+Math.random().toString(36).slice(2,11),__novo:true,nome:'Chatbot com IA',ativo:false,gatilho:{},limite_dia:150,fluxo:fluxoInicial()};
+    sujo=!silencioso;
+  }
+  window.gxcbNovo=async function(){if(sujo&&!(await conf('Há mudanças não salvas. Criar outro mesmo assim?')))return;novo();sel=null;render()};
+  window.gxcbTrocar=async function(id){if(sujo&&!(await conf('Há mudanças não salvas. Trocar mesmo assim?'))){render();return}const b=bots.find(x=>x.id===id);if(b){bot=JSON.parse(JSON.stringify(b));if(!bot.fluxo||!Array.isArray(bot.fluxo.nodes))bot.fluxo=fluxoInicial();if(!Array.isArray(bot.fluxo.edges))bot.fluxo.edges=[];sel=null;sujo=false;render()}};
+  window.gxcbFechar=async function(){if(sujo&&!(await conf('Há mudanças não salvas. Fechar sem salvar?')))return;document.getElementById('gxcb-ov').classList.remove('on');pintarCard()};
+  const conf=m=>typeof gxConfirm==='function'?gxConfirm(m):Promise.resolve(confirm(m));
+  const alerta=m=>typeof gxAlert==='function'?gxAlert(m):alert(m);
+
+  // ── Render ──
+  function funis(){try{return (typeof getCommercialFunnels==='function'?getCommercialFunnels():[]).filter(f=>!f.isArchived)}catch(e){return[]}}
+  function render(){
+    const ov=document.getElementById('gxcb-ov');
+    const opts=bots.map(b=>`<option value="${E(b.id)}" ${bot&&b.id===bot.id?'selected':''}>${E(b.nome||'Chatbot')}</option>`).join('')+(bot&&bot.__novo?`<option selected>${E(bot.nome)} (novo)</option>`:'');
+    ov.innerHTML=`<div class="bx">
+      <div class="hd"><button class="gl-btn sm" onclick="gxcbFechar()">‹ Automações</button>
+        <input class="nm" value="${E(bot.nome)}" oninput="gxcbNome(this.value)" aria-label="Nome do chatbot">
+        ${bots.length?`<select onchange="gxcbTrocar(this.value)" title="Meus chatbots">${opts}</select>`:''}
+        <button class="gl-btn sm" onclick="gxcbNovo()">＋ Novo</button>
+        <span class="sw ${bot.ativo?'on':''}" onclick="gxcbAtivo()" role="switch" aria-checked="${bot.ativo?'true':'false'}"><i></i>${bot.ativo?'Ativo':'Pausado'}</span>
+        <span style="flex:1"></span>
+        <button class="gl-btn sm" onclick="gxcbConversas()">📊 Conversas</button>
+        <button class="gl-btn sm" onclick="gxcbTestar()">▶ Testar no meu número</button>
+        <button class="gl-btn sm primary" onclick="gxcbSalvar()">${sujo?'Salvar •':'Salvar'}</button>
+        <button class="gl-btn sm" onclick="gxcbFechar()" aria-label="Fechar">✕</button></div>
+      <div class="bd">
+        <div class="pal"><div class="ht" style="font-size:11.5px;color:var(--g-mu);margin:0 4px 2px">Arraste um bloco para o quadro</div>
+          ${PAL.map(([g,its])=>`<h5>${g}</h5>${its.map(([t,ic,bg,c,l])=>`<div class="pi" draggable="true" data-t="${t}" ondragstart="event.dataTransfer.setData('text/gxcb','${t}')" ondblclick="gxcbAdd('${t}')"><b style="background:${bg};color:${c}">${ic}</b>${l}</div>`).join('')}`).join('')}
+        </div>
+        <div class="cv" id="gxcb-cv"><div class="wd" id="gxcb-wd"><svg class="ln" id="gxcb-ln"></svg>${bot.fluxo.nodes.map(nodeHtml).join('')}</div>
+          <div class="tb"><button onclick="gxcbZoom(-1)">－</button><button onclick="gxcbZoom(0)">${Math.round(view.z*100)}%</button><button onclick="gxcbZoom(1)">＋</button></div>
+          <div class="hint">Arraste os blocos e ligue as bolinhas · clique numa linha para apagar</div></div>
+        <div class="sd" id="gxcb-sd">${runsOpen?runsHtml():ladoHtml()}</div>
+      </div></div>`;
+    aplicarView();linhas();eventos();
+  }
+  function resumo(n){
+    const d=n.dados||{};
+    if(n.tipo==='inicio'){const f=funis().find(x=>x.id===bot.gatilho?.funnelId);const s=f?.stages?.find(x=>x.id===bot.gatilho?.stageId);return `<div>${f?`Lead entra em <b>${E(s?.name||'qualquer etapa')}</b><br>${E(f.name)}`:'<span class="vz">Escolha o funil e a etapa →</span>'}</div><div style="color:var(--g-mu)">Sai pelo WhatsApp de quem criou</div>`}
+    if(n.tipo==='mensagem'){const bl=d.blocos||[];if(!bl.length)return '<span class="vz">Sem conteúdo — clique para editar</span>';return bl.slice(0,4).map(b=>b.tipo==='audio'?`<div class="chipm">🎙 Áudio${b.nome?' · '+E(b.nome):''}</div>`:b.tipo==='video'?`<div class="chipm v">▶ Vídeo${b.texto?' · '+E(b.texto):''}</div>`:b.tipo==='imagem'?`<div class="chipm i">🖼 Imagem${b.texto?' · '+E(b.texto):''}</div>`:`<div class="bub">${E(b.texto||'…')}</div>`).join('')+(bl.length>4?`<div class="vz">+${bl.length-4} bloco(s)</div>`:'')}
+    if(n.tipo==='esperar')return `<div>Espera até <b>${E(d.minutos||20)} min</b> pela resposta.</div>`;
+    if(n.tipo==='tempo')return `<div>Espera <b>${E(fmtMin(d.minutos||60))}</b> e segue.</div>`;
+    if(n.tipo==='etapa'){const f=funis().find(x=>x.id===d.funnelId);const s=f?.stages?.find(x=>x.id===d.stageId);return s?`<div>Move para <b>${E(s.name)}</b></div>`:'<span class="vz">Escolha a etapa →</span>'}
+    if(n.tipo==='humano')return '<div>Avisa você no sino e no celular, e o chatbot para.</div>';
+    if(n.tipo==='fim')return '<div>Encerra a conversa.</div>';
+    return '';
+  }
+  const fmtMin=m=>{m=Number(m)||0;if(m%1440===0)return (m/1440)+' dia(s)';if(m%60===0)return (m/60)+' h';return m+' min'};
+  function nodeHtml(n){
+    const T=TIPOS[n.tipo]||TIPOS.fim;const d=n.dados||{};
+    const outs=T.outs.map(([k,l,c])=>`<div class="out" style="color:${c||'var(--g-tx)'}"><span>${E(k==='sem_resposta'?`Sem resposta (${d.minutos||20} min)`:k==='depois'?`Depois de ${fmtMin(d.minutos||60)}`:l)}</span><span class="port" data-n="${E(n.id)}" data-s="${k}" style="border-color:${c||'#7C3AED'}"></span></div>`).join('');
+    return `<div class="nd ${sel===n.id?'sel':''}" id="gxcbn-${E(n.id)}" data-id="${E(n.id)}" style="left:${n.x}px;top:${n.y}px">${n.tipo!=='inicio'?'<span class="pin"></span>':''}
+      <div class="nh" style="background:${T.cor}">${T.ico} ${E(d.titulo||T.nome)}<small>${n.tipo==='esperar'?'':''}</small></div><div class="nb">${resumo(n)}</div>${outs}</div>`;
+  }
+  function aplicarView(){const w=document.getElementById('gxcb-wd');if(w)w.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`}
+  function centro(el,lado){const w=document.getElementById('gxcb-wd').getBoundingClientRect();const r=el.getBoundingClientRect();return [((lado==='l'?r.left:r.right)-w.left)/view.z+(lado==='l'?7:-7),(r.top+r.height/2-w.top)/view.z]}
+  function curva(x1,y1,x2,y2){const dx=Math.max(50,Math.abs(x2-x1)/2);return `M${x1} ${y1} C${x1+dx} ${y1},${x2-dx} ${y2},${x2} ${y2}`}
+  function linhas(){
+    const svg=document.getElementById('gxcb-ln');if(!svg)return;let s='';
+    bot.fluxo.edges.forEach((e,i)=>{
+      const p=document.querySelector(`#gxcb-cv .port[data-n="${CSS.escape(e.de)}"][data-s="${CSS.escape(e.saida)}"]`);const t=document.getElementById('gxcbn-'+e.para);
+      if(!p||!t)return;const pin=t.querySelector('.pin');if(!pin)return;
+      const [x1,y1]=centro(p,'r'),[x2,y2]=centro(pin,'l');const c=p.style.borderColor||'#7C3AED';
+      s+=`<path class="e" data-i="${i}" d="${curva(x1+7,y1,x2-7,y2)}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x2-7}" cy="${y2}" r="3.5" fill="${c}"/>`;
+    });
+    if(lig)s+=`<path d="${curva(lig.x1,lig.y1,lig.x2,lig.y2)}" fill="none" stroke="#7C3AED" stroke-width="2.4" stroke-dasharray="6 5"/>`;
+    svg.innerHTML=s;
+  }
+  const pt=(ev)=>{const w=document.getElementById('gxcb-wd').getBoundingClientRect();return [(ev.clientX-w.left)/view.z,(ev.clientY-w.top)/view.z]};
+  function eventos(){
+    const cv=document.getElementById('gxcb-cv');
+    cv.addEventListener('dragover',e=>e.preventDefault());
+    cv.addEventListener('drop',e=>{e.preventDefault();const t=e.dataTransfer.getData('text/gxcb');if(!t)return;const [x,y]=pt(e);addNode(t,x-115,y-20)});
+    cv.addEventListener('pointerdown',e=>{
+      const port=e.target.closest('.port');const nh=e.target.closest('.nh');const nd=e.target.closest('.nd');
+      if(port){e.preventDefault();e.stopPropagation();const [x1,y1]=centro(port,'r');lig={de:port.dataset.n,saida:port.dataset.s,x1:x1+7,y1,x2:x1+7,y2:y1};cv.setPointerCapture(e.pointerId);return}
+      if(nh&&nd){e.preventDefault();const n=no(nd.dataset.id);const [x,y]=pt(e);drag={tipo:'no',id:n.id,dx:x-n.x,dy:y-n.y,mov:false};cv.setPointerCapture(e.pointerId);return}
+      if(nd){selecionar(nd.dataset.id);return}
+      if(e.target.closest('.tb'))return;
+      if(e.target.matches('path.e')){apagarLig(Number(e.target.dataset.i));return}
+      drag={tipo:'pan',sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y};cv.classList.add('pan');cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove',e=>{
+      if(lig){const [x,y]=pt(e);lig.x2=x;lig.y2=y;document.querySelectorAll('#gxcb-cv .nd.alvo').forEach(x=>x.classList.remove('alvo'));const t=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('nd'));if(t&&t.dataset.id!==lig.de)t.classList.add('alvo');linhas();return}
+      if(!drag)return;
+      if(drag.tipo==='pan'){view.x=drag.vx+(e.clientX-drag.sx);view.y=drag.vy+(e.clientY-drag.sy);aplicarView();return}
+      if(drag.tipo==='no'){const n=no(drag.id);const [x,y]=pt(e);n.x=Math.round(x-drag.dx);n.y=Math.round(y-drag.dy);drag.mov=true;const el=document.getElementById('gxcbn-'+n.id);el.style.left=n.x+'px';el.style.top=n.y+'px';linhas()}
+    });
+    const fim=e=>{
+      if(lig){const t=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('nd'));
+        if(t&&t.dataset.id!==lig.de&&no(t.dataset.id)?.tipo!=='inicio'){bot.fluxo.edges=bot.fluxo.edges.filter(x=>!(x.de===lig.de&&x.saida===lig.saida));bot.fluxo.edges.push({de:lig.de,saida:lig.saida,para:t.dataset.id});sujar()}
+        lig=null;document.querySelectorAll('#gxcb-cv .nd.alvo').forEach(x=>x.classList.remove('alvo'));linhas();return}
+      if(drag){if(drag.tipo==='no'){if(drag.mov)sujar(false);else selecionar(drag.id)}cv.classList.remove('pan');drag=null}
+    };
+    cv.addEventListener('pointerup',fim);cv.addEventListener('pointercancel',fim);
+    cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey){view.x-=e.deltaX;view.y-=e.deltaY;aplicarView();e.preventDefault();return}e.preventDefault();zoomEm(e.deltaY<0?1.1:1/1.1,e.clientX,e.clientY)},{passive:false});
+  }
+  function zoomEm(f,cx,cy){const cv=document.getElementById('gxcb-cv').getBoundingClientRect();const z=Math.min(1.6,Math.max(.35,view.z*f));const px=(cx??cv.left+cv.width/2)-cv.left,py=(cy??cv.top+cv.height/2)-cv.top;view.x=px-(px-view.x)*(z/view.z);view.y=py-(py-view.y)*(z/view.z);view.z=z;aplicarView();const b=document.querySelector('#gxcb-ov .tb button:nth-child(2)');if(b)b.textContent=Math.round(z*100)+'%'}
+  function ajustar(){const cv=document.getElementById('gxcb-cv');if(!cv)return;const r=cv.getBoundingClientRect();const ns=bot.fluxo.nodes;if(!ns.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ns.forEach(n=>{const el=document.getElementById('gxcbn-'+n.id);const h=el?el.offsetHeight:150;x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+230);y1=Math.max(y1,n.y+h)});const z=Math.max(.35,Math.min(1,(r.width-80)/(x1-x0),(r.height-110)/(y1-y0)));view={z,x:(r.width-(x1-x0)*z)/2-x0*z,y:Math.max(20,(r.height-60-(y1-y0)*z)/2)-y0*z};aplicarView();linhas();const b=document.querySelector('#gxcb-ov .tb button:nth-child(2)');if(b)b.textContent=Math.round(z*100)+'%'}
+  window.gxcbZoom=d=>{if(!d){ajustar();return}zoomEm(d>0?1.15:1/1.15)};
+  const no=id=>bot.fluxo.nodes.find(n=>n.id===id);
+  function sujar(re=true){sujo=true;const b=document.querySelector('#gxcb-ov .hd .primary');if(b)b.textContent='Salvar •';if(re){}}
+  function addNode(t,x,y){
+    if(!TIPOS[t])return;const n={id:uidc(),tipo:t,x:Math.round(x),y:Math.round(y),dados:t==='mensagem'?{blocos:[{tipo:'texto',texto:'',digitando:3}]}:t==='esperar'?{minutos:20}:t==='tempo'?{minutos:60}:{}};
+    bot.fluxo.nodes.push(n);sel=n.id;sujo=true;runsOpen=false;render();
+  }
+  window.gxcbAdd=t=>{const cv=document.getElementById('gxcb-cv').getBoundingClientRect();addNode(t,(cv.width/2-view.x)/view.z-115,(cv.height/2-view.y)/view.z-40)};
+  async function apagarLig(i){if(await conf('Apagar esta ligação?')){bot.fluxo.edges.splice(i,1);sujo=true;render()}}
+  function selecionar(id){sel=id;runsOpen=false;document.querySelectorAll('#gxcb-cv .nd').forEach(x=>x.classList.toggle('sel',x.dataset.id===id));document.getElementById('gxcb-sd').innerHTML=ladoHtml()}
+  function repNo(id){const n=no(id);const el=document.getElementById('gxcbn-'+id);if(n&&el){el.outerHTML=nodeHtml(n);linhas()}}
+
+  // ── Painel da direita ──
+  function ladoHtml(){
+    const n=sel?no(sel):null;
+    if(!n)return `<h4>Como montar</h4><p class="sub">Arraste blocos da esquerda para o quadro. Puxe a bolinha da direita de um bloco até outro bloco para ligar. Clique num bloco para editar o que ele faz.</p>
+      <label>Conversas novas por dia (no máximo)</label><input type="number" min="1" max="1000" value="${E(bot.limite_dia||150)}" onchange="gxcbLimite(this.value)">
+      <p class="sub" style="margin-top:12px">Envia só das 7h às 22h (Brasília). Os envios saem pelo WhatsApp conectado de quem criou o chatbot (Z-API ou Evolution). Se o lead escrever “parar”, “sair” ou “não quero”, a conversa segue pela saída <b>Não quero</b>.</p>`;
+    const T=TIPOS[n.tipo];const d=n.dados||(n.dados={});
+    let h=`<h4>${T.ico} ${E(T.nome)}</h4>`;
+    if(n.tipo!=='inicio'&&n.tipo!=='fim')h+=`<label>Nome do bloco</label><input value="${E(d.titulo||'')}" placeholder="${E(T.nome)}" oninput="gxcbD('titulo',this.value)">`;
+    if(n.tipo==='inicio'){
+      const fs=funis();const f=fs.find(x=>x.id===bot.gatilho?.funnelId);
+      h+=`<p class="sub">Quando o lead entra nesta etapa, o chatbot começa a conversa.</p><label>Funil</label><select onchange="gxcbGat('funnelId',this.value)"><option value="">Escolha…</option>${fs.map(x=>`<option value="${E(x.id)}" ${f&&x.id===f.id?'selected':''}>${E(x.name)}</option>`).join('')}</select>
+        <label>Etapa</label><select onchange="gxcbGat('stageId',this.value)"><option value="">Qualquer etapa (lead novo no funil)</option>${(f?.stages||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(s=>`<option value="${E(s.id)}" ${bot.gatilho?.stageId===s.id?'selected':''}>${E(s.name)}</option>`).join('')}</select>`;
+    }
+    if(n.tipo==='mensagem'){
+      h+=`<p class="sub">Os blocos saem na ordem, com “digitando…” antes de cada um. Use {{primeiro_nome}} no texto.</p>`;
+      (d.blocos||[]).forEach((b,i)=>{
+        const ic=b.tipo==='audio'?'🎙 Áudio de voz':b.tipo==='video'?'▶ Vídeo':b.tipo==='imagem'?'🖼 Imagem':b.tipo==='link'?'🔗 Link':'T Texto';
+        h+=`<div class="blk"><div class="bt">${ic}<span><button title="Subir" onclick="gxcbBl(${i},'up')">↑</button><button title="Descer" onclick="gxcbBl(${i},'dn')">↓</button><button title="Apagar" onclick="gxcbBl(${i},'del')">✕</button></span></div>`;
+        if(b.tipo==='texto'||b.tipo==='link')h+=`<textarea oninput="gxcbB(${i},'texto',this.value)" placeholder="${b.tipo==='link'?'https://…':'Escreva a mensagem…'}">${E(b.texto||'')}</textarea>`;
+        else{
+          h+=b.url?`<div class="up">${b.tipo==='audio'?`<audio controls src="${E(b.url)}" preload="none"></audio>`:b.tipo==='video'?`<video src="${E(b.url)}" controls preload="none" style="max-height:120px"></video>`:`<img src="${E(b.url)}" style="max-width:100%;max-height:120px;border-radius:8px">`}</div>`:'';
+          h+=`<label class="gl-btn sm" style="margin-top:6px;display:inline-flex">${b.__subindo?'Enviando…':b.url?'Trocar arquivo':'📎 Escolher arquivo'}<input type="file" accept="${b.tipo==='audio'?'audio/mpeg,audio/ogg,audio/mp4,audio/x-m4a,audio/aac,audio/webm':b.tipo==='video'?'video/mp4':'image/jpeg,image/png,image/webp'}" style="display:none" onchange="gxcbUp(${i},this.files[0])"></label>`;
+          if(b.tipo!=='audio')h+=`<input style="margin-top:6px" placeholder="Legenda (opcional)" value="${E(b.texto||'')}" oninput="gxcbB(${i},'texto',this.value)">`;
+        }
+        h+=`<div class="dg">${b.tipo==='audio'?'Gravando…':'Digitando…'} <input type="number" min="0" max="15" value="${E(b.digitando??3)}" onchange="gxcbB(${i},'digitando',Math.min(15,Math.max(0,+this.value||0)))"> segundos</div></div>`;
+      });
+      h+=`<div class="addb"><button onclick="gxcbNb('texto')">+ Texto</button><button onclick="gxcbNb('audio')">+ Áudio</button><button onclick="gxcbNb('video')">+ Vídeo</button><button onclick="gxcbNb('imagem')">+ Imagem</button><button onclick="gxcbNb('link')" style="grid-column:1/-1">+ Link</button></div>`;
+    }
+    if(n.tipo==='esperar'){
+      h+=`<p class="sub">Espera o lead responder. Se responder, segue por <b>Respondeu</b>; se não responder no tempo, por <b>Sem resposta</b>; se escrever uma palavra de saída, por <b>Não quero</b>.</p>
+        <label>Esperar até (minutos)</label><input type="number" min="1" max="10080" value="${E(d.minutos||20)}" onchange="gxcbD('minutos',Math.max(1,+this.value||20),true)">
+        <label>Palavras de saída (separadas por vírgula)</label><textarea oninput="gxcbD('palavras_saida',this.value)" placeholder="não quero, parar, sair">${E(d.palavras_saida||'')}</textarea>
+        <p class="sub" style="margin-top:8px">Na fase 2, a IA vai entender a resposta (dúvida, interesse, objeção) e escolher o caminho.</p>`;
+    }
+    if(n.tipo==='tempo'){const m=Number(d.minutos||60);const un=m%1440===0?1440:m%60===0?60:1;
+      h+=`<label>Esperar</label><div style="display:flex;gap:6px"><input type="number" min="1" value="${m/un}" id="gxcb-tq"><select id="gxcb-tu"><option value="1" ${un===1?'selected':''}>minutos</option><option value="60" ${un===60?'selected':''}>horas</option><option value="1440" ${un===1440?'selected':''}>dias</option></select></div><button class="bn" style="margin-top:8px;width:100%" onclick="gxcbD('minutos',Math.max(1,(+document.getElementById('gxcb-tq').value||1)*(+document.getElementById('gxcb-tu').value)),true)">Aplicar</button>`}
+    if(n.tipo==='etapa'){const fs=funis();const f=fs.find(x=>x.id===d.funnelId)||fs.find(x=>x.id===bot.gatilho?.funnelId);
+      h+=`<label>Funil</label><select onchange="gxcbD('funnelId',this.value,true);gxcbD('stageId','',true)">${fs.map(x=>`<option value="${E(x.id)}" ${f&&x.id===f.id?'selected':''}>${E(x.name)}</option>`).join('')}</select>
+        <label>Etapa</label><select onchange="gxcbD('stageId',this.value,true);gxcbD('funnelId','${E(f?.id||'')}',true)"><option value="">Escolha…</option>${(f?.stages||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(s=>`<option value="${E(s.id)}" ${d.stageId===s.id?'selected':''}>${E(s.name)}</option>`).join('')}</select>`}
+    if(n.tipo==='humano')h+=`<label>Aviso que você recebe</label><input value="${E(d.texto||'')}" placeholder="quer falar com uma pessoa" oninput="gxcbD('texto',this.value)">`;
+    if(n.tipo!=='inicio')h+=`<button class="bn del" onclick="gxcbDel()">Apagar bloco</button>`;
+    return h;
+  }
+  window.gxcbD=(k,v,re)=>{const n=no(sel);if(!n)return;n.dados[k]=v;sujo=true;sujar();if(re){repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()}else repNo(n.id)};
+  window.gxcbB=(i,k,v)=>{const n=no(sel);if(!n)return;n.dados.blocos[i][k]=v;sujar();repNo(n.id)};
+  window.gxcbNb=t=>{const n=no(sel);if(!n)return;(n.dados.blocos=n.dados.blocos||[]).push({tipo:t,texto:'',digitando:t==='audio'?5:3});sujar();repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()};
+  window.gxcbBl=async(i,a)=>{const n=no(sel);if(!n)return;const L=n.dados.blocos;if(a==='del'){if(!(await conf('Apagar este bloco?')))return;L.splice(i,1)}else{const j=a==='up'?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}sujar();repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml()};
+  window.gxcbDel=async()=>{const n=no(sel);if(!n||n.tipo==='inicio')return;if(!(await conf('Apagar este bloco e as ligações dele?')))return;bot.fluxo.nodes=bot.fluxo.nodes.filter(x=>x.id!==n.id);bot.fluxo.edges=bot.fluxo.edges.filter(e=>e.de!==n.id&&e.para!==n.id);sel=null;sujo=true;render()};
+  window.gxcbGat=(k,v)=>{bot.gatilho=bot.gatilho||{};bot.gatilho[k]=v;if(k==='funnelId')bot.gatilho.stageId='';sujo=true;render()};
+  window.gxcbLimite=v=>{bot.limite_dia=Math.max(1,Math.min(1000,+v||150));sujar()};
+  window.gxcbNome=v=>{bot.nome=String(v).slice(0,80);sujar()};
+  window.gxcbAtivo=async()=>{
+    if(!bot.ativo){const p=validar();if(p){alerta(p);return}if(!(await conf('Ativar o chatbot? Cada lead que entrar na etapa escolhida vai receber a conversa pelo seu WhatsApp.')))return}
+    bot.ativo=!bot.ativo;sujo=true;await window.gxcbSalvar();
+  };
+  function validar(){
+    if(!bot.gatilho?.funnelId)return 'Escolha no bloco Início em qual funil o chatbot começa.';
+    const msgs=bot.fluxo.nodes.filter(n=>n.tipo==='mensagem');
+    if(!msgs.length)return 'Coloque pelo menos um bloco de Mensagem.';
+    for(const m of msgs)for(const b of (m.dados.blocos||[])){if((b.tipo==='audio'||b.tipo==='video'||b.tipo==='imagem')&&!b.url)return `O bloco "${m.dados.titulo||'Mensagem'}" tem ${b.tipo} sem arquivo.`;if(b.__subindo)return 'Espere o envio do arquivo terminar.'}
+    if(!bot.fluxo.edges.find(e=>e.de==='inicio'))return 'Ligue o bloco Início ao primeiro bloco da conversa.';
+    return '';
+  }
+  window.gxcbUp=async(i,f)=>{
+    const n=no(sel);if(!n||!f)return;const b=n.dados.blocos[i];
+    if(f.size>16*1024*1024){alerta('Arquivo maior que 16 MB (limite do WhatsApp).');return}
+    b.__subindo=true;document.getElementById('gxcb-sd').innerHTML=ladoHtml();
+    try{
+      const token=await getGexSupabaseToken();
+      const r=await fetch(getSupabaseFunctionUrl('automacao-midia-upload'),{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({mime:f.type,size:f.size,nome:f.name,pasta:'chatbot'})});
+      const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok||!j.token)throw new Error(j.message||'Não foi possível preparar o envio.');
+      let ok=false;try{const {error}=await supabaseClient.storage.from(j.bucket).uploadToSignedUrl(j.path,j.token,f,{contentType:f.type,upsert:false});ok=!error}catch(e){}
+      if(!ok&&j.signedUrl){const rs=await fetch(j.signedUrl,{method:'PUT',headers:{'Content-Type':f.type,'x-upsert':'false'},body:f});ok=rs.ok}
+      if(!ok)throw new Error('Não foi possível enviar o arquivo.');
+      b.url=j.url;b.nome=f.name.slice(0,80);if(typeof toast==='function')toast('Arquivo anexado ✓','#10B981');
+    }catch(e){alerta(e.message||'Não foi possível anexar.')}
+    delete b.__subindo;sujar();repNo(n.id);document.getElementById('gxcb-sd').innerHTML=ladoHtml();
+  };
+
+  // ── Salvar / testar / conversas ──
+  window.gxcbSalvar=async function(){
+    const c=sb();if(!c){alerta('Sem conexão com o servidor.');return}
+    if(bot.ativo){const p=validar();if(p){bot.ativo=false;alerta(p);render();return}}
+    const fluxo=JSON.parse(JSON.stringify(bot.fluxo,(k,v)=>k==='__subindo'?undefined:v));
+    const reg={id:bot.id,workspace_id:typeof GEX_WORKSPACE_ID!=='undefined'?GEX_WORKSPACE_ID:'gex_company',nome:bot.nome||'Chatbot com IA',ativo:!!bot.ativo,gatilho:bot.gatilho||{},fluxo,limite_dia:bot.limite_dia||150,updated_at:new Date().toISOString()};
+    let r;
+    if(bot.__novo){const {data:u}=await c.auth.getUser();reg.created_by=u?.user?.id;r=await c.from('gex_chatbots').insert(reg).select().single()}
+    else r=await c.from('gex_chatbots').update(reg).eq('id',bot.id).select().single();
+    if(r.error){alerta('Não foi possível salvar: '+r.error.message);return}
+    bot=r.data;sujo=false;await carregar();if(typeof toast==='function')toast(bot.ativo?'Chatbot salvo e ativo ✓':'Chatbot salvo ✓','#10B981');render();
+  };
+  window.gxcbTestar=async function(){
+    if(sujo||bot.__novo){if(!(await conf('Salvar antes de testar?')))return;await window.gxcbSalvar();if(sujo)return}
+    const tel=typeof gxPrompt==='function'?await gxPrompt('Para qual WhatsApp mandar o teste? (com DDD)'):prompt('WhatsApp para o teste (com DDD)');
+    if(!tel)return;
+    try{const token=await getGexSupabaseToken();const r=await fetch(getSupabaseFunctionUrl('chatbot-engine'),{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({acao:'testar',bot_id:bot.id,telefone:String(tel),nome:sessionUser?.nome||'Teste'})});
+      const j=await r.json().catch(()=>({}));alerta(j.ok?'Teste começa em até 1 minuto. Responda pelo WhatsApp para ver o caminho.':(j.message||'Não foi possível começar o teste.'));if(j.ok){runsOpen=true;render();setTimeout(()=>runsOpen&&window.gxcbConversas(true),65000)}}
+    catch(e){alerta('Não foi possível começar o teste.')}
+  };
+  let runs=[];
+  window.gxcbConversas=async function(manter){
+    runsOpen=manter?true:!runsOpen;if(!runsOpen){document.getElementById('gxcb-sd').innerHTML=ladoHtml();return}
+    try{const {data}=await sb().from('gex_chatbot_runs').select('id,nome,phone,node_id,status,erro,ultimo,passos,teste,created_at,updated_at').eq('bot_id',bot.id).order('created_at',{ascending:false}).limit(60);runs=data||[]}catch(e){runs=[]}
+    const sd=document.getElementById('gxcb-sd');if(sd)sd.innerHTML=runsHtml();
+  };
+  function runsHtml(){
+    const ST={pronto:['Na fila','#5B21B6','#EDE9FE'],processando:['Enviando','#5B21B6','#EDE9FE'],esperando:['Esperando','#9A5B05','#FEF3DC'],fim:['Terminou','#0F7A43','#E8F7EF'],parado:['Parado','#6A6A7C','#EEEEF4'],erro:['Erro','#B42318','#FDEBEA']};
+    const tot=runs.length,fim=runs.filter(r=>r.status==='fim').length,esp=runs.filter(r=>r.status==='esperando').length;
+    return `<h4>Conversas</h4><p class="sub">${tot} recentes · ${esp} esperando · ${fim} terminaram</p><button class="bn" style="width:100%;margin-bottom:10px" onclick="gxcbConversas(true)">↻ Atualizar</button><div class="runs">${runs.map(r=>{const s=ST[r.status]||ST.pronto;const n=no(r.node_id);return `<div class="run"><b>${E(r.nome||r.phone)}${r.teste?' · teste':''}</b><div style="color:var(--g-mu)">${E(n?.dados?.titulo||TIPOS[n?.tipo]?.nome||'—')} · ${E(new Date(r.updated_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</div>${r.ultimo?`<div style="margin-top:3px">“${E(r.ultimo)}”</div>`:''}${r.erro?`<div style="color:#B42318;margin-top:3px">${E(r.erro)}</div>`:''}<div style="display:flex;align-items:center;gap:6px;margin-top:6px"><span class="pill" style="background:${s[2]};color:${s[1]}">${s[0]}</span>${['pronto','esperando','processando'].includes(r.status)?`<button class="gl-btn sm" style="margin-left:auto" onclick="gxcbParar('${r.id}')">Parar</button>`:''}</div></div>`}).join('')||'<p class="sub">Nenhuma conversa ainda.</p>'}</div>`;
+  }
+  window.gxcbParar=async id=>{if(!(await conf('Parar esta conversa?')))return;try{const token=await getGexSupabaseToken();await fetch(getSupabaseFunctionUrl('chatbot-engine'),{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({acao:'parar',run_id:id})})}catch(e){}window.gxcbConversas(true)};
+  document.addEventListener('keydown',e=>{const ov=document.getElementById('gxcb-ov');if(!ov||!ov.classList.contains('on'))return;if(e.key==='Escape')window.gxcbFechar();if((e.key==='Delete'||e.key==='Backspace')&&sel&&!/input|textarea|select/i.test(document.activeElement?.tagName||''))window.gxcbDel()});
+  window.addEventListener('resize',()=>{if(document.getElementById('gxcb-ov')?.classList.contains('on'))linhas()});
+})();
+</script>
 </body>
 </html>
