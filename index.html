@@ -2424,7 +2424,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13u</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13v</span></div>
   </div>
 </aside>
 
@@ -4910,6 +4910,12 @@ function rerenderActivePageAfterCloudSync(soRealtime){
     if(soRealtime===true&&active==='comercial'&&_mud&&_mud.size){
       const rel=['leads','commercial_funnels','usuarios','profiles','lead_forms','manual_trackings'];
       if(![..._mud].some(c=>rel.includes(c)||String(c).startsWith('kv:gx2_active_funnel')))return;
+    }
+    // Início (11/12/2026): não redesenha por eventos que não aparecem nele (a cada minuto as automações gravam
+    // tarefas e registros) — era isso que fazia a tela "piscar" sozinha.
+    if(soRealtime===true&&active==='inicio'&&_mud&&_mud.size){
+      const ruido=['automacao_tasks','automacao_log','notificacoes','conversion_events','tracking_events','integration_events','integration_connections','docs','op_acessos','op_listas','whatsapp_widgets','esquemas','lead_form_submissions','roleta_leads','sdr_config','webhook_links'];
+      if([..._mud].every(c=>ruido.includes(c)||(String(c).startsWith('kv:')&&!String(c).startsWith('kv:gx2_active_funnel'))))return;
     }
     const _foco=gxUsuarioInteragindo();
     if(_foco){
@@ -34362,12 +34368,17 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
   const charts=new Set();let gxcSeq=0;
   // Redesenha quando o espaço muda de largura (ex.: gráfico desenhado numa aba escondida e depois mostrado).
   const roGx=typeof ResizeObserver==='function'?new ResizeObserver(es=>es.forEach(e=>{const el=e.target,w=Math.round(e.contentRect.width);if(w>0&&Math.abs(w-(el._gxcW||0))>8){el._gxcW=w;desenharGrafico(el)}})):null;
-  window.gxGrafico=function(el,cfg){if(!el)return;el.classList.add('gxc');el._gxc=cfg;el._gxcAnim=true;charts.add(el);el._gxcW=el.clientWidth;desenharGrafico(el);if(roGx){try{roGx.observe(el)}catch(e){}}};
+  // Sem piscar (11/12/2026): a animação de entrada roda só na 1ª vez que cada gráfico aparece. Quando a tela se
+  // redesenha sozinha (dados novos chegando), o gráfico já nasce pronto, com o último desenho guardado.
+  const jaAnimou=new Set(),ultimoSvg=new Map();
+  const chaveG=cfg=>String(cfg&&cfg.titulo||'')+'|'+((cfg&&cfg.labels)||[]).length;
+  window.gxGrafico=function(el,cfg){if(!el)return;el.classList.add('gxc');el._gxc=cfg;const ck=chaveG(cfg);el._gxcAnim=!jaAnimou.has(ck);jaAnimou.add(ck);el._gxcKey=ck;charts.add(el);el._gxcW=el.clientWidth;desenharGrafico(el);if(roGx){try{roGx.observe(el)}catch(e){}}};
   // Para quem monta o HTML em texto: devolve um espaço e desenha assim que ele entrar na tela.
   const filaLazy=new Map();
   window.gxGraficoLazy=function(cfg){const id='gxcl'+(++gxcSeq);filaLazy.set(id,cfg);
-    let n=0;const tentar=()=>{const el=document.getElementById(id);if(el){filaLazy.delete(id);window.gxGrafico(el,cfg)}else if(++n<40)setTimeout(tentar,50);else filaLazy.delete(id)};setTimeout(tentar,0);
-    return `<div id="${id}" class="gxc" style="min-height:${cfg.altura||220}px"></div>`};
+    let n=0;const tentar=()=>{const el=document.getElementById(id);if(el){filaLazy.delete(id);window.gxGrafico(el,cfg)}else if(++n<40)setTimeout(tentar,50);else filaLazy.delete(id)};(window.queueMicrotask||setTimeout)(tentar);
+    const pre=ultimoSvg.get(chaveG(cfg))||'';
+    return `<div id="${id}" class="gxc" style="min-height:${cfg.altura||220}px">${pre}</div>`};
   function fmtEixo(v){const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(1).replace('.',',')+' mi':a>=1000?Math.round(v/1000)+' mil':String(Math.round(v))}
   function fmtCurto(v){const a=Math.abs(v),s=v<0?'-':'';return a>=1e6?s+'R$ '+(a/1e6).toFixed(1).replace('.',',')+' mi':a>=1000?s+'R$ '+(a/1000).toFixed(a>=1e5?0:1).replace('.',',')+' mil':s+'R$ '+Math.round(a)}
   function curva(pts){ // linha suave (monotônica): não passa do valor real entre os pontos
@@ -34419,6 +34430,7 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
       s+=`<rect class="hit" data-i="${i}" x="${pl+cw*i}" y="${pt}" width="${cw}" height="${ih}"/>`});
     s+=`<line class="gxc-guia" x1="0" x2="0" y1="${pt}" y2="${pt+ih}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/>`;
     el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${E(c.titulo||'Gráfico')}"><defs>${defs}</defs>${s}</svg>`;
+    if(el._gxcKey)ultimoSvg.set(el._gxcKey,el.innerHTML.replace(/gxc-anim|gxc-linha/g,''));
     let tip=document.getElementById('gxc-tip');if(!tip){tip=document.createElement('div');tip.id='gxc-tip';tip.className='gxc-tip';document.body.appendChild(tip)}
     const fmt=c.fmt||(v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}));
     const svg=el.querySelector('svg'),guia=el.querySelector('.gxc-guia');
@@ -36273,5 +36285,14 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
 @media(max-width:1000px){.gxr-g1,.gxr-g2{grid-template-columns:1fr}}
 @media(max-width:520px){.gxr-rt{grid-template-columns:1fr;justify-items:center}.gxr-rt-k{align-items:center;text-align:center}.gxr-ro{width:120px;height:120px}}
 </style>
+
+<style id="gx-sem-piscar">
+/* animações de entrada só na primeira vez; nos redesenhos automáticos a tela não "pisca" */
+html.gx-ja-animou .gxr-arc,html.gx-ja-animou .gxf2-s,html.gx-ja-animou .fx-bar i,html.gx-ja-animou .gxf-seg{animation:none!important}
+</style>
+<script>
+(function(){var t;function marca(){clearTimeout(t);t=setTimeout(function(){document.documentElement.classList.add('gx-ja-animou')},2500)}
+  if(document.readyState==='complete')marca();else window.addEventListener('load',marca);})();
+</script>
 </body>
 </html>
