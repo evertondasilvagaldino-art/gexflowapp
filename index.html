@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13q</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13r</span></div>
   </div>
 </aside>
 
@@ -9778,7 +9778,8 @@ function renderInicio(){
   const novosClientes=leadsPeriod.filter(l=>l.dealStatus==='Ganho').length;
   // Ads é gasto da empresa toda — dividir pelos ganhos de UM funil/pessoa
   // daria um CAC enganoso; com filtro ativo o CAC não é calculado.
-  const cac=(!dashSel&&novosClientes>0)?Math.round(adsSpend/novosClientes):null;
+  let novosEmp=novosClientes;if(dashSel){try{novosEmp=excludePartnerFunnelLeads(leads.filter(leadInPeriod)).filter(l=>l.dealStatus==='Ganho').length}catch(e){novosEmp=0}}
+  const cac=(novosEmp>0&&adsSpend>0)?Math.round(adsSpend/novosEmp):null;
 
   // Métricas comerciais (ciclo + CAC + ads)
   const metricsEl=document.getElementById('dash-metrics-row');
@@ -9801,7 +9802,7 @@ function renderInicio(){
         <div class="metric-accent" style="background:#10B981"></div>
         <div class="metric-label">CAC — Custo por cliente</div>
         <div class="metric-value" style="color:${cac!==null&&cac>0?'var(--txt)':'var(--muted)'}">${cac!==null?fmtBRL(cac):'—'}</div>
-        <div class="metric-sub">${dashSel?'CAC só no total geral (sem filtro de funil/responsável)':(cac!==null?`Ads ÷ ${novosClientes} cliente${novosClientes!==1?'s':''} ganho${novosClientes!==1?'s':''}`:'Registre Ads e leads ganhos para calcular')}</div>
+        <div class="metric-sub">${cac!==null?`Ads ÷ ${novosEmp} cliente${novosEmp!==1?'s':''} ganho${novosEmp!==1?'s':''}${dashSel?' · empresa toda':''}`:'Registre Ads e leads ganhos para calcular'}</div>
       </div>`;
   } else if(metricsEl){
     metricsEl.style.display='none';
@@ -27588,7 +27589,9 @@ function build(){
   const ciclo=gc.length?Math.round(gc.reduce((a,l)=>a+Math.max(0,Math.round((new Date(closeKey(l)+'T00:00:00')-new Date(_dk(l.dataInicio||l.createdAt)+'T00:00:00'))/864e5)),0)/gc.length):null;
   const ads=txs.filter(t=>t.tipo==='Despesa'&&/ads|tráfego|marketing|anúncio|publicidade/i.test(t.cat||'')).reduce((a,t)=>a+(+t.valor||0),0);
   const nGanho=ganhos.length;
-  const cac=(!dashSel&&nGanho>0)?Math.round(ads/nGanho):null;
+  // Ads é gasto da empresa toda: com funil/responsável filtrado, o CAC usa os ganhos da empresa toda no período.
+  let nGanhoEmp=nGanho;if(dashSel){try{nGanhoEmp=excludePartnerFunnelLeads(leads).filter(l=>won(l)&&closedIn(l,cur)).length}catch(e){nGanhoEmp=0}}
+  const cac=nGanhoEmp>0&&ads>0?Math.round(ads/nGanhoEmp):null;
   const avgH=cls.length?Math.round(cls.reduce((a,c)=>a+(c.health||0),0)/cls.length):0;
   const risco=cls.filter(c=>c.status==='Ativo'&&(c.health||0)<50).length;
   const cAtivos=cls.filter(c=>c.status==='Ativo').length;
@@ -27604,7 +27607,7 @@ function build(){
     k.push(`<div class="gxb-card"><div class="gxb-l">Taxa de conversão</div><div class="gxb-v">${String(conv).replace('.',',')}%${delta(conv,convPrev)}</div><div class="gxb-s" title="Quantos leads que entraram no período viraram ganho">${ganhos.length} ganho${ganhos.length!==1?'s':''} ÷ ${leadsP.length} lead${leadsP.length!==1?'s':''} que entraram</div></div>`);
     k.push(`<div class="gxb-card"><div class="gxb-l">Ciclo médio</div><div class="gxb-v">${ciclo!==null?ciclo+' dias':'—'}</div><div class="gxb-s">${gc.length} fechado${gc.length!==1?'s':''} no período</div></div>`);
     k2.push(`<div class="gxb-card"><div class="gxb-l">Investimento em Ads</div><div class="gxb-v">${brl(ads)}</div><div class="gxb-s">${dashSel?'Total da empresa':'Categoria Ads / Tráfego'}</div></div>`);
-    k2.push(`<div class="gxb-card"><div class="gxb-l">CAC</div><div class="gxb-v">${cac!==null?brl(cac):'—'}</div><div class="gxb-s">${dashSel?'Só no total geral':(cac!==null?`Ads ÷ ${nGanho} ganho${nGanho!==1?'s':''}`:'Sem dados')}</div></div>`);
+    k2.push(`<div class="gxb-card"><div class="gxb-l">CAC</div><div class="gxb-v">${cac!==null?brl(cac):'—'}</div><div class="gxb-s">${cac!==null?`Ads ÷ ${nGanhoEmp} ganho${nGanhoEmp!==1?'s':''}${dashSel?' · empresa toda':''}`:(ads>0?'Nenhum ganho no período':'Sem gasto com Ads no período')}</div></div>`);
   }
   if(cCl){
     k2.push(`<div class="gxb-card"><div class="gxb-l">Clientes ativos</div><div class="gxb-v">${num(cAtivos)}</div><div class="gxb-s">${risco} em risco de churn</div></div>`);
