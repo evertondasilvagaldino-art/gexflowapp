@@ -2424,7 +2424,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13x</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13y</span></div>
   </div>
 </aside>
 
@@ -4917,6 +4917,8 @@ function rerenderActivePageAfterCloudSync(soRealtime){
       const ruido=['automacao_tasks','automacao_log','notificacoes','conversion_events','tracking_events','integration_events','integration_connections','docs','op_acessos','op_listas','whatsapp_widgets','esquemas','lead_form_submissions','roleta_leads','sdr_config','webhook_links'];
       if([..._mud].every(c=>ruido.includes(c)||(String(c).startsWith('kv:')&&!String(c).startsWith('kv:gx2_active_funnel'))))return;
     }
+    // Finanças (05.13y): só redesenha quando mudam lançamentos, categorias ou clientes.
+    if(soRealtime===true&&active==='financas'&&_mud&&_mud.size&&![..._mud].some(c=>['transacoes','fin_categorias','clientes'].includes(c)))return;
     const _foco=gxUsuarioInteragindo();
     if(_foco){
       // Alguém está escolhendo um funil/filtro ou digitando: redesenhar agora fecharia o seletor.
@@ -33506,6 +33508,74 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
 .fx-caixa div{border-radius:10px;background:var(--pl-soft);padding:10px 12px;font-size:12.5px;color:var(--pl-mu)}
 .fx-caixa b{color:var(--pl-tx);font-variant-numeric:tabular-nums}
 @media (max-width:640px){.fx-grid{grid-template-columns:1fr}.fx-bar div{grid-template-columns:110px 1fr 90px}}
+/* ═══ Finanças · painéis novos (05.13y) ═══ */
+.fx2-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.fx2-k{position:relative;background:var(--pl-card);border:1px solid var(--pl-line);border-radius:16px;padding:14px 16px 12px;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:118px}
+.fx2-k span{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--pl-mu)}
+.fx2-k b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx2-k b em{font-style:normal;font-size:18px}
+.fx2-k.hoje b{white-space:normal;line-height:1.25}
+.fx2-k small{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--pl-mu);margin-top:4px}
+.fx2-k small i{font-style:normal;color:var(--pl-li)}
+.fx2-k.dest{background:linear-gradient(135deg,#6D35D8,#9B5CF6);border:0;color:#fff}
+.fx2-k.dest span,.fx2-k.dest small{color:rgba(255,255,255,.85)}
+.fx2-k.dest b,.fx2-k.dest b.fx-out{color:#fff}
+.fx2-k.dest .fx2-spark path:last-child{stroke:#fff}
+.fx2-var{font-style:normal;font-weight:800;font-size:11px;padding:2px 7px;border-radius:99px;background:var(--pl-soft);color:var(--pl-mu)}
+.fx2-var.bom{background:var(--pl-okbg);color:var(--pl-ok)}.fx2-var.ruim{background:var(--pl-erbg);color:var(--pl-er)}
+.fx2-spark{display:block;width:100%;height:34px;margin-top:8px}
+.fx2-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10B981;box-shadow:0 0 0 0 rgba(16,185,129,.6);animation:fx2Pulso 1.8s infinite;font-style:normal}
+@keyframes fx2Pulso{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+.fx2-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.fx2-row>.pl-card{margin-bottom:0}
+.fx2-card{display:flex;flex-direction:column}
+.fx2-card{container-type:inline-size}
+@container (max-width:560px){.fx2-rosca{grid-template-columns:140px minmax(0,1fr);gap:12px}.fx2-svg{width:140px;height:140px}.fx2-cen b{font-size:15px}}
+@container (max-width:340px){.fx2-rosca{grid-template-columns:1fr;justify-items:center}.fx2-leg{width:100%}}
+.fx2-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.fx2-hd h3{display:flex;align-items:center;gap:8px}
+.fx2-hd .sub a{color:var(--pl-p);font-weight:700}
+.fx2-rosca{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:center;margin-top:6px}
+.fx2-svg{position:relative;width:190px;height:190px}
+.fx2-svg svg{width:100%;height:100%;display:block}
+.fx2-arc{transition:opacity .15s,stroke-width .15s;cursor:pointer}
+.fx2-rosca.foco .fx2-arc{opacity:.28}.fx2-rosca.foco .fx2-arc.on{opacity:1;stroke-width:30}
+.fx2-cen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.fx2-cen b{font-size:19px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fx2-cen span{font-size:11px;color:var(--pl-mu);font-weight:600}
+.fx2-leg{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fx2-li{display:grid;grid-template-columns:10px minmax(70px,1fr) auto auto;grid-template-rows:auto 4px;column-gap:8px;row-gap:3px;align-items:center;border:0;background:transparent;padding:6px 8px;border-radius:9px;font:inherit;color:var(--pl-tx);text-align:left;cursor:pointer;width:100%}
+.fx2-li:hover,.fx2-li.on{background:var(--pl-soft)}
+.fx2-li:focus-visible{outline:2px solid var(--pl-p);outline-offset:1px}
+.fx2-li>i{width:10px;height:10px;border-radius:3px}
+.fx2-li .n{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx2-li .p{font-size:11.5px;color:var(--pl-mu);text-align:right;font-variant-numeric:tabular-nums}
+.fx2-li b{font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx2-li .br{grid-column:2/5;height:4px;border-radius:9px;background:var(--pl-soft);overflow:hidden}
+.fx2-li .br i{display:block;height:100%;border-radius:9px;opacity:.75}
+.fx2-frase{margin:12px 0 0;font-size:12.5px;color:var(--pl-mu);background:var(--pl-soft);border-radius:10px;padding:9px 12px}
+.fx2-frase b{color:var(--pl-tx)}
+.fx2-vivo ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}
+.fx2-vivo li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--pl-line)}
+.fx2-vivo li:last-child{border-bottom:0}
+.fx2-vivo li.vazio{display:block;color:var(--pl-mu);font-size:12.5px;text-align:center;padding:20px}
+.fx2-vivo li b{display:block;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx2-vivo li small{display:block;font-size:11px;color:var(--pl-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx2-vivo li em{font-style:normal;font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx2-ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px}
+.fx2-ic.in{background:var(--pl-okbg);color:var(--pl-ok)}.fx2-ic.out{background:var(--pl-erbg);color:var(--pl-er)}
+.fx2-vivo li.novo,.pl-t tr.fx2-novo td{animation:fx2Novo 2.6s ease-out}
+@keyframes fx2Novo{0%{background:rgba(124,58,237,.18)}100%{background:transparent}}
+.fx2-top{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.fx2-top li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.fx2-top b{display:block;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx2-top small{display:block;font-size:11px;color:var(--pl-mu)}
+.fx2-top .br{display:block;height:5px;border-radius:9px;background:var(--pl-soft);margin-top:5px;overflow:hidden}
+.fx2-top .br i{display:block;height:100%;border-radius:9px}
+.fx2-top em{font-style:normal;font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:1200px){.fx2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fx2-row{grid-template-columns:1fr}}
+@media (max-width:620px){.fx2-rosca{grid-template-columns:1fr;justify-items:center}.fx2-leg{width:100%}.fx2-kpis{grid-template-columns:1fr 1fr}.fx2-k b{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.fx2-dot,.fx2-vivo li.novo,.pl-t tr.fx2-novo td{animation:none}}
 </style>
 <script id="gx-fin-js">
 (function(){
@@ -33642,6 +33712,7 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
     const pg=document.getElementById('page-financas');if(!pg)return;
     RC={};try{enxugar()}catch(e){}
     try{
+    try{marcarNovos()}catch(e){}
     const tabs=[['lanc','Lançamentos'],['fluxo','Fluxo mensal'],['dre','DRE'],['painel','Painel']];
     const body=({lanc:telaLanc,fluxo:telaFluxo,dre:telaDre,painel:telaPainel})[S.tab]();
     pg.innerHTML=`<div class="pl">
@@ -33748,23 +33819,148 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
       </div>
       <div class="fx-caixa"><div>Tudo que entrou no caixa: <b>${R(recC)}</b></div><div>Tudo que saiu do caixa: <b>${R(despC)}</b></div><div>Diferença: <b>${R(sobra)}</b></div></div></div>`;
   }
+  // ═══ PAINÉIS NOVOS (05.13y · 10/12/2026): rosca "para onde está saindo", ao vivo, comparativo e ritmo ═══
+  const COR_GRUPO={'Impostos e taxas':'#F59E0B','Pessoal':'#7C3AED','Estrutura':'#3B82F6','Marketing':'#EC4899','Ferramentas':'#14B8A6','Operacional':'#64748B','Retiradas e reserva':'#A8A29E','Receitas':'#10B981','Entradas de caixa':'#86EFAC'};
+  const PALETA=['#7C3AED','#3B82F6','#EC4899','#F59E0B','#14B8A6','#EF4444','#8B5CF6','#06B6D4','#84CC16','#F97316','#64748B'];
+  const vistos=new Set();let vistosIni=false,novosAgora=new Set();
+  function marcarNovos(){
+    const all=txs();novosAgora=new Set();
+    if(vistosIni)all.forEach(t=>{if(!vistos.has(String(t.id)))novosAgora.add(String(t.id))});
+    all.forEach(t=>vistos.add(String(t.id)));vistosIni=true;
+  }
+  function faixa(){ // [de,ate] do período escolhido
+    if(S.per==='dia'&&S.dia)return [S.dia,S.dia];
+    if(S.per==='intervalo'&&(S.de||S.ate))return [S.de||`${S.ano}-01-01`,S.ate||(typeof gxHojeLocal==='function'?gxHojeLocal():new Date().toISOString().slice(0,10))];
+    if(S.mes){const u=new Date(S.ano,+S.mes,0).getDate();return [`${S.ano}-${S.mes}-01`,`${S.ano}-${S.mes}-${String(u).padStart(2,'0')}`]}
+    return [`${S.ano}-01-01`,`${S.ano}-12-31`];
+  }
+  const kd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const dd=k=>new Date(k+'T12:00:00');
+  function anterior(){ // período anterior de mesmo tamanho
+    const [de,ate]=faixa();
+    if(!S.mes&&S.per==='ano')return [`${S.ano-1}-01-01`,`${S.ano-1}-12-31`,String(S.ano-1)];
+    if(S.mes&&S.per==='mes'){const a=new Date(S.ano,+S.mes-2,1),b=new Date(S.ano,+S.mes-1,0);return [kd(a),kd(b),MESES_LONGO[a.getMonth()]]}
+    const n=Math.round((dd(ate)-dd(de))/864e5)+1;const b=dd(de);b.setDate(b.getDate()-1);const a=new Date(b);a.setDate(a.getDate()-n+1);return [kd(a),kd(b),n===1?'dia anterior':'período anterior'];
+  }
+  const entre=(de,ate)=>txs().filter(t=>{const d=String(t.data).slice(0,10);return d>=de&&d<=ate});
+  function totais(L){let ent=0,sai=0,nE=0,nS=0;L.forEach(t=>{const v=valorNum(t);if(t.tipo==='Receita'){ent+=v;nE++}else{sai+=v;nS++}});return {ent,sai,nE,nS,saldo:ent-sai}}
+  function varPct(a,b,inv){if(!b)return '';const p=(a-b)/Math.abs(b);const bom=inv?p<0:p>0;if(Math.abs(p)<.005)return '<em class="fx2-var">= anterior</em>';return `<em class="fx2-var ${bom?'bom':'ruim'}">${p>0?'▲':'▼'} ${Math.abs(Math.round(p*100))}%</em>`}
+  function serie(L,de,ate){ // por dia (até 62 dias) ou por mês
+    const dias=Math.round((dd(ate)-dd(de))/864e5)+1,porDia=dias<=62;const ks=[];
+    if(porDia){const d=dd(de);for(let i=0;i<dias;i++){ks.push(kd(d));d.setDate(d.getDate()+1)}}
+    else{const d=new Date(dd(de).getFullYear(),dd(de).getMonth(),1);while(kd(d)<=ate){ks.push(kd(d).slice(0,7));d.setMonth(d.getMonth()+1)}}
+    const ix=new Map(ks.map((k,i)=>[k,i]));const e=ks.map(()=>0),s=ks.map(()=>0);
+    L.forEach(t=>{const k=porDia?String(t.data).slice(0,10):String(t.data).slice(0,7);const i=ix.get(k);if(i==null)return;if(t.tipo==='Receita')e[i]+=valorNum(t);else s[i]+=valorNum(t)});
+    return {ks,e,s,porDia};
+  }
+  function spark(vals,cor){
+    const n=vals.length;if(n<2)return '';const mx=Math.max(...vals,1),w=120,h=34;
+    const pts=vals.map((v,i)=>[i*(w/(n-1)),h-2-(v/mx)*(h-6)]);
+    const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    const id='sp'+Math.random().toString(36).slice(2,7);
+    return `<svg class="fx2-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity=".28"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${w} ${h} L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  function kpisTopo(){
+    const [de,ate]=faixa();const L=noPeriodo();const T=totais(L);
+    const [pa,pb,pr]=anterior();const A=totais(entre(pa,pb));
+    const sr=serie(L,de,ate);
+    const acc=[];let x=0;sr.e.forEach((v,i)=>{x+=v-sr.s[i];acc.push(x)});const mn=Math.min(0,...acc);
+    const hoje=typeof gxHojeLocal==='function'?gxHojeLocal():kd(new Date());
+    const H=totais(txs().filter(t=>String(t.data).slice(0,10)===hoje));
+    return `<div class="fx2-kpis">
+      <div class="fx2-k"><div><span>Entradas</span><b class="fx-in">${gxMoedaCurta(T.ent)}</b><small>${T.nE} lançamento${T.nE!==1?'s':''} ${varPct(T.ent,A.ent)} <i>vs ${E(pr)}</i></small></div>${spark(sr.e,'#10B981')}</div>
+      <div class="fx2-k"><div><span>Saídas</span><b class="fx-out">${gxMoedaCurta(T.sai)}</b><small>${T.nS} lançamento${T.nS!==1?'s':''} ${varPct(T.sai,A.sai,true)} <i>vs ${E(pr)}</i></small></div>${spark(sr.s,'#EF4444')}</div>
+      <div class="fx2-k dest"><div><span>Saldo do período</span><b class="${T.saldo<0?'fx-out':''}">${T.saldo<0?'− ':''}${gxMoedaCurta(Math.abs(T.saldo))}</b><small>${T.ent?'sobra de '+P(T.saldo/T.ent)+' do que entrou':'entradas − saídas'}</small></div>${spark(acc.map(v=>v-mn),'#7C3AED')}</div>
+      <div class="fx2-k hoje"><div><span><i class="fx2-dot"></i>Hoje</span><b>${H.nE+H.nS?`<em class="fx-in">+${gxMoedaCurta(H.ent,1)}</em> <em class="fx-out">−${gxMoedaCurta(H.sai,1)}</em>`:'—'}</b><small>${H.nE+H.nS} lançamento${H.nE+H.nS!==1?'s':''} hoje</small></div></div>
+    </div>`;
+  }
+  // rosca com legenda (itens: {n,v,c,click})
+  function rosca(itens,centro,rot,acao){
+    const tot=itens.reduce((a,i)=>a+i.v,0);if(!tot)return '<p class="sub" style="padding:20px 0">Nenhuma saída no período.</p>';
+    const RR=70,C=2*Math.PI*RR;let off=0;
+    const arcos=itens.map((it,ix)=>{const f=it.v/tot,len=Math.max(0,f*C-(itens.length>1?2:0));const s=`<circle class="fx2-arc" data-i="${ix}" r="${RR}" cx="90" cy="90" fill="none" stroke="${it.c}" stroke-width="26" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"><title>${E(it.n)}: ${R(it.v)} (${P(f)})</title></circle>`;off+=f*C;return s}).join('');
+    const leg=itens.map((it,ix)=>`<button type="button" class="fx2-li" data-i="${ix}" ${acao?`onclick="${acao}(${JSON.stringify(it.k||it.n).replace(/"/g,'&quot;')})"`:''}><i style="background:${it.c}"></i><span class="n" title="${E(it.n)}">${E(it.n)}</span><span class="p">${P(it.v/tot)}</span><b>${gxMoedaCurta(it.v,1)}</b><span class="br"><i style="width:${(it.v/itens[0].v*100).toFixed(1)}%;background:${it.c}"></i></span></button>`).join('');
+    return `<div class="fx2-rosca" onmouseover="fxRoscaHover(event,this)" onmouseout="fxRoscaHover(event,this,1)"><div class="fx2-svg"><svg viewBox="0 0 180 180" role="img" aria-label="${E(rot)}"><circle r="${RR}" cx="90" cy="90" fill="none" stroke="var(--pl-soft)" stroke-width="26"/><g transform="rotate(-90 90 90)">${arcos}</g></svg><div class="fx2-cen"><b>${centro}</b><span>${E(rot)}</span></div></div><div class="fx2-leg">${leg}</div></div>`;
+  }
+  window.fxRoscaHover=(e,box,sai)=>{const el=e.target.closest('[data-i]');box.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));box.classList.remove('foco');if(sai||!el)return;box.classList.add('foco');box.querySelectorAll(`[data-i="${el.dataset.i}"]`).forEach(x=>x.classList.add('on'))};
+  function ondeSai(L,titulo){
+    const modo=S.dn||'grupo',grp=S.dnGrupo||'';
+    const sai=L.filter(t=>t.tipo==='Despesa');
+    let itens;
+    if(modo==='grupo'&&!grp){const g={};sai.forEach(t=>{const f=info(t.cat,t.tipo);const n=f.fora?'Retiradas e reserva':f.grupo;g[n]=(g[n]||0)+valorNum(t)});
+      itens=Object.entries(g).map(([n,v])=>({n,v,k:'g:'+n,c:COR_GRUPO[n]||'#94A3B8'})).sort((a,b)=>b.v-a.v)}
+    else{const c={};sai.forEach(t=>{const f=info(t.cat,t.tipo);const gn=f.fora?'Retiradas e reserva':f.grupo;if(grp&&gn!==grp)return;c[f.cat]=(c[f.cat]||0)+valorNum(t)});
+      let arr=Object.entries(c).sort((a,b)=>b[1]-a[1]);if(arr.length>9){const resto=arr.slice(8).reduce((a,x)=>a+x[1],0);arr=arr.slice(0,8).concat([['Outras categorias',resto]])}
+      itens=arr.map(([n,v],i)=>({n,v,k:n==='Outras categorias'?'':'c:'+n,c:grp&&i===0?(COR_GRUPO[grp]||PALETA[0]):PALETA[i%PALETA.length]}))}
+    const tot=itens.reduce((a,i)=>a+i.v,0);
+    const top=itens[0];
+    const frase=top&&tot?`<b>${E(top.n)}</b> leva ${P(top.v/tot)} ${grp?'de '+E(grp):'de tudo que saiu'}${itens[1]?`, seguido de <b>${E(itens[1].n)}</b> (${P(itens[1].v/tot)})`:''}.`:'';
+    return `<div class="pl-card fx2-card"><div class="fx2-hd"><div><h3>${titulo}</h3><p class="sub">${grp?`Dentro de <b>${E(grp)}</b> · <a href="javascript:void(0)" onclick="fxDn('grupo','')">← todos os grupos</a>`:'Clique num item para ver os lançamentos.'}</p></div>
+      ${grp?'':`<div class="pl-seg" role="group" aria-label="Agrupar"><button type="button" class="${modo==='grupo'?'on':''}" onclick="fxDn('grupo')">Por grupo</button><button type="button" class="${modo==='cat'?'on':''}" onclick="fxDn('cat')">Por categoria</button></div>`}</div>
+      ${rosca(itens,gxMoedaCurta(tot,1),'saíram',"fxDnClique")}
+      ${frase?`<p class="fx2-frase">${frase}</p>`:''}</div>`;
+  }
+  window.fxDn=(m,g)=>{S.dn=m;if(g!==undefined)S.dnGrupo=g;renderFinancas()};
+  window.fxDnClique=k=>{k=String(k||'');if(k.startsWith('g:')){S.dn='cat';S.dnGrupo=k.slice(2);renderFinancas();return}
+    if(k.startsWith('c:')){Object.assign(S,{tab:'lanc',cat:k.slice(2),tipo:'Despesa',lim:100});renderFinancas();setTimeout(()=>document.querySelector('.fx-t')?.scrollIntoView({behavior:'smooth',block:'start'}),60)}};
+  function ondeEntra(L){
+    const ent=L.filter(t=>t.tipo==='Receita');const porCli=S.dnEnt==='cli';const g={};
+    ent.forEach(t=>{const f=info(t.cat,t.tipo);const n=porCli?(t.clienteNome||'Sem cliente'):(f.fora?'Entradas de caixa ('+f.cat+')':f.cat);g[n]=(g[n]||0)+valorNum(t)});
+    let arr=Object.entries(g).sort((a,b)=>b[1]-a[1]);if(arr.length>9){const r=arr.slice(8).reduce((a,x)=>a+x[1],0);arr=arr.slice(0,8).concat([[porCli?'Outros clientes':'Outras',r]])}
+    const cores=['#10B981','#059669','#34D399','#0EA5E9','#6366F1','#14B8A6','#84CC16','#22C55E','#A7F3D0'];
+    const itens=arr.map(([n,v],i)=>({n,v,k:'',c:cores[i%cores.length]}));const tot=itens.reduce((a,i)=>a+i.v,0);
+    return `<div class="pl-card fx2-card"><div class="fx2-hd"><div><h3>De onde está vindo o dinheiro</h3><p class="sub">Entradas de ${E(rotuloPeriodo())}</p></div>
+      <div class="pl-seg" role="group" aria-label="Agrupar entradas"><button type="button" class="${porCli?'':'on'}" onclick="fxDnEnt('cat')">Por categoria</button><button type="button" class="${porCli?'on':''}" onclick="fxDnEnt('cli')">Por cliente</button></div></div>
+      ${tot?rosca(itens,gxMoedaCurta(tot,1),'entraram',''):'<p class="sub" style="padding:20px 0">Nenhuma entrada no período.</p>'}</div>`;
+  }
+  window.fxDnEnt=m=>{S.dnEnt=m;renderFinancas()};
+  // ── ao vivo: últimos lançamentos (quem lançou e quando) ──
+  function quando(t){const s=t.criadoEm||t._updatedAt||'';if(!s)return '';const ms=Date.now()-Date.parse(s);if(isNaN(ms))return '';const m=Math.round(ms/6e4);if(m<1)return 'agora';if(m<60)return `há ${m} min`;const h=Math.round(m/60);if(h<24)return `há ${h} h`;const d=Math.round(h/24);return d<8?`há ${d} dia${d>1?'s':''}`:''}
+  function aoVivo(){
+    const hj=typeof gxHojeLocal==='function'?gxHojeLocal():kd(new Date());const chv=t=>String(t.criadoEm||t._updatedAt||((String(t.data).slice(0,10)>hj?hj:String(t.data).slice(0,10))+'T00'));
+    const all=txs().slice().sort((a,b)=>chv(b).localeCompare(chv(a))||String(b.id).localeCompare(String(a.id))).slice(0,8);
+    const it=t=>{const v=valorNum(t),f=info(t.cat,t.tipo),en=t.tipo==='Receita',q=quando(t);
+      return `<li class="${novosAgora.has(String(t.id))?'novo':''}"><span class="fx2-ic ${en?'in':'out'}" aria-hidden="true">${en?'↓':'↑'}</span><div><b title="${E(t.desc||'')}">${E(t.desc||f.cat)}</b><small>${E(f.cat)}${t.por?' · '+E(t.por):''}${q?' · '+q:' · '+dBR(t.data)}</small></div><em class="${en?'fx-in':'fx-out'}">${en?'+':'−'} ${R(v)}</em></li>`};
+    return `<div class="pl-card fx2-card fx2-vivo"><div class="fx2-hd"><div><h3><i class="fx2-dot"></i>Ao vivo</h3><p class="sub">Últimos lançamentos de toda a equipe, atualizando sozinho.</p></div></div>
+      <ul>${all.map(it).join('')||'<li class="vazio">Nenhum lançamento ainda.</li>'}</ul></div>`;
+  }
+  // ── ritmo do mês: entradas x saídas acumuladas dia a dia ──
+  function ritmoMes(){
+    const hoje=typeof gxHojeLocal==='function'?gxHojeLocal():kd(new Date());
+    const ano=S.ano,mes=S.mes?+S.mes:(String(S.ano)===hoje.slice(0,4)?+hoje.slice(5,7):12);
+    const ult=new Date(ano,mes,0).getDate();const pre=`${ano}-${String(mes).padStart(2,'0')}-`;
+    const L=txs().filter(t=>String(t.data).startsWith(pre));const e=Array(ult).fill(0),s=Array(ult).fill(0);
+    L.forEach(t=>{const i=+String(t.data).slice(8,10)-1;if(i<0||i>=ult)return;if(t.tipo==='Receita')e[i]+=valorNum(t);else s[i]+=valorNum(t)});
+    const ateHoje=hoje.startsWith(pre)?+hoje.slice(8,10):ult;let ae=0,as=0;const AE=[],AS=[];
+    for(let i=0;i<ult;i++){ae+=e[i];as+=s[i];AE.push(i<ateHoje?ae:null);AS.push(i<ateHoje?as:null)}
+    if(typeof gxGraficoLazy!=='function')return '';
+    const nome=MESES_LONGO[mes-1];
+    return `<div class="pl-card"><h3>Ritmo de ${nome}</h3><p class="sub">Quanto já entrou e quanto já saiu, somado dia a dia. Quando a linha vermelha passa a verde, o mês está gastando mais do que recebe.</p>
+      ${gxGraficoLazy({titulo:'fx-ritmo-'+pre,altura:230,labels:Array.from({length:ult},(_,i)=>String(i+1)),labelsLongos:Array.from({length:ult},(_,i)=>`${i+1} de ${nome}`),
+        linhas:[{nome:'Entradas acumuladas',cor:'#10B981',valores:AE,area:true},{nome:'Saídas acumuladas',cor:'#EF4444',valores:AS,area:true}]})}
+      <div class="pl-leg"><span><i style="background:#10B981"></i>Entradas acumuladas</span><span><i style="background:#EF4444"></i>Saídas acumuladas</span></div></div>`;
+  }
+  // ── maiores saídas individuais do período ──
+  function maioresSaidas(L){
+    const arr=L.filter(t=>t.tipo==='Despesa').sort((a,b)=>valorNum(b)-valorNum(a)).slice(0,6);if(!arr.length)return '';
+    const mx=valorNum(arr[0])||1;
+    return `<div class="pl-card fx2-card"><h3>Maiores saídas</h3><p class="sub">Os lançamentos que mais pesaram em ${E(rotuloPeriodo())}</p>
+      <ol class="fx2-top">${arr.map(t=>{const f=info(t.cat,t.tipo);return `<li><div><b title="${E(t.desc||'')}">${E(t.desc||f.cat)}</b><small>${E(f.cat)} · ${dBR(t.data)}</small><span class="br"><i style="width:${(valorNum(t)/mx*100).toFixed(1)}%;background:${f.fora?'#A8A29E':COR_GRUPO[f.grupo]||'#94A3B8'}"></i></span></div><em class="fx-out">− ${R(valorNum(t))}</em></li>`}).join('')}</ol></div>`;
+  }
   function telaLanc(){
     const L=filtrados();
     let rec=0,desp=0,recC=0,despC=0;L.forEach(t=>{const f=info(t.cat,t.tipo),v=valorNum(t);if(t.tipo==='Receita'){recC+=v;if(!f.fora)rec+=v}else{despC+=v;if(!f.fora)desp+=v}});
     const clientes=[...new Map(doAno(S.ano).filter(t=>t.clienteNome).map(t=>[t.clienteId||norm(t.clienteNome),t.clienteNome])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
     const linhas=L.slice(0,S.lim).map(t=>{const f=info(t.cat,t.tipo),v=valorNum(t);
-      return `<tr><td class="d">${String(t.data).slice(8,10)}/${String(t.data).slice(5,7)}</td>
+      return `<tr class="${novosAgora.has(String(t.id))?'fx2-novo':''}"><td class="d">${String(t.data).slice(8,10)}/${String(t.data).slice(5,7)}</td>
         <td><div class="fx-desc">${E(t.desc||'—')}${t.clienteNome||t.meio||t.obs?`<small>${[t.clienteNome?IC.cliente+' '+E(t.clienteNome):'',t.meio?E(t.meio):'',t.qtd>1?E(t.qtd+' lançamentos agrupados'):'',t.obs?E(t.obs):''].filter(Boolean).join(' · ')}</small>`:''}</div></td>
         <td><span class="fx-cat"><b>${E(f.cat)}</b><span>${f.fora?`<span class="pl-pill wa">${t.tipo==='Receita'?'entrada de caixa · não é venda':'saída de caixa · não é custo'}</span>`:E(f.grupo)}</span></span></td>
         <td class="v ${t.tipo==='Receita'?'fx-in':'fx-out'}">${t.tipo==='Receita'?'+':'−'} ${R(v)}</td>
         <td style="white-space:nowrap;text-align:right">${pode('edit')?`<button type="button" class="fx-ib" aria-label="Editar" onclick="fxEditar('${E(t.id)}')">${IC.editar}</button>`:''} ${pode('delete')?`<button type="button" class="fx-ib del" aria-label="Excluir" onclick="fxExcluir('${E(t.id)}')">${IC.lixo}</button>`:''}</td></tr>`}).join('');
     // Resumo do que está filtrado (o painel completo com lucro, saúde e "para onde foi o dinheiro" fica só na aba Painel)
     const nIn=L.filter(t=>t.tipo==='Receita').length,nOut=L.length-nIn;
-    return `<div class="fx-res pl-kpis fx-kpis" style="margin-top:0">
-        <div class="pl-k"><span>Entradas</span><b class="fx-in">${gxMoedaCurta(recC)}</b><small>${nIn} lançamento${nIn!==1?'s':''} · ${E(rotuloPeriodo())}</small></div>
-        <div class="pl-k"><span>Saídas</span><b class="fx-out">${gxMoedaCurta(despC)}</b><small>${nOut} lançamento${nOut!==1?'s':''} · ${E(rotuloPeriodo())}</small></div>
-        <div class="pl-k dest"><span>Saldo do período</span><b class="${recC-despC<0?'fx-out':''}">${recC-despC<0?'− ':''}${gxMoedaCurta(Math.abs(recC-despC))}</b><small>entradas − saídas · <a href="javascript:void(0)" onclick="fxTab('painel')" style="color:inherit;font-weight:700">ver painel completo</a></small></div>
-      </div>
+    return `${kpisTopo()}
+      <div class="fx2-row">${ondeSai(noPeriodo(),'Para onde está saindo o dinheiro')}${aoVivo()}</div>
       <div class="pl-card">
         <div class="fx-fil">
           <input type="search" id="fx-q" placeholder="Buscar descrição, cliente…" value="${E(S.q)}" oninput="fxFiltro('q',this.value)" aria-label="Buscar">
@@ -33893,11 +34089,14 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
     const barras=(arr,cls)=>{const mx=Math.max(1,...arr.map(x=>x[1]));return `<div class="fx-bar">${arr.map(([n,v])=>`<div><span title="${E(n)}">${E(n)}</span><i class="${cls}" style="width:${Math.max(1,v/mx*100)}%"></i><b>${R0(v)}</b></div>`).join('')||'<p class="sub">Sem dados.</p>'}</div>`};
     const folha=((cats['Salários da equipe']||0)+(cats['Pró-labore dos sócios']||0));
     return `${kpisResultado(Rz,{t:'Folha (equipe + sócios)',v:gxMoedaCurta(folha),s:`${P(rec?folha/rec:0)} do faturamento · lucro líquido médio ${gxMoedaCurta(Rz.liq/mesesCom)}/mês`})}
+      <div class="fx2-row">${ondeSai(A,'Para onde foi o dinheiro em '+E(rot))}${ondeEntra(A)}</div>
+      ${ritmoMes()}
       ${saudeHtml(Rz,'Saúde financeira em '+rot)}
       <div class="pl-card"><h3>Faturamento x despesas por mês em ${S.ano}</h3><p class="sub">A linha roxa é o lucro líquido do mês (ponto vermelho = mês no prejuízo).</p>
         <div id="fx-graf" style="color:var(--pl-tx)"></div>
         <div class="pl-leg"><span><i style="background:#10B981"></i>Faturamento</span><span><i style="background:#EF4444"></i>Despesas</span><span><i style="background:#7C3AED"></i>Lucro líquido</span></div></div>
       ${ponteHtml(A,'Para onde foi o dinheiro em '+rot)}
+      <div class="fx2-row">${maioresSaidas(A)}${aoVivo()}</div>
       <div class="fx-2"><div class="pl-card"><h3>Maiores despesas</h3><p class="sub">Onde mais saiu dinheiro na operação em ${E(rot)}</p>${barras(topD,'out')}</div>
         <div class="pl-card"><h3>Clientes que mais faturam</h3><p class="sub">Faturamento por cliente em ${E(rot)}</p>${barras(topC,'in')}</div></div>`;
   }
@@ -33940,7 +34139,7 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
       if(!desc){avisa('Escreva uma descrição','#EF4444');return}
       const cliNome=o.querySelector('#fx-cli').value.trim();const cli=cs.find(c=>norm(c.nome)===norm(cliNome));
       const obj={tipo:tp,data,valor:Math.round(valor*100)/100,desc,cat:o.querySelector('#fx-cat').value,meio:o.querySelector('#fx-meio').value,obs:o.querySelector('#fx-obs').value.trim(),clienteNome:cli?cli.nome:cliNome,clienteId:cli?cli.id:''};
-      if(t.id)DB.update('transacoes',t.id,obj);else DB.push('transacoes',enxuto({id:uidF(),...obj}));
+      if(t.id)DB.update('transacoes',t.id,obj);else DB.push('transacoes',enxuto({id:uidF(),...obj,criadoEm:new Date().toISOString(),por:String(sessionUser?.nome||'').split(' ')[0]}));
       fecharMd();if(String(data).slice(0,4)!==String(S.ano))S.ano=+String(data).slice(0,4);renderFinancas();avisa(t.id?'Lançamento atualizado ✓':(tp==='Receita'?'Entrada lançada ✓':'Saída lançada ✓'));
     };
     setTimeout(()=>o.querySelector(t.id?'#fx-desc':'#fx-valor')?.focus(),40);
@@ -34047,7 +34246,7 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
   function hash(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
   function chaveCurta(k){k=String(k||'');if(!k||k.startsWith('taxas|')||/^p[a-z0-9]+_\d+$/.test(k))return k;const i=k.lastIndexOf('|');return 'p'+hash(k.slice(0,i))+'_'+k.slice(i+1)}
   // só guarda o que é usado (sem campos vazios nem dados de controle da importação)
-  const CAMPOS_TX=['id','tipo','data','valor','desc','cat','clienteNome','clienteId','meio','obs','qtd','chave','origem'];
+  const CAMPOS_TX=['id','tipo','data','valor','desc','cat','clienteNome','clienteId','meio','obs','qtd','chave','origem','criadoEm','por'];
   function enxuto(t){const o={};CAMPOS_TX.forEach(k=>{const v=t[k];if(v!==undefined&&v!==null&&v!=='')o[k]=v});if(o.chave)o.chave=chaveCurta(o.chave);return o}
   // limpeza única dos lançamentos que já foram importados com campos extras
   let enxugado=false;
