@@ -2424,7 +2424,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14c</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14d</span></div>
   </div>
 </aside>
 
@@ -31006,7 +31006,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
         </div>
         ${g&&!metas().some(m=>m.mes===S.mes)?`<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${metas().some(m=>m.mes===mesShift(S.mes,-1))?`<button class="mt-btn sm" onclick="mtCopiar(-1)">Copiar metas de ${E(mesLabel(mesShift(S.mes,-1)).split(' ')[0])}</button>`:''}${metas().some(m=>m.mes===mesShift(S.mes,1))?`<button class="mt-btn sm" onclick="mtCopiar(1)">Copiar metas de ${E(mesLabel(mesShift(S.mes,1)).split(' ')[0])}</button>`:''}</span>`:''}
       </div>
-      ${kpis(cs,rk,g)}
+      ${kpis(cs,rk,g)}${cs.length?(()=>{try{return mtPainelExtra(cs,g)}catch(e){console.warn(e);return ''}})():''}
       <div class="mt-grid">
         <div class="mt-card">
           <div class="mt-card-h"><h3>${g?'Metas da equipe':'Minhas metas'}</h3><small>${cs.length} meta${cs.length!==1?'s':''}</small></div>
@@ -31018,6 +31018,25 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
       </div>
     </div>`;
   });
+  // ── Painel extra (05.14d): situação das metas e progresso por área/pessoa ──
+  function mtPainelExtra(cs,g){
+    const esp=Math.round(ritmoEsperado(S.mes));
+    const st={ok:0,ritmo:0,atencao:0,fechada:0};cs.forEach(({m,c})=>{const k=status(m,c).k;st[k]=(st[k]||0)+1});
+    const tot=cs.length||1;
+    const seg=[['Batidas',st.ok,'#10B981'],['No ritmo',st.ritmo,'#7C3AED'],['Abaixo do ritmo',st.atencao,'#EF4444'],['Mês fechado',st.fechada,'#94A3B8']].filter(x=>x[1]);
+    const sit=`<span class="gxx-stack">${seg.map(([n,v,c])=>`<i style="width:${(v/tot*100).toFixed(2)}%;background:${c}" title="${n}: ${v}"></i>`).join('')}</span>
+      <ul class="gxx-bars">${seg.map(([n,v,c])=>`<li><div><b><i class="gxx-dot" style="background:${c}"></i>${n}</b></div><em>${v}</em></li>`).join('')}</ul>
+      ${st.atencao?`<p class="gxx-al"><b>${st.atencao} meta${st.atencao>1?'s':''} abaixo do ritmo.</b> Até hoje o esperado era ${esp}% do mês.</p>`:`<p class="gxx-ok">Todas as metas estão no ritmo ou batidas.</p>`}`;
+    // por área (gestor) ou por indicador (colaborador)
+    const grp={};cs.forEach(({m,c})=>{const k=g?(m.area||'operacional'):(m.titulo||'Meta');(grp[k]=grp[k]||[]).push(Math.min(150,c.pct))});
+    const linhas=Object.entries(grp).map(([k,arr])=>{const a=AREAS[k]||{nome:k,cor:'#7C3AED'};const med=arr.reduce((x,y)=>x+y,0)/arr.length;return {n:g?a.nome:k,c:a.cor||'#7C3AED',v:med,q:arr.length}}).sort((a,b)=>b.v-a.v);
+    const prog=`<ul class="gxx-prog">${linhas.map(l=>`<li><div class="t"><b>${E(l.n)}</b><small>${l.q} meta${l.q>1?'s':''}</small><em class="${l.v>=100?'fx-in':l.v<esp-5?'fx-out':''}">${Math.round(l.v)}%</em></div><div class="tr"><i style="width:${Math.min(100,l.v).toFixed(1)}%;background:${l.c}"></i><span class="esp" style="left:${Math.min(100,esp)}%" title="Esperado até hoje: ${esp}%"></span></div></li>`).join('')}</ul>
+      <p class="sub" style="margin:8px 0 0">A marca vertical mostra onde cada área deveria estar hoje (${esp}% do mês).</p>`;
+    return `<div class="pl gxx"><div class="gxx-row">
+      <div class="pl-card fx2-card"><h3>Situação das metas</h3><p class="sub">${cs.length} meta${cs.length>1?'s':''} em ${E(mesLabel(S.mes))}</p>${sit}</div>
+      <div class="pl-card fx2-card"><h3>${g?'Progresso por área':'Progresso das minhas metas'}</h3><p class="sub">Média de atingimento contra o esperado até hoje</p>${prog}</div>
+    </div></div>`;
+  }
   function kpis(cs,rk,g){
     const ic=p=>ico(p);
     if(g){
@@ -33804,6 +33823,46 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
 .dr-l.sai b,.dr-l.neg b{color:var(--pl-er)}
 @media (max-width:1100px){.fl-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.fl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dr-l{grid-template-columns:110px minmax(0,1fr) 72px;}.dr-l em{display:none}.dr-cem li{grid-template-columns:10px minmax(0,1fr) auto}.dr-cem li em{display:none}}
+
+/* Painéis extra (05.14d) */
+.pl.gxx{margin:14px 0}
+.gxx-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.gxx-row.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gxx-row.c3 .fx2-rosca{grid-template-columns:1fr;justify-items:center}.gxx-row.c3 .fx2-leg{width:100%}.gxx-row.c3 .fx2-svg{width:170px;height:170px}
+.fx2-kpis.gxx-k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fx2-li{min-width:0}.fx2-leg{overflow:hidden}
+.gxx-row>.pl-card{margin-bottom:0}
+.gxx-row+.gxx-row,.fx2-kpis+.gxx-row{margin-top:14px}
+.gxx-bars{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.gxx-bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.gxx-bars li[role=button]{cursor:pointer}
+.gxx-bars b{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gxx-bars small{display:block;font-size:11px;color:var(--pl-mu)}
+.gxx-bars .br{display:block;height:6px;border-radius:9px;background:var(--pl-soft);margin-top:5px;overflow:hidden}
+.gxx-bars .br i{display:block;height:100%;border-radius:9px}
+.gxx-bars em{font-style:normal;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gxx-dot{display:inline-block;width:9px;height:9px;border-radius:3px}
+.gxx-al{margin:12px 0 0;font-size:12.5px;background:var(--pl-wabg);color:var(--pl-wa);border-radius:10px;padding:9px 12px}
+.gxx-ok{margin:12px 0 0;font-size:12.5px;background:var(--pl-okbg);color:var(--pl-ok);border-radius:10px;padding:9px 12px}
+.gxx-stack{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px;background:var(--pl-soft);margin:6px 0 12px}
+.gxx-stack i{display:block;height:100%}
+.gxx-tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;margin-top:8px}
+.gxx-tm{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.gxx-tm .col{height:110px;width:100%;max-width:46px;display:flex;align-items:flex-end;background:var(--pl-soft);border-radius:10px;overflow:hidden}
+.gxx-tm .col i{display:block;width:100%;background:linear-gradient(180deg,#A78BFA,#7C3AED);border-radius:10px 10px 0 0}
+.gxx-tm.agora .col i{background:linear-gradient(180deg,#FCA5A5,#EF4444)}
+.gxx-tm b{font-size:15px;font-weight:800}
+.gxx-tm small{font-size:10.5px;color:var(--pl-mu);white-space:nowrap}
+.gxx-tm span{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--pl-mu);letter-spacing:.05em}
+.gxx-prog{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.gxx-prog .t{display:flex;align-items:baseline;gap:8px}
+.gxx-prog .t b{font-size:13px}.gxx-prog .t small{font-size:11px;color:var(--pl-mu)}
+.gxx-prog .t em{margin-left:auto;font-style:normal;font-weight:800;font-size:13px}
+.gxx-prog .tr{position:relative;height:10px;border-radius:99px;background:var(--pl-soft);margin-top:5px}
+.gxx-prog .tr i{display:block;height:100%;border-radius:99px}
+.gxx-prog .tr .esp{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--pl-tx);opacity:.55;border-radius:2px}
+@media (max-width:1200px){.gxx-row.c3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.gxx-row,.gxx-row.c3{grid-template-columns:1fr}.fx2-kpis.gxx-k3{grid-template-columns:1fr}}
 </style>
 <script id="gx-fin-js">
 (function(){
@@ -36809,6 +36868,118 @@ html.gx-ja-animou .gxr-arc,html.gx-ja-animou .gxf2-s,html.gx-ja-animou .fx-bar i
 <script>
 (function(){var t;function marca(){clearTimeout(t);t=setTimeout(function(){document.documentElement.classList.add('gx-ja-animou')},2500)}
   if(document.readyState==='complete')marca();else window.addEventListener('load',marca);})();
+</script>
+<script id="gx-paineis-extra">
+// ═══ PAINÉIS NOVOS: Clientes, Contratos, Churn e RH (05.14d) ═══
+// Mesmo visual do Financeiro (cards, roscas e barras). Só acrescenta painéis; as listas e tabelas continuam iguais.
+(function(){
+  const E=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const M=v=>typeof gxMoedaCurta==='function'?gxMoedaCurta(v,1):'R$ '+Math.round(+v||0).toLocaleString('pt-BR');
+  const P=v=>(Math.round((+v||0)*1000)/10).toLocaleString('pt-BR')+'%';
+  const num=v=>{try{return typeof gxParseBRL==='function'?(gxParseBRL(v)||0):(parseFloat(v)||0)}catch(e){return 0}};
+  const vCont=v=>{try{return contratoValorNum(v)}catch(e){return 0}};
+  const role=()=>{try{return resolveRole(sessionUser?.permissao||sessionUser?.cargo||'')}catch(e){return ''}};
+  const veDinheiro=()=>role()!=='Colaborador';
+  const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  function rosca(itens,centro,rot){
+    itens=itens.filter(i=>i.v>0);const T=itens.reduce((a,i)=>a+i.v,0);if(!T)return '<p class="sub" style="padding:18px 0">Sem dados ainda.</p>';
+    const RR=70,C=2*Math.PI*RR;let off=0;
+    const arcs=itens.map((it,i)=>{const f=it.v/T,len=Math.max(0,f*C-(itens.length>1?2:0));const s=`<circle class="fx2-arc" data-i="${i}" r="${RR}" cx="90" cy="90" fill="none" stroke="${it.c}" stroke-width="26" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"><title>${E(it.n)}: ${E(it.t||it.v)}</title></circle>`;off+=f*C;return s}).join('');
+    const leg=itens.map((it,i)=>`<button type="button" class="fx2-li" data-i="${i}" ${it.on?`onclick="${it.on}"`:''}><i style="background:${it.c}"></i><span class="n" title="${E(it.n)}">${E(it.n)}</span><span class="p">${P(it.v/T)}</span><b>${E(it.t||it.v)}</b><span class="br"><i style="width:${(it.v/Math.max(...itens.map(x=>x.v))*100).toFixed(1)}%;background:${it.c}"></i></span></button>`).join('');
+    return `<div class="fx2-rosca" onmouseover="window.fxRoscaHover&&fxRoscaHover(event,this)" onmouseout="window.fxRoscaHover&&fxRoscaHover(event,this,1)"><div class="fx2-svg"><svg viewBox="0 0 180 180" role="img" aria-label="${E(rot)}"><circle r="${RR}" cx="90" cy="90" fill="none" stroke="var(--pl-soft)" stroke-width="26"/><g transform="rotate(-90 90 90)">${arcs}</g></svg><div class="fx2-cen"><b>${centro}</b><span>${E(rot)}</span></div></div><div class="fx2-leg">${leg}</div></div>`;
+  }
+  const card=(t,sub,corpo,extra)=>`<div class="pl-card fx2-card"><div class="fx2-hd"><div><h3>${t}</h3>${sub?`<p class="sub">${sub}</p>`:''}</div>${extra||''}</div>${corpo}</div>`;
+  const barras=(arr,fmt)=>{if(!arr.length)return '<p class="sub" style="margin:0">Sem dados ainda.</p>';const mx=Math.max(1,...arr.map(x=>x.v));
+    return `<ul class="gxx-bars">${arr.map(x=>`<li ${x.on?`role="button" tabindex="0" onclick="${x.on}"`:''}><div><b title="${E(x.n)}">${E(x.n)}</b>${x.s?`<small>${x.s}</small>`:''}<span class="br"><i style="width:${Math.max(2,x.v/mx*100).toFixed(1)}%;background:${x.c||'#7C3AED'}"></i></span></div><em${x.cls?` class="${x.cls}"`:''}>${fmt?fmt(x.v):x.v}</em></li>`).join('')}</ul>`};
+  const caixa=(id,html)=>`<div class="pl gxx" id="${id}">${html}</div>`;
+
+  // ── CLIENTES ──
+  function clientesExtra(){
+    const all=(DB.get('clientes')||[]).filter(Boolean);if(!all.length)return '';
+    const ST=(typeof CLI_STATUS!=='undefined'?CLI_STATUS:[]);
+    const porSt=ST.map(s=>({n:s.k,c:s.cor,v:all.filter(c=>String(c.status||'').trim()===s.k).length})).map(x=>({...x,t:x.v+' cliente'+(x.v!==1?'s':''),on:`filterCli('${x.n.replace(/'/g,"\\'")}')`}));
+    const at=all.filter(c=>c.status==='Ativo');
+    const h=c=>+c.health||0;
+    const faixas=[['Saudável (70+)',at.filter(c=>h(c)>=70),'#10B981'],['Atenção (50 a 69)',at.filter(c=>h(c)>=50&&h(c)<70),'#F59E0B'],['Crítico (abaixo de 50)',at.filter(c=>h(c)<50),'#EF4444']];
+    const crit=at.filter(c=>h(c)<50).sort((a,b)=>h(a)-h(b)).slice(0,4);
+    const saude=`<ul class="gxx-bars">${faixas.map(([n,l,c])=>`<li><div><b>${n}</b><span class="br"><i style="width:${at.length?Math.max(2,l.length/at.length*100).toFixed(1):0}%;background:${c}"></i></span></div><em>${l.length}</em></li>`).join('')}</ul>
+      ${crit.length?`<p class="gxx-al"><b>Precisam de contato:</b> ${crit.map(c=>`${E(c.nome)} (${h(c)})`).join(', ')}</p>`:at.length?'<p class="gxx-ok">Nenhum cliente ativo em estado crítico.</p>':''}`;
+    let top='';
+    if(veDinheiro()){const arr=at.map(c=>({n:c.nome||'Cliente',v:num(c.ltv),s:c.squad||'',c:'#7C3AED'})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,6);
+      const tot=at.reduce((a,c)=>a+num(c.ltv),0);top=card('Maiores clientes',tot?`Pelo LTV · os ${arr.length} maiores somam ${P(arr.reduce((a,x)=>a+x.v,0)/tot)} da carteira`:'Pelo LTV cadastrado',barras(arr,M))}
+    return caixa('gxx-cli',`<div class="gxx-row ${top?'c3':''}">${card('Carteira por status',`${all.length} clientes no total`,rosca(porSt,String(all.length),'clientes'))}${card('Saúde dos clientes ativos',`Health score de ${at.length} cliente${at.length!==1?'s':''} ativo${at.length!==1?'s':''}`,saude)}${top}</div>`);
+  }
+  // ── CONTRATOS ──
+  function contratosExtra(){
+    const cs=(DB.get('contratos')||[]).filter(Boolean);if(!cs.length)return '';
+    const sit=c=>{try{return contratoSituacao(c)}catch(e){return 'ativo'}};
+    const L={ativo:['Ativos','#10B981'],avencer:['A vencer','#F59E0B'],renovacao:['Em renovação','#3B82F6'],vencido:['Vencidos','#EF4444'],pendente:['Pendentes','#94A3B8'],encerrado:['Encerrados','#64748B']};
+    const din=veDinheiro();
+    const itens=Object.entries(L).map(([k,[n,c]])=>{const l=cs.filter(x=>sit(x)===k);const v=l.length,val=l.reduce((a,x)=>a+vCont(x.valor),0);return {n,c,v,t:din?`${v} · ${M(val)}`:String(v),on:`window._gxContrFil='${k}';renderContratos()`}});
+    let mrr=0;try{mrr=contratosResumoMRR().mrr}catch(e){}
+    // vencimentos nos próximos 6 meses
+    const h=new Date();const meses=[];for(let i=0;i<6;i++){const d=new Date(h.getFullYear(),h.getMonth()+i,1);meses.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+    const venc=meses.map(m=>{const l=cs.filter(c=>String(c.vencimento||'').slice(0,7)===m&&!['encerrado'].includes(sit(c)));return {m,q:l.length,v:l.reduce((a,c)=>a+vCont(c.valor),0),nomes:l.map(c=>c.titulo||'Contrato')}});
+    const mx=Math.max(1,...venc.map(x=>din?x.v:x.q));
+    const timeline=`<div class="gxx-tl">${venc.map((x,i)=>`<div class="gxx-tm ${i===0?'agora':''}" title="${E(x.nomes.join(', '))}"><div class="col"><i style="height:${Math.max(x.q?8:2,(din?x.v:x.q)/mx*100).toFixed(1)}%"></i></div><b>${x.q}</b><small>${din&&x.v?M(x.v):(x.q?'contrato'+(x.q>1?'s':''):'—')}</small><span>${MES[+x.m.slice(5)-1]}</span></div>`).join('')}</div>
+      <p class="sub" style="margin:10px 0 0">${venc[0].q+venc[1].q?`<b>${venc[0].q+venc[1].q} contrato${venc[0].q+venc[1].q>1?'s':''}</b> vence${venc[0].q+venc[1].q>1?'m':''} neste mês e no próximo. Comece a renovação com antecedência.`:'Nenhum contrato vence neste mês nem no próximo.'}</p>`;
+    let pag='';try{const k={atrasado:0,hoje:0,avencer:0,emdia:0};cs.forEach(c=>{const r=gxContratoPagamento(c);if(r&&k[r.k]!=null)k[r.k]++});const tot=k.atrasado+k.hoje+k.avencer+k.emdia;
+      if(tot)pag=card('Pagamentos do mês','Pelo dia de pagamento de cada contrato',`<ul class="gxx-bars">${[['Em dia',k.emdia,'#10B981'],['Vencendo agora',k.hoje+k.avencer,'#F59E0B'],['Atrasados',k.atrasado,'#EF4444']].map(([n,v,c])=>`<li><div><b>${n}</b><span class="br"><i style="width:${Math.max(2,v/tot*100).toFixed(1)}%;background:${c}"></i></span></div><em>${v}</em></li>`).join('')}</ul>`)}catch(e){}
+    return caixa('gxx-contr',`<div class="gxx-row ${pag?'c3':''}">${card('Contratos por situação',`${cs.length} contratos cadastrados`,rosca(itens,din?M(mrr):String(cs.length),din?'MRR vigente':'contratos'))}${card('Vencimentos nos próximos 6 meses','Quantos contratos vencem em cada mês'+(din?' e quanto de MRR está em jogo':''),timeline)}${pag}</div>`);
+  }
+  // ── CHURN ──
+  function churnExtra(){
+    const cls=(DB.get('clientes')||[]).filter(Boolean),cs=(DB.get('contratos')||[]).filter(Boolean);
+    const din=veDinheiro();
+    const saiu=cls.filter(c=>(c.status==='Inativo'||c.status==='Pediu para sair')&&/^\d{4}-\d{2}/.test(String(c.saidaEm||'')));
+    const valorDe=c=>{const l=cs.filter(ct=>String(ct.clienteId||'')===String(c.id)).sort((a,b)=>String(b.inicio||'').localeCompare(String(a.inicio||'')));return l.length?vCont(l[0].valor):num(c.mrr||0)};
+    const h=new Date();const ms=[];for(let i=11;i>=0;i--){const d=new Date(h.getFullYear(),h.getMonth()-i,1);ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+    const q=ms.map(m=>saiu.filter(c=>String(c.saidaEm).slice(0,7)===m));
+    const perdido=q.map(l=>l.reduce((a,c)=>a+valorDe(c),0));
+    const ativos=cls.filter(c=>c.status==='Ativo').length;
+    const n12=q.reduce((a,l)=>a+l.length,0),p12=perdido.reduce((a,v)=>a+v,0);
+    const ret=ativos+n12?ativos/(ativos+n12):1;
+    // tempo de casa de quem saiu
+    const casa=saiu.map(c=>{const l=cs.filter(ct=>String(ct.clienteId||'')===String(c.id)&&ct.inicio).map(ct=>String(ct.inicio).slice(0,10)).sort()[0];if(!l)return null;return (new Date(String(c.saidaEm).slice(0,10))-new Date(l))/864e5/30.4}).filter(x=>x!=null&&x>=0);
+    const casaMed=casa.length?casa.reduce((a,x)=>a+x,0)/casa.length:null;
+    const kpis=`<div class="fx2-kpis gxx-k3">
+      ${din?`<div class="fx2-k"><div><span>MRR perdido em 12 meses</span><b class="${p12?'fx-out':''}">${M(p12)}</b><small>${n12} saída${n12!==1?'s':''} · valor do último contrato de cada cliente</small></div></div>`:''}
+      <div class="fx2-k dest"><div><span>Retenção</span><b>${P(ret)}</b><small>${ativos} ativos de ${ativos+n12} (ativos + saídas do ano)</small></div></div>
+      <div class="fx2-k"><div><span>Tempo de casa de quem saiu</span><b>${casaMed==null?'—':(Math.round(casaMed*10)/10).toLocaleString('pt-BR')+' meses'}</b><small>${casaMed==null?'sem data de início nos contratos':'em média, do 1º contrato até a saída'}</small></div></div>
+    </div>`;
+    const graf=typeof gxGraficoLazy==='function'?gxGraficoLazy({titulo:'gxx-churn-'+ms[11],altura:220,labels:ms.map(m=>MES[+m.slice(5)-1]),labelsLongos:ms.map(m=>MES[+m.slice(5)-1]+'/'+m.slice(0,4)),destaque:11,
+      ...(din?{fmt:M,barras:[{nome:'MRR perdido',cor:'#F87171',valores:perdido}]}:{fmt:v=>String(Math.round(v)),barras:[{nome:'Saídas',cor:'#F87171',valores:q.map(l=>l.length)}]})}):'';
+    const ult=saiu.slice().sort((a,b)=>String(b.saidaEm).localeCompare(String(a.saidaEm))).slice(0,5);
+    const lista=ult.length?`<ul class="gxx-bars">${ult.map(c=>`<li><div><b>${E(c.nome||'Cliente')}</b><small>${String(c.saidaEm).slice(0,10).split('-').reverse().join('/')} · ${E(c.status)}${c.motivo?' · '+E(c.motivo):''}</small></div><em class="fx-out">${din?M(valorDe(c)):''}</em></li>`).join('')}</ul>`:'<p class="gxx-ok">Nenhuma saída registrada.</p>';
+    return caixa('gxx-churn',`${kpis}<div class="gxx-row">${card(din?'MRR perdido por mês':'Saídas por mês','Últimos 12 meses, pela data de saída',graf)}${card('Últimas saídas','Clientes que saíram mais recentemente',lista)}</div>`);
+  }
+  // ── RH ──
+  function rhExtra(){
+    const mbs=(DB.get('membros')||[]).filter(Boolean);if(!mbs.length)return '';
+    const sqs=DB.get('squads')||[];const cor=n=>(sqs.find(s=>s.nome===n)||{}).cor||'#94A3B8';
+    const ativos=mbs.filter(m=>m.status!=='Desligado');
+    const g={};ativos.forEach(m=>{const k=m.squad||'Sem squad';g[k]=(g[k]||0)+1});
+    const itens=Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([n,v])=>({n,v,c:cor(n),t:v+' pessoa'+(v!==1?'s':''),on:`setRhFilter('${n.replace(/'/g,"\\'")}')`}));
+    const st={};mbs.forEach(m=>{st[m.status||'Ativo']=(st[m.status||'Ativo']||0)+1});
+    const CST={Ativo:'#10B981','Férias':'#F59E0B',Afastado:'#3B82F6',Desligado:'#94A3B8'};
+    const status=`<ul class="gxx-bars">${Object.entries(st).map(([n,v])=>`<li><div><b>${E(n)}</b><span class="br"><i style="width:${Math.max(2,v/mbs.length*100).toFixed(1)}%;background:${CST[n]||'#7C3AED'}"></i></span></div><em>${v}</em></li>`).join('')}</ul>
+      ${st['Férias']?`<p class="gxx-al"><b>De férias agora:</b> ${mbs.filter(m=>m.status==='Férias').map(m=>E(m.nome)).join(', ')}</p>`:''}`;
+    let folha='';
+    try{if(typeof gxSouAdm==='function'&&gxSouAdm()){const c={};let tot=0;ativos.forEach(m=>{const pv=gxRhPriv(m.id)||{};const v=(Number(pv.salario)||0)+(Number(pv.passagem)||0);if(!v)return;const k=m.squad||'Sem squad';c[k]=(c[k]||0)+v;tot+=v});
+      const arr=Object.entries(c).map(([n,v])=>({n,v,c:cor(n),s:P(v/tot)+' da folha'})).sort((a,b)=>b.v-a.v);
+      folha=card('Custo da folha por squad',tot?`Salários + passagens · total ${M(tot)}/mês`:'Cadastre o salário de cada pessoa para ver aqui',barras(arr,M))}}catch(e){}
+    return caixa('gxx-rh',`<div class="gxx-row ${folha?'c3':''}">${card('Equipe por squad',`${ativos.length} pessoa${ativos.length!==1?'s':''} na equipe`,rosca(itens,String(ativos.length),'pessoas'))}${card('Situação da equipe','Quem está trabalhando, de férias ou afastado',status)}${folha}</div>`);
+  }
+
+  // ── encaixe nas telas (embrulha as funções existentes) ──
+  function colocar(apos,id,html){if(!apos)return;let el=document.getElementById(id);if(!html){el?.remove();return}
+    const t=document.createElement('div');t.innerHTML=html;const novo=t.firstElementChild;if(el)el.replaceWith(novo);else apos.insertAdjacentElement('afterend',novo)}
+  try{const o=gxCliResumoHtml;gxCliResumoHtml=function(){return o.apply(this,arguments)+(function(){try{return clientesExtra()}catch(e){console.warn('[clientes painel]',e);return ''}})()}}catch(e){}
+  try{const o=contratosResumoHtml;contratosResumoHtml=function(){return o.apply(this,arguments)+(function(){try{return contratosExtra()}catch(e){console.warn('[contratos painel]',e);return ''}})()}}catch(e){}
+  try{const o=renderChurn;renderChurn=function(){const r=o.apply(this,arguments);try{const c=document.getElementById('churn-content');if(c){let h='';try{h=churnExtra()}catch(e){console.warn(e)}c.insertAdjacentHTML('afterbegin',h)}}catch(e){}return r}}catch(e){}
+  try{const o=renderRH;renderRH=function(){const r=o.apply(this,arguments);try{colocar(document.getElementById('rh-stats'),'gxx-rh',rhExtra())}catch(e){console.warn(e)}return r}}catch(e){}
+})();
 </script>
 <style id="gx-campanhas-css">
 #gxcp-root{--cp-p:#7C3AED;--cp-ps:#F1EAFF;--cp-ok:#047857;--cp-oks:#E7F8F1;--cp-wa:#B45309;--cp-was:#FEF4E3;--cp-er:#B91C1C;--cp-ers:#FDECEC;--cp-soft:#F6F4FB}
