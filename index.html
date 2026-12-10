@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13b</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13e</span></div>
   </div>
 </aside>
 
@@ -21879,13 +21879,13 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
     // Ads e WhatsApp Oficial continuam fora: nenhuma das duas tem um backend
     // funcionando hoje (não é uma questão de permissão, é que a conexão real
     // ainda não existe pra ninguém, nem pra Fundador/Adm Gerente).
-    const VISIBLE_PROVIDERS=_visRole==='Gex Parceiro'?PROVIDERS.filter(p=>p.id==='whatsapp'||p.id==='whatsapp_zapi'||p.id==='whatsapp_oficial'||p.id==='meta_ads'):_visRole==='Colaborador'?PROVIDERS.filter(p=>p.id==='whatsapp'||p.id==='whatsapp_zapi'||p.id==='whatsapp_oficial'):PROVIDERS;
+    const VISIBLE_PROVIDERS=_visRole==='Gex Parceiro'?PROVIDERS.filter(p=>p.id==='whatsapp'||p.id==='whatsapp_zapi'||p.id==='whatsapp_oficial'||p.id==='meta_ads'||p.id==='google_ads'):_visRole==='Colaborador'?PROVIDERS.filter(p=>p.id==='whatsapp'||p.id==='whatsapp_zapi'||p.id==='whatsapp_oficial'):PROVIDERS;
     const connectable=VISIBLE_PROVIDERS.filter(p=>!p.comingSoon);
     // Colaborador não vê o resumo de tracking/eventos (isso é config
     // comercial da empresa, não faz sentido pra quem só conecta o próprio
     // WhatsApp) — só o card de conexão mesmo.
     const summaryHtml=_visRole==='Colaborador'?'':`<div class="gxi-summary"><div class="gxi-stat"><span>Conexões ativas</span><b>${connectedCount(VISIBLE_PROVIDERS)}</b><small>de ${connectable.length} disponíveis</small></div><div class="gxi-stat"><span>Regras de tracking</span><b>${rules.length}</b><small>${rules.filter(x=>x.active!==false).length} ativas</small></div><div class="gxi-stat"><span>Eventos processados</span><b>${getEvents().length}</b><small>últimos registros</small></div></div>`;
-    return `${summaryHtml}<div class="gxi-grid">${VISIBLE_PROVIDERS.map(p=>{if(p.comingSoon){return `<article class="gxi-card" style="--accent:${p.accent};--soft:${p.soft};opacity:.85"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}</div></div><span class="gxi-pill soon">Em breve</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">Fica registrado aqui como o próximo canal — ainda sem previsão fechada.</div><div class="gxi-card-actions"><button class="gxi-btn small" disabled style="opacity:.55;cursor:not-allowed">Em breve</button></div></article>`}
+    const cardDe=p=>{if(p.comingSoon){return `<article class="gxi-card" style="--accent:${p.accent};--soft:${p.soft};opacity:.85"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}</div></div><span class="gxi-pill soon">Em breve</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">Fica registrado aqui como o próximo canal — ainda sem previsão fechada.</div><div class="gxi-card-actions"><button class="gxi-btn small" disabled style="opacity:.55;cursor:not-allowed">Em breve</button></div></article>`}
     if(p.id==='whatsapp'||p.id==='whatsapp_zapi'||p.id==='whatsapp_oficial'){
       const zs=getZapiSettings(),act=gxiWaProv(),mine=p.id==='whatsapp'?'evolution':p.id==='whatsapp_oficial'?'meta':'zapi',isMine=act===mine,other=act&&!isMine;
       const key=p.id==='whatsapp'?'evo':p.id==='whatsapp_oficial'?'meta':'zapi';
@@ -21895,8 +21895,46 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
       return `<article class="gxi-card gxi-wa-card${isMine?' gxi-wa-active':''}" style="--accent:${p.accent};--soft:${p.soft}"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}${badge}</div></div><span class="gxi-pill ${isMine?'pending':'off'}" id="gxi-wa-${key}-pill">${isMine?'Verificando…':'Não conectado'}</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">${note}</div><div class="gxi-card-actions" id="gxi-wa-${key}-actions">${isMine?`<button class="gxi-btn small danger" onclick="gxiDisconnectZapi()">Desconectar</button>`:''}${mainBtn}</div></article>`;
     }
     if(p.id==='google_ads'&&typeof window.gxGadsCardHtml==='function')return window.gxGadsCardHtml(p,gxiBrandIcon(p));
-    const c=connection(p.id),on=c.status==='connected',pending=c.status==='pending';return `<article class="gxi-card" style="--accent:${p.accent};--soft:${p.soft}"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}</div></div><span class="gxi-pill ${on?'on':pending?'pending':'off'}">${on?'Conectado':pending?'Pendente':'Não conectado'}</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">${on?`Conta: ${E(c.assets?.name||c.assets?.account||'Conexão oficial')}`:'Autorização oficial, sem expor tokens no navegador.'}</div><div class="gxi-card-actions">${on?`<button class="gxi-btn small" onclick="gxiTestConnection('${p.id}')">Testar</button><button class="gxi-btn small danger" onclick="gxiDisconnect('${p.id}')">Desconectar</button>`:`<button class="gxi-btn primary small" onclick="gxiConnect('${p.id}')">${p.button}</button>`}</div></article>`}).join('')}${asaasTileHtml()}</div>${_visRole==='Colaborador'?zapiConfigHtml()+asaasConfigHtml():smtpConfigHtml()}`}
-  function smtpConfigHtml(){
+    const c=connection(p.id),on=c.status==='connected',pending=c.status==='pending';return `<article class="gxi-card" style="--accent:${p.accent};--soft:${p.soft}"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}</div></div><span class="gxi-pill ${on?'on':pending?'pending':'off'}">${on?'Conectado':pending?'Pendente':'Não conectado'}</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">${on?`Conta: ${E(c.assets?.name||c.assets?.account||'Conexão oficial')}`:'Autorização oficial, sem expor tokens no navegador.'}</div><div class="gxi-card-actions">${on?`<button class="gxi-btn small" onclick="gxiTestConnection('${p.id}')">Testar</button><button class="gxi-btn small danger" onclick="gxiDisconnect('${p.id}')">Desconectar</button>`:`<button class="gxi-btn primary small" onclick="gxiConnect('${p.id}')">${p.button}</button>`}</div></article>`};
+    // 10/12/2026: tela organizada por assunto, com filtro e busca. Os cards e os ids continuam os mesmos
+    // (o status ao vivo do WhatsApp e do Asaas segue atualizando pelos mesmos ids).
+    const so=ids=>VISIBLE_PROVIDERS.filter(p=>ids.includes(p.id));
+    const waProv=gxiWaProv();
+    const secs=[
+      {k:'whatsapp',t:'WhatsApp',s:'Escolha UMA forma de conectar o seu número. Só uma fica ativa por vez.',html:so(['whatsapp','whatsapp_zapi','whatsapp_oficial']).map(cardDe).join(''),extra:zapiConfigHtml(),wa:true},
+      {k:'anuncios',t:'Anúncios',s:'Alimentam o BI de anúncios e o rastreio dos leads.',html:VISIBLE_PROVIDERS.filter(p=>p.cat==='Anúncios').map(cardDe).join('')},
+      {k:'pagamentos',t:'Pagamentos',s:'Somente leitura: o GexFlow não cria nem altera cobranças.',html:asaasTileHtml(),extra:asaasConfigHtml()},
+      {k:'email',t:'E-mail',s:'Os e-mails das suas automações saem pela sua caixa.',html:_visRole==='Colaborador'?'':gxiSmtpTileHtml(),extra:_visRole==='Colaborador'?'':smtpConfigHtml(true)}
+    ].filter(x=>x.html);
+    const chips=[['todas','Todas'],['conectadas','Conectadas'],...secs.map(x=>[x.k,x.t])];
+    const barra=`<div class="gxi3-bar"><div class="gxi3-seg" role="group" aria-label="Filtrar integrações">${chips.map(([k,t])=>`<button type="button" data-f="${k}" class="${gxi3Filtro===k?'on':''}" onclick="gxi3Filtrar('${k}')">${t}</button>`).join('')}</div><input type="search" class="gxi3-q" placeholder="Pesquisar integração…" value="${A(gxi3Busca)}" oninput="gxi3Buscar(this.value)" aria-label="Pesquisar integração"></div>`;
+    const corpo=secs.map(x=>`<section class="gxi3-sec" data-sec="${x.k}"><div class="gxi3-h"><h2>${x.t}</h2><small>${x.s}</small></div><div class="gxi-grid${x.wa?' gxi3-wa'+(waProv?' tem':''):''}">${x.html}</div>${x.extra||''}</section>`).join('');
+    setTimeout(gxi3Aplicar,0);
+    return `${summaryHtml}${barra}${corpo}<div class="gxi3-dica">${gxiIco('config')}<span><b>Cada conexão é só sua.</b> Senhas e chaves ficam guardadas no servidor, nunca no navegador, e ninguém mais vê ou mexe nas suas contas.</span></div>`}
+  let gxi3Filtro='todas',gxi3Busca='';
+  function gxi3Aplicar(){
+    const q=String(gxi3Busca||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+    document.querySelectorAll('#page-integracoes .gxi3-sec').forEach(sec=>{
+      const secOk=gxi3Filtro==='todas'||gxi3Filtro==='conectadas'||gxi3Filtro===sec.dataset.sec;
+      let vis=0;
+      sec.querySelectorAll('.gxi-grid > .gxi-card').forEach(c=>{
+        const txt=c.textContent.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+        const on=!!c.querySelector('.gxi-pill.on')||c.classList.contains('gxi-wa-active');
+        const ok=secOk&&(!q||txt.includes(q))&&(gxi3Filtro!=='conectadas'||on);
+        c.style.display=ok?'':'none';if(ok)vis++;
+      });
+      sec.style.display=vis?'':'none';
+      sec.querySelectorAll(':scope > .gxi-conv-grid').forEach(x=>x.style.display=(q||gxi3Filtro==='conectadas')?'none':'');
+    });
+    document.querySelectorAll('#page-integracoes .gxi3-seg button').forEach(b=>b.classList.toggle('on',b.dataset.f===gxi3Filtro));
+  }
+  window.gxi3Filtrar=k=>{gxi3Filtro=k;gxi3Aplicar()};
+  window.gxi3Buscar=v=>{gxi3Busca=v;gxi3Aplicar()};
+  function gxiSmtpTileHtml(){
+    const s=getEmailSmtpSettings(),on=!!s.connected;
+    return `<article class="gxi-card" style="--accent:#2563EB;--soft:#DBEAFE"><div class="gxi-card-top"><div class="gxi-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg></div><div><h3>E-mail (SMTP)</h3><div class="gxi-card-cat">Envio das automações</div></div><span class="gxi-pill ${on?'on':'off'}">${on?'Conectado':'Não conectado'}</span></div><p>Cada usuário conecta a própria caixa de e-mail, e as automações dele são enviadas por ela.</p><div class="gxi-card-note">${on?`Enviando como <b>${E(s.fromEmail||s.username||'')}</b>`:'Funciona com Gmail, Outlook, Hostinger, Locaweb e outros.'}</div><div class="gxi-card-actions"><button class="gxi-btn ${on?'':'primary '}small" onclick="gxiAccOpen('smtp');setTimeout(()=>document.querySelector('.gxi-acc[data-acc=smtp]')?.scrollIntoView({behavior:'smooth',block:'start'}),60)">${on?'Ver configuração':'Configurar e-mail'}</button></div></article>`;
+  }
+  function smtpConfigHtml(soSmtp){
     const s=getEmailSmtpSettings(),on=!!s.connected;
     return `<div class="gxi-conv-grid" style="grid-template-columns:1fr;margin-top:13px">
       <div class="gxi-conv-card gxi-acc${GXI_ACC.has('smtp')?' gxi-open':''}" data-acc="smtp">
@@ -21913,7 +21951,7 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
         </div>
         <div class="gxi-conv-footer"><span>A senha é enviada para uma função segura e nunca é gravada no navegador.</span><div style="display:flex;gap:7px">${on?`<button class="gxi-btn danger" id="gxi-smtp-disconnect-btn" onclick="gxiDisconnectSmtp()">Desconectar</button>`:''}<button class="gxi-btn primary" onclick="gxiSaveSmtpConfig()">Salvar conexão</button></div></div>
       </div>
-    </div>${zapiConfigHtml()}${asaasConfigHtml()}`;
+    </div>${soSmtp?'':zapiConfigHtml()+asaasConfigHtml()}`;
   }
   const gxiAsaas={loaded:false,loading:false,connected:false,env:'producao',keyHint:'',days:30,data:null,err:'',busy:false};
   const gxiAsaasBRL=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -35680,11 +35718,11 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
 </script>
 
 <script>
-/* ═══ Google Ads (10/12/2026) — conexão por EMPRESA, feita pelo Fundador/Adm Gerente.
+/* ═══ Google Ads (10/12/2026) — conexão INDIVIDUAL: cada usuário conecta a própria conta.
    Tokens ficam só no servidor (tabela gex_ads_connections). O navegador só vê nomes e ids das contas. */
 (function(){
   'use strict';
-  const G={carregado:false,carregando:false,pode:false,conexoes:[],erro:'',aberto:false};
+  const G={carregado:false,carregando:false,podeConectar:false,papel:'',conexoes:[],erro:'',aberto:''};
   const E=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   async function chamar(body){
     const token=await getGexSupabaseToken();
@@ -35695,7 +35733,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
   }
   async function carregar(){
     if(G.carregando)return;G.carregando=true;
-    try{const j=await chamar({acao:'status'});G.pode=!!j.pode;G.conexoes=j.conexoes||[];G.erro=''}
+    try{const j=await chamar({acao:'status'});G.podeConectar=!!j.podeConectar;G.papel=j.papel||'';G.conexoes=j.conexoes||[];G.erro=''}
     catch(e){G.erro=e.message}
     finally{G.carregando=false;G.carregado=true;pintar()}
   }
@@ -35707,20 +35745,22 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     const total=cs.reduce((n,c)=>n+(c.contas||[]).length,0),ativas=cs.reduce((n,c)=>n+(c.contas||[]).filter(a=>a.ativo).length,0);
     const pill=!G.carregado?'<span class="gxi-pill pending">Verificando…</span>':on?'<span class="gxi-pill on">Conectado</span>':'<span class="gxi-pill off">Não conectado</span>';
     let nota;
-    if(!G.carregado)nota='Lendo a conexão da empresa…';
+    if(!G.carregado)nota='Lendo a conexão…';
     else if(G.erro)nota='⚠️ '+E(G.erro);
-    else if(on)nota=cs.map(c=>'<b>'+E(c.email||'Conta Google')+'</b>'+(c.por?' · conectado por '+E(c.por):'')).join('<br>')+'<br>'+ativas+' de '+total+' conta'+(total===1?'':'s')+' aparecem no BI.';
-    else nota=G.pode?'A conexão vale para a empresa toda. Use a conta Google que tem acesso às contas de anúncios (de preferência a MCC da agência).':'Peça ao Fundador ou ao Adm Gerente para conectar.';
-    let lista='';
-    if(on&&G.aberto){
-      lista='<div class="gxg-lista">'+cs.map(c=>(c.contas||[]).length?(c.contas||[]).map(a=>'<label class="gxg-ct"><input type="checkbox" '+(a.ativo?'checked':'')+(G.pode?'':' disabled')+' onchange="gxGadsConta(\''+E(c.id)+'\',\''+E(a.id)+'\',this.checked)"><span><b>'+E(a.nome)+'</b><small>'+E(String(a.id).replace(/(\d{3})(\d{3})(\d+)/,'$1-$2-$3'))+(a.mcc?' · '+E(a.mcc):'')+'</small></span></label>').join(''):'<div class="gxg-vz">Nenhuma conta de anúncios ativa em '+E(c.email)+'.</div>').join('')+'</div>';
-    }
-    const acoes=on
-      ?'<button class="gxi-btn small" onclick="gxGadsAbrir()">'+(G.aberto?'Esconder contas':'Ver contas ('+total+')')+'</button>'+(G.pode?'<button class="gxi-btn small" onclick="gxGadsConnect()">Conectar outra conta Google</button><button class="gxi-btn small danger" onclick="gxGadsDesconectar()">Desconectar</button>':'')
-      :(G.pode?'<button class="gxi-btn primary small" onclick="gxGadsConnect()">'+E(p.button||'Conectar com Google')+'</button>':'');
-    return '<article class="gxi-card" id="gxi-gads-card" style="--accent:'+p.accent+';--soft:'+p.soft+'"><div class="gxi-card-top"><div class="gxi-icon">'+ico+'</div><div><h3>'+E(p.name)+'</h3><div class="gxi-card-cat">'+E(p.cat)+'</div></div>'+pill+'</div><p>Investimento, cliques e conversões das contas do Google Ads, direto no BI de anúncios.</p><div class="gxi-card-note">'+nota+'</div>'+lista+'<div class="gxi-card-actions">'+acoes+'</div></article>';
+    else if(on)nota=ativas+' de '+total+' conta'+(total===1?'':'s')+' aparecem no BI.';
+    else nota='Entre com o e-mail Google que acessa as contas de anúncios (pode ser uma MCC). A conexão é só sua.';
+    let grupos='';
+    if(on)grupos='<div class="gxg-grupos">'+cs.map(c=>{
+      const n=(c.contas||[]).length,at=(c.contas||[]).filter(a=>a.ativo).length;
+      const contas=G.aberto===c.id?'<div class="gxg-lista">'+(n?(c.contas||[]).map(a=>'<label class="gxg-ct"><input type="checkbox" '+(a.ativo?'checked':'')+(c.pode?'':' disabled')+' onchange="gxGadsConta(\''+E(c.id)+'\',\''+E(a.id)+'\',this.checked)"><span><b>'+E(a.nome)+'</b><small>'+E(String(a.id).replace(/(\d{3})(\d{3})(\d+)/,'$1-$2-$3'))+(a.mcc?' · '+E(a.mcc):'')+'</small></span></label>').join(''):'<div class="gxg-vz">Nenhuma conta de anúncios ativa nesse e-mail.</div>')+'</div>':'';
+      return '<div class="gxg-gr"><div class="gxg-gh"><b>'+E(c.email||'Conta Google')+'</b><small>'+at+' de '+n+' conta'+(n===1?'':'s')+' no BI</small></div>'+contas+
+        '<div class="gxg-ac"><button class="gxi-btn small" onclick="gxGadsAbrir(\''+E(c.id)+'\')">'+(G.aberto===c.id?'Esconder contas':'Ver contas ('+n+')')+'</button>'+(c.pode?'<button class="gxi-btn small danger" onclick="gxGadsDesconectar(\''+E(c.id)+'\')">Desconectar</button>':'')+'</div></div>';
+    }).join('')+'</div>';
+    const temMinha=cs.some(c=>c.minha);
+    const acoes=G.podeConectar?'<button class="gxi-btn '+(temMinha?'':'primary ')+'small" onclick="gxGadsConnect()">'+(temMinha?'Conectar outra conta Google':E(p.button||'Conectar com Google'))+'</button>':'';
+    return '<article class="gxi-card" id="gxi-gads-card" style="--accent:'+p.accent+';--soft:'+p.soft+'"><div class="gxi-card-top"><div class="gxi-icon">'+ico+'</div><div><h3>'+E(p.name)+'</h3><div class="gxi-card-cat">'+E(p.cat)+'</div></div>'+pill+'</div><p>Investimento, cliques e conversões das contas do Google Ads, direto no BI de anúncios.</p><div class="gxi-card-note">'+nota+'</div>'+grupos+(acoes?'<div class="gxi-card-actions">'+acoes+'</div>':'')+'</article>';
   };
-  window.gxGadsAbrir=()=>{G.aberto=!G.aberto;pintar()};
+  window.gxGadsAbrir=id=>{G.aberto=G.aberto===id?'':id;pintar()};
   window.gxGadsConnect=async function(){
     try{
       const token=await getGexSupabaseToken();
@@ -35737,12 +35777,11 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     try{const j=await chamar({acao:'conta',id,conta,ativo});G.conexoes=j.conexoes||[];pintar();toast(ativo?'Conta vai aparecer no BI ✓':'Conta escondida do BI','#10B981')}
     catch(e){toast(e.message,'#EF4444');carregar()}
   };
-  window.gxGadsDesconectar=function(){
-    const c=G.conexoes[0];if(!c)return;
-    const alvo=G.conexoes.length>1?G.conexoes:[c];
-    gxConfirm({title:'Desconectar o Google Ads?',message:'As contas de '+alvo.map(x=>x.email).join(', ')+' saem do BI e o acesso é cancelado no Google. Dá para conectar de novo quando quiser.',okText:'Desconectar'}).then(async ok=>{
+  window.gxGadsDesconectar=function(id){
+    const c=G.conexoes.find(x=>x.id===id);if(!c)return;
+    gxConfirm({title:'Desconectar o Google Ads?',message:'As contas de '+c.email+' saem do BI e o acesso é cancelado no Google. Dá para conectar de novo quando quiser.',okText:'Desconectar'}).then(async ok=>{
       if(!ok)return;
-      try{for(const x of alvo){const j=await chamar({acao:'desconectar',id:x.id});G.conexoes=j.conexoes||[]}pintar();toast('Google Ads desconectado','#10B981')}
+      try{const j=await chamar({acao:'desconectar',id});G.conexoes=j.conexoes||[];pintar();toast('Google Ads desconectado','#10B981')}
       catch(e){toast(e.message,'#EF4444')}
     });
   };
@@ -35756,7 +35795,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     receber(msg);
   }
   function receber(d){
-    if(d.type==='gex_gads_oauth_success'){toast('Google Ads conectado ✓ '+(d.contas?d.contas+' conta(s) encontradas':''),'#10B981');G.carregado=false;G.aberto=true;carregar()}
+    if(d.type==='gex_gads_oauth_success'){toast('Google Ads conectado ✓ '+(d.contas?d.contas+' conta(s) encontradas':''),'#10B981');G.carregado=false;carregar()}
     else if(d.type==='gex_gads_oauth_error')toast(d.error||'Não foi possível conectar o Google Ads','#EF4444');
   }
   window.addEventListener('message',ev=>{if(ev.origin!==location.origin)return;const d=ev.data||{};if(String(d.type||'').startsWith('gex_gads_oauth_'))receber(d)});
@@ -35771,6 +35810,46 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
 .gxg-ct b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gxg-ct small{font-size:11px;color:var(--muted,#6b7280)}
 .gxg-vz{font-size:12px;color:var(--muted,#6b7280);padding:6px 8px}
+.gxg-grupos{display:flex;flex-direction:column;gap:8px;margin:2px 0 10px}
+.gxg-gr{border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:10px}
+.gxg-gh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.gxg-gh b{font-size:12.5px}.gxg-gh small{width:100%;font-size:11px;color:var(--muted,#6b7280)}
+.gxg-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(66,133,244,.12);color:#2563eb}
+.gxg-tag.p{background:rgba(124,58,237,.12);color:#7c3aed}
+.gxg-ac{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.gxg-gr .gxg-lista{margin:8px 0 0}
+</style>
+
+<style id="gx-integracoes-v3">
+/* Integrações v3 (10/12/2026): seções por assunto, filtro e busca, cards mais limpos */
+#page-integracoes .gxi3-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--border);border-radius:14px;padding:7px;margin:14px 0 6px}
+#page-integracoes .gxi3-seg{display:flex;flex-wrap:wrap;gap:2px;background:#F1EFF6;border-radius:10px;padding:3px}
+#page-integracoes .gxi3-seg button{border:0;background:transparent;color:var(--muted);font:700 12.5px inherit;font-family:inherit;padding:7px 12px;border-radius:8px;cursor:pointer}
+#page-integracoes .gxi3-seg button.on{background:#fff;color:#7C3AED;box-shadow:0 1px 3px rgba(28,18,66,.08)}
+#page-integracoes .gxi3-q{margin-left:auto;height:38px;min-width:230px;border:1px solid var(--border);border-radius:10px;padding:0 12px;font:500 13px inherit;font-family:inherit;background:#fff;color:var(--txt);outline:none}
+#page-integracoes .gxi3-q:focus{border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,.14)}
+#page-integracoes .gxi3-sec{margin-top:22px}
+#page-integracoes .gxi3-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 11px}
+#page-integracoes .gxi3-h h2{font-size:16px;font-weight:800;color:var(--txt);margin:0}
+#page-integracoes .gxi3-h small{font-size:12.5px;color:var(--muted)}
+#page-integracoes .gxi-card{border-radius:16px;min-height:0;gap:0;transition:box-shadow .15s,border-color .15s}
+#page-integracoes .gxi-card:before{height:0}
+#page-integracoes .gxi-card:hover{box-shadow:0 8px 24px -14px rgba(60,40,120,.35)}
+#page-integracoes .gxi-card:has(.gxi-pill.on),#page-integracoes .gxi-card.gxi-wa-active{border-color:#BFE9D6}
+#page-integracoes .gxi-card h3{font-size:15px;font-weight:800}
+#page-integracoes .gxi-card-cat{font-size:11.5px}
+#page-integracoes .gxi-card p{font-size:12.5px;color:var(--muted);margin:10px 0 12px}
+#page-integracoes .gxi-card-note{font-size:12px;border-radius:11px;padding:9px 11px;color:var(--txt)}
+#page-integracoes .gxi-card-actions{flex-wrap:wrap;margin-top:12px}
+#page-integracoes .gxi-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:4px 10px}
+#page-integracoes .gxi-pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#page-integracoes .gxi-pill.soon:before{display:none}
+#page-integracoes .gxi3-wa.tem .gxi-wa-card:not(.gxi-wa-active){opacity:.72}
+#page-integracoes .gxi3-wa.tem .gxi-wa-card:not(.gxi-wa-active):hover{opacity:1}
+#page-integracoes .gxi3-sec > .gxi-conv-grid{margin-top:12px!important}
+#page-integracoes .gxi3-dica{display:flex;gap:10px;align-items:flex-start;margin-top:26px;background:#fff;border:1px dashed var(--border);border-radius:14px;padding:13px 15px;font-size:12.5px;color:var(--muted)}
+#page-integracoes .gxi3-dica b{color:var(--txt)}
+@media(max-width:700px){#page-integracoes .gxi3-q{margin-left:0;width:100%;min-width:0}}
 </style>
 </body>
 </html>
