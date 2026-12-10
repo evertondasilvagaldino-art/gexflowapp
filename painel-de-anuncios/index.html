@@ -451,6 +451,10 @@ html[data-theme="light"] .sk-sb{box-shadow:0 10px 30px -20px rgba(40,20,90,.25)}
 html[data-theme="light"] body.sk .card{box-shadow:0 1px 2px rgba(30,20,60,.04)}
 html[data-theme="light"] body.sk .kpi.hero{box-shadow:0 18px 40px -24px rgba(124,58,237,.7)}
 
+.skh-aviso{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink2);font-size:13px}
+.skh-retry{border:1px solid var(--line-hi);background:var(--soft);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 12.5px Manrope,sans-serif;cursor:pointer}
+.skh-retry:hover{background:var(--hover)}
+
 /* ═══ PAINEL EM PÁGINAS ═══ */
 body[data-paginas] .wrap>header{display:none}
 body[data-paginas] #app{display:none}
@@ -856,14 +860,37 @@ html[data-theme="dark"] .skh-art .mono{color:#C9B2FF}
     try{
       if(contas.length<2){H.dados={contas:contas.map(c=>({id:c.id,nome:c.nome,atual:d.atual,anterior:d.anterior}))}}
       else{
-        const r=await fetch(window.__gxBIurl('&de='+p.de+'&ate='+p.ate+'&acao=resumo&contas='+encodeURIComponent(contas.map(c=>c.id).join(','))),{cache:'no-store'});
-        if(!r.ok)throw new Error('http '+r.status);
-        H.dados=await r.json();
+        // o servidor lê no máximo 30 contas por pedido e a Meta limita consultas seguidas:
+        // pede em lotes pequenos, mostra conforme chega e tenta de novo as que falharem
+        H.dados={contas:contas.map(c=>({id:c.id,nome:c.nome,erro:'Lendo…',lendo:true}))};
+        await lerLotes(contas,p,10);
+        const falhas=()=>H.dados.contas.filter(x=>x.erro).map(x=>({id:x.id,nome:x.nome}));
+        for(const espera of [2500,6000]){const f=falhas();if(!f.length)break;await new Promise(r=>setTimeout(r,espera));await lerLotes(f,p,5)}
+        if(H.dados.contas.every(x=>x.erro))throw new Error('falhou');
       }
       H.chave=chave;
     }catch(e){H.erro='Não consegui ler as contas agora. Clique em um período para tentar de novo.'}
     finally{H.carregando=false}
     if(document.body.classList.contains('sk-em-home'))desenhar();
+  }
+  async function lerLotes(lista,p,tam){
+    for(let i=0;i<lista.length;i+=tam){
+      const lote=lista.slice(i,i+tam);let res=[];
+      try{
+        const r=await fetch(window.__gxBIurl('&de='+p.de+'&ate='+p.ate+'&acao=resumo&contas='+encodeURIComponent(lote.map(c=>c.id).join(','))),{cache:'no-store'});
+        if(!r.ok)throw new Error('http '+r.status);
+        res=((await r.json()).contas)||[];
+      }catch(e){res=lote.map(c=>({id:c.id,nome:c.nome,erro:'Não respondeu agora'}))}
+      const m=new Map(res.map(x=>[String(x.id),x]));
+      H.dados.contas=H.dados.contas.map(x=>{const n=m.get(String(x.id));return n?Object.assign({nome:x.nome},n):x});
+      if(document.body.classList.contains('sk-em-home'))desenhar();
+    }
+  }
+  function tentarFalhas(){
+    const d=window.__gxBI,p=periodoAtual();if(!d||!p||!H.dados||H.carregando)return;
+    const f=H.dados.contas.filter(x=>x.erro).map(x=>({id:x.id,nome:x.nome}));if(!f.length)return;
+    H.carregando=true;H.dados.contas=H.dados.contas.map(x=>x.erro?Object.assign({},x,{erro:'Lendo…',lendo:true}):x);desenhar();
+    lerLotes(f,p,5).finally(()=>{H.carregando=false;desenhar()});
   }
   function iniciais(n){return String(n||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}
   function desenhar(){
@@ -877,15 +904,17 @@ html[data-theme="dark"] .skh-art .mono{color:#C9B2FF}
     if(!d||(!cs.length&&H.carregando)){home.innerHTML=h+'<div class="skh-vz">Lendo as contas de anúncios…</div>';ligar();return}
     if(H.erro&&!cs.length){home.innerHTML=h+'<div class="skh-vz">'+esc(H.erro)+'</div>';ligar();return}
     const ok=cs.filter(x=>!x.erro&&x.atual),tot=ok.reduce((s,x)=>{s.g+=x.atual.gasto||0;s.l+=x.atual.leads||0;s.c+=x.atual.cliques||0;s.f+=x.atual.faturamento||0;s.m+=x.atual.conversas||0;return s},{g:0,l:0,c:0,f:0,m:0});
-    h+='<div class="skh-tot"><div class="t">Investimento do período<small>'+ok.length+' conta'+(ok.length===1?'':'s')+' somadas'+(H.carregando?' · atualizando…':'')+'</small></div>'+
+    h+='<div class="skh-tot"><div class="t">Investimento do período<small>'+ok.length+' de '+cs.length+' contas somadas'+(H.carregando?' · lendo as demais…':'')+'</small></div>'+
       '<div class="k hl"><span>Investido</span><b class="num">'+brl(tot.g)+'</b><small>Meta Ads</small></div>'+
       '<div class="k"><span>Leads</span><b class="num">'+int(tot.l)+'</b><small>'+(tot.m?int(tot.m)+' mensagens':'gerados pelos anúncios')+'</small></div>'+
       '<div class="k"><span>Custo por lead</span><b class="num">'+(tot.l?brl2(tot.g/tot.l):'—')+'</b><small>média das contas</small></div>'+
       '<div class="k"><span>'+(tot.f?'Faturamento':'Cliques')+'</span><b class="num">'+(tot.f?brl(tot.f):int(tot.c))+'</b><small>'+(tot.f?'ROAS '+(tot.f/(tot.g||1)).toLocaleString('pt-BR',{maximumFractionDigits:2})+'x':'nos anúncios')+'</small></div></div>';
+    const nf=cs.filter(x=>x.erro&&!x.lendo).length;
+    if(nf&&!H.carregando)h+='<div class="skh-aviso"><span>'+nf+' conta'+(nf===1?'':'s')+' sem leitura agora. A Meta limita quantas consultas fazemos de uma vez.</span><button type="button" class="skh-retry">Tentar de novo</button></div>';
     const cards=cs.slice().sort((a,b)=>((b.atual&&b.atual.gasto)||0)-((a.atual&&a.atual.gasto)||0));
     h+=cards.length?'<div class="skh-grid">'+cards.map(c=>{
       const a=c.atual||{},b=c.anterior||{};
-      if(c.erro)return '<button type="button" class="skh-card" data-id="'+esc(c.id)+'"><div class="skh-art"><span class="chip2">Sem leitura agora</span><span class="mono">'+esc(iniciais(c.nome))+'</span></div><div class="skh-b"><div class="skh-n"><div><b>'+esc(c.nome)+'</b><small>'+esc(c.erro)+'</small></div><span class="go" aria-hidden="true">→</span></div></div></button>';
+      if(c.erro)return '<button type="button" class="skh-card" data-id="'+esc(c.id)+'"><div class="skh-art"><span class="chip2">'+(c.lendo?'Lendo…':'Sem leitura agora')+'</span><span class="mono">'+esc(iniciais(c.nome))+'</span></div><div class="skh-b"><div class="skh-n"><div><b>'+esc(c.nome)+'</b><small>'+esc(c.lendo?'Buscando os números na Meta':c.erro)+'</small></div><span class="go" aria-hidden="true">→</span></div></div></button>';
       const ativo=(a.gasto||0)>0;const dv=b.gasto?((a.gasto-b.gasto)/b.gasto*100):null;
       const cpl=a.leads?a.gasto/a.leads:0;
       return '<button type="button" class="skh-card" data-id="'+esc(c.id)+'" aria-label="Abrir '+esc(c.nome)+'">'+
@@ -901,6 +930,7 @@ html[data-theme="dark"] .skh-art .mono{color:#C9B2FF}
     if(top&&br0)top.appendChild(br0.cloneNode(true));
     if(top){const t=document.createElement('button');t.type='button';t.className='sk-tema';t.style.marginLeft='auto';t.onclick=window.gxbiTrocarTema;top.appendChild(t);const tb=document.querySelector('.sk-sb .sk-tema');if(tb){t.innerHTML=tb.innerHTML;t.title=tb.title;t.setAttribute('aria-label',tb.title)}}
     home.querySelectorAll('.skh-seg [data-p]').forEach(b=>b.onclick=()=>{const o=document.querySelector('#presets [data-p="'+b.dataset.p+'"]');if(o)o.click();home.querySelectorAll('.skh-seg [data-p]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+    const rt=home.querySelector('.skh-retry');if(rt)rt.onclick=tentarFalhas;
     home.querySelectorAll('.skh-card').forEach(c=>c.onclick=()=>escolher(c.dataset.id));
   }
   let tm;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(mostrar,40)}).observe($('app'),{childList:true});
