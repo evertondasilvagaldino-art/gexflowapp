@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13p</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13q</span></div>
   </div>
 </aside>
 
@@ -36056,59 +36056,83 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
   window.gxIniRitmoHtml=function(ctx){
     const {baseAll,won,closeKey}=ctx;
     const hoje=new Date();const DF=(typeof dashFilter!=='undefined'&&dashFilter)||{};const ano=+DF.ano||hoje.getFullYear();
-    const m=DF.mes?DF.mes-1:(ano===hoje.getFullYear()?hoje.getMonth():11);
-    const diasMes=new Date(ano,m+1,0).getDate();
-    const ehAtual=ano===hoje.getFullYear()&&m===hoje.getMonth();
-    const futuro=new Date(ano,m,1)>hoje;
-    const dia=ehAtual?hoje.getDate():futuro?0:diasMes;
+    const anual=!DF.mes; // "Ano inteiro": tudo passa a ser do ano
+    const m=anual?(ano===hoje.getFullYear()?hoje.getMonth():11):DF.mes-1;
     const ganhos=baseAll.filter(won).map(l=>({k:String(closeKey(l)||''),v:val(l)})).filter(x=>x.k);
-    const doMes=ganhos.filter(x=>x.k.startsWith(ano+'-'+pad(m+1)));
-    const vendido=doMes.reduce((a,x)=>a+x.v,0);
-    const meta=metaMes(ano,m);
-    const pct=meta?vendido/meta*100:0,ideal=dia/diasMes*100;
-    const hk=k(hoje),hojeV=ehAtual?doMes.filter(x=>x.k===hk):[];
-    const hojeVal=hojeV.reduce((a,x)=>a+x.v,0);
+    const hk=k(hoje);
+    // ── período (mês escolhido ou ano inteiro) ──
+    let P;
+    if(anual){
+      const diasAno=(new Date(ano,11,31)-new Date(ano,0,1))/864e5+1,ehAtual=ano===hoje.getFullYear(),futuro=ano>hoje.getFullYear();
+      const dia=ehAtual?Math.floor((new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate())-new Date(ano,0,1))/864e5)+1:futuro?0:diasAno;
+      let meta=MES.reduce((a,_,i)=>a+metaMes(ano,i),0);
+      try{const an=(DB.get('metas_anuais')||[]).find(x=>String(x.id)===String(ano));if(an&&+an.empresa>0)meta=+an.empresa}catch(e){}
+      P={ehAtual,dia,total:diasAno,meta,doP:ganhos.filter(x=>x.k.startsWith(ano+'-')),rot:ehAtual?`dia ${dia} de ${diasAno} do ano`:String(ano),nome:String(ano)};
+    }else{
+      const diasMes=new Date(ano,m+1,0).getDate(),ehAtual=ano===hoje.getFullYear()&&m===hoje.getMonth(),futuro=new Date(ano,m,1)>hoje;
+      const dia=ehAtual?hoje.getDate():futuro?0:diasMes;
+      const nome=new Date(ano,m,1).toLocaleDateString('pt-BR',{month:'long'});
+      P={ehAtual,dia,total:diasMes,meta:metaMes(ano,m),doP:ganhos.filter(x=>x.k.startsWith(ano+'-'+pad(m+1))),rot:ehAtual?`dia ${dia} de ${diasMes}`:nome+' '+ano,nome:nome+' '+ano};
+    }
+    const vendido=P.doP.reduce((a,x)=>a+x.v,0),meta=P.meta;
+    const pct=meta?vendido/meta*100:0,ideal=P.total?P.dia/P.total*100:0;
+    const hojeV=P.ehAtual?P.doP.filter(x=>x.k===hk):[],hojeVal=hojeV.reduce((a,x)=>a+x.v,0);
     const st=!meta?null:pct>=ideal?['b','No ritmo']:pct>=ideal*.85?['a','Um pouco atrás']:['m','Atrás do ritmo'];
-    const restam=Math.max(0,diasMes-dia);
-    const nomeMes=new Date(ano,m,1).toLocaleDateString('pt-BR',{month:'long'});
-    // 1) Ritmo do mês
-    const ritmo=`<div class="gxb-card gxr-card"><div class="gxb-h"><div><div class="gxb-t">Ritmo do mês</div><div class="gxb-sub">${ehAtual?`dia ${dia} de ${diasMes}`:E(nomeMes)+' '+ano}</div></div></div>
+    const restam=Math.max(0,P.total-P.dia);
+    // 1) Ritmo
+    const ritmo=`<div class="gxb-card gxr-card"><div class="gxb-h"><div><div class="gxb-t">${anual?'Ritmo do ano':'Ritmo do mês'}</div><div class="gxb-sub">${E(P.rot)}</div></div></div>
       <div class="gxr-rt"><div class="gxr-rt-g">${medidor(pct,ideal)}<div class="gxr-lg c"><span><i style="background:#7C3AED"></i>Vendido</span><span><i style="background:#1F1B2E"></i>Ritmo ideal</span></div></div>
         <div class="gxr-rt-k"><div><span>Vendido</span><b>${meta?pc(pct):'—'}</b></div><div><span>Ritmo ideal</span><b>${pc(ideal)}</b></div>${st?chip(st[0],st[1]):chip('n','sem meta definida')}</div></div>
-      <div class="gxr-rt-m"><div><span>${ehAtual?'Hoje':'No mês'}</span><b>${brl(ehAtual?hojeVal:vendido)}</b>${ehAtual?(hojeV.length?chip('b',hojeV.length+' venda'+(hojeV.length===1?'':'s')):chip('n','nenhuma venda ainda')):chip('n',doMes.length+' venda'+(doMes.length===1?'':'s'))}</div>
+      <div class="gxr-rt-m"><div><span>${P.ehAtual?'Hoje':anual?'No ano':'No mês'}</span><b>${brl(P.ehAtual?hojeVal:vendido)}</b>${P.ehAtual?(hojeV.length?chip('b',hojeV.length+' venda'+(hojeV.length===1?'':'s')):chip('n','nenhuma venda ainda')):chip('n',P.doP.length+' venda'+(P.doP.length===1?'':'s'))}</div>
         <div><span>Faltam</span><b>${meta?brl(Math.max(0,meta-vendido)):'—'}</b>${chip('n',restam+' dia'+(restam===1?'':'s'))}</div></div>
-      ${meta?'':`<div class="gxr-dica">Defina a meta de <b>Volume de vendas</b> do mês em Metas para acompanhar o ritmo.</div>`}</div>`;
-    // 2) Vendas por semana (seg–dom), das 5 semanas antes até o fim do mês
-    const ini=new Date(ano,m,1);ini.setDate(ini.getDate()-35);while(ini.getDay()!==1)ini.setDate(ini.getDate()-1);
-    const fim=new Date(ano,m,diasMes);const sem=[];
-    for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+7)){const a=new Date(d),b=new Date(d);b.setDate(b.getDate()+6);sem.push({a,b,ka:k(a),kb:k(b)})}
-    sem.forEach(w=>{w.v=ganhos.filter(x=>x.k>=w.ka&&x.k<=w.kb).reduce((s,x)=>s+x.v,0);
-      // planejado: meta do mês proporcional aos dias da semana dentro de cada mês
-      let p=0;for(let d=new Date(w.a);d<=w.b;d.setDate(d.getDate()+1)){const mt=metaMes(d.getFullYear(),d.getMonth());if(mt)p+=mt/new Date(d.getFullYear(),d.getMonth()+1,0).getDate()}w.p=p;
-      w.atual=hk>=w.ka&&hk<=w.kb;w.fut=w.ka>hk});
-    const lblS=w=>pad(w.a.getDate())+'/'+pad(w.a.getMonth()+1);
-    const semana=`<div class="gxb-card gxr-card"><div class="gxb-h"><div><div class="gxb-t">Vendas por semana</div><div class="gxb-sub">faturamento por semana (seg-dom) contra o planejado pela meta</div></div></div>
-      <div class="gxr-lg"><span><i style="background:#7C3AED"></i>Realizado</span><span><i style="background:#C4B5FD"></i>Semana atual</span>${sem.some(w=>w.p)?'<span><i class="h"></i>Planejado</span>':''}</div>
-      ${gxGraficoLazy({titulo:'Vendas por semana',altura:250,sobrepor:true,labels:sem.map(lblS),labelsLongos:sem.map(w=>'Semana de '+lblS(w)+' a '+pad(w.b.getDate())+'/'+pad(w.b.getMonth()+1)),
-        barras:[{nome:'Planejado',cor:'#8A8697',hachura:true,topo:true,valores:sem.map(w=>w.p||0)},{nome:'Realizado',cor:'#7C3AED',valores:sem.map(w=>w.v),corBarra:i=>sem[i].atual?'#C4B5FD':null}]})}</div>`;
-    // 3) Faturamento acumulado do mês (realizado, ritmo ideal e projeção)
-    let ac=0;const dias=[],real=[],idealL=[],proj=[];
-    for(let d=1;d<=diasMes;d++){const kk=ano+'-'+pad(m+1)+'-'+pad(d);ac+=doMes.filter(x=>x.k===kk).reduce((a,x)=>a+x.v,0);dias.push(pad(d)+'/'+pad(m+1));real.push(d<=dia?ac:null);idealL.push(meta?meta*d/diasMes:null)}
-    const media=dia?(real[dia-1]||0)/dia:0;
-    for(let d=1;d<=diasMes;d++)proj.push(ehAtual&&d>=dia?(real[dia-1]||0)+media*(d-dia):null);
+      ${meta?'':`<div class="gxr-dica">Defina a meta de <b>Volume de vendas</b> em Metas para acompanhar o ritmo.</div>`}</div>`;
+    // 2) Vendas por semana (mês) ou por mês (ano inteiro)
+    let semana;
+    if(anual){
+      const vm=MES.map((_,i)=>ganhos.filter(x=>x.k.startsWith(ano+'-'+pad(i+1))).reduce((a,x)=>a+x.v,0)),pm=MES.map((_,i)=>metaMes(ano,i));
+      const ia=ano===hoje.getFullYear()?hoje.getMonth():-1;
+      semana=`<div class="gxb-card gxr-card"><div class="gxb-h"><div><div class="gxb-t">Vendas por mês</div><div class="gxb-sub">faturamento de cada mês de ${ano} contra o planejado pela meta</div></div></div>
+        <div class="gxr-lg"><span><i style="background:#7C3AED"></i>Realizado</span><span><i style="background:#C4B5FD"></i>Mês atual</span>${pm.some(Boolean)?'<span><i class="h"></i>Planejado</span>':''}</div>
+        ${gxGraficoLazy({titulo:'Vendas por mês',altura:250,sobrepor:true,labels:MES,labelsLongos:MES.map(x=>x+'/'+ano),
+          barras:[{nome:'Planejado',cor:'#8A8697',hachura:true,topo:true,valores:pm},{nome:'Realizado',cor:'#7C3AED',valores:vm,corBarra:i=>i===ia?'#C4B5FD':null}]})}</div>`;
+    }else{
+      const diasMes=P.total;
+      const ini=new Date(ano,m,1);ini.setDate(ini.getDate()-35);while(ini.getDay()!==1)ini.setDate(ini.getDate()-1);
+      const fim=new Date(ano,m,diasMes);const sem=[];
+      for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+7)){const a=new Date(d),b=new Date(d);b.setDate(b.getDate()+6);sem.push({a,b,ka:k(a),kb:k(b)})}
+      sem.forEach(w=>{w.v=ganhos.filter(x=>x.k>=w.ka&&x.k<=w.kb).reduce((s2,x)=>s2+x.v,0);
+        let p2=0;for(let d=new Date(w.a);d<=w.b;d.setDate(d.getDate()+1)){const mt=metaMes(d.getFullYear(),d.getMonth());if(mt)p2+=mt/new Date(d.getFullYear(),d.getMonth()+1,0).getDate()}w.p=p2;
+        w.atual=hk>=w.ka&&hk<=w.kb});
+      const lblS=w=>pad(w.a.getDate())+'/'+pad(w.a.getMonth()+1);
+      semana=`<div class="gxb-card gxr-card"><div class="gxb-h"><div><div class="gxb-t">Vendas por semana</div><div class="gxb-sub">faturamento por semana (seg-dom) contra o planejado pela meta</div></div></div>
+        <div class="gxr-lg"><span><i style="background:#7C3AED"></i>Realizado</span><span><i style="background:#C4B5FD"></i>Semana atual</span>${sem.some(w=>w.p)?'<span><i class="h"></i>Planejado</span>':''}</div>
+        ${gxGraficoLazy({titulo:'Vendas por semana',altura:250,sobrepor:true,labels:sem.map(lblS),labelsLongos:sem.map(w=>'Semana de '+lblS(w)+' a '+pad(w.b.getDate())+'/'+pad(w.b.getMonth()+1)),
+          barras:[{nome:'Planejado',cor:'#8A8697',hachura:true,topo:true,valores:sem.map(w=>w.p||0)},{nome:'Realizado',cor:'#7C3AED',valores:sem.map(w=>w.v),corBarra:i=>sem[i].atual?'#C4B5FD':null}]})}</div>`;
+    }
+    // 3) Faturamento acumulado (dias do mês ou meses do ano)
+    let rot=[],real=[],idealL=[],proj=[];
+    if(anual){
+      const ia=ano===hoje.getFullYear()?hoje.getMonth():ano<hoje.getFullYear()?11:-1;let ac=0,mac=0;
+      MES.forEach((_,i)=>{ac+=ganhos.filter(x=>x.k.startsWith(ano+'-'+pad(i+1))).reduce((a,x)=>a+x.v,0);mac+=metaMes(ano,i);rot.push(MES[i]);real.push(i<=ia?ac:null);idealL.push(meta?(mac||meta*(i+1)/12):null)});
+      const media=ia>=0?(real[ia]||0)/(ia+1):0;MES.forEach((_,i)=>proj.push(P.ehAtual&&i>=ia?(real[ia]||0)+media*(i-ia):null));
+    }else{
+      let ac=0;for(let d=1;d<=P.total;d++){const kk=ano+'-'+pad(m+1)+'-'+pad(d);ac+=P.doP.filter(x=>x.k===kk).reduce((a,x)=>a+x.v,0);rot.push(pad(d)+'/'+pad(m+1));real.push(d<=P.dia?ac:null);idealL.push(meta?meta*d/P.total:null)}
+      const media=P.dia?(real[P.dia-1]||0)/P.dia:0;for(let d=1;d<=P.total;d++)proj.push(P.ehAtual&&d>=P.dia?(real[P.dia-1]||0)+media*(d-P.dia):null);
+    }
+    const temProj=proj.some(v=>v!=null)&&proj.filter(v=>v!=null).length>1;
     const linhas=[{nome:'Realizado',cor:'#7C3AED',valores:real,area:true}];
     if(meta)linhas.push({nome:'Ritmo ideal',cor:'#8A8697',valores:idealL,area:false});
-    if(ehAtual&&dia<diasMes)linhas.push({nome:'Projeção',cor:'#D97706',valores:proj,tracejada:true,area:false});
-    const acum=`<div class="gxb-card gxr-card"><div class="gxb-h"><div><div class="gxb-t">Faturamento acumulado</div><div class="gxb-sub">${E(nomeMes)}${ehAtual?' · projeção pela média do mês':''}</div></div></div>
-      <div class="gxr-lg"><span><i style="background:#7C3AED"></i>Realizado</span>${meta?'<span><i style="background:#8A8697"></i>Ritmo ideal</span>':''}${ehAtual&&dia<diasMes?'<span><i class="d"></i>Projeção</span>':''}</div>
-      ${gxGraficoLazy({titulo:'Faturamento acumulado',altura:250,labels:dias,labelsLongos:dias.map(d=>d+'/'+ano),linhas})}</div>`;
+    if(temProj)linhas.push({nome:'Projeção',cor:'#D97706',valores:proj,tracejada:true,area:false});
+    const acum=`<div class="gxb-card gxr-card"><div class="gxb-h"><div><div class="gxb-t">Faturamento acumulado</div><div class="gxb-sub">${E(P.nome)}${temProj?' · projeção pela média '+(anual?'dos meses':'do mês'):''}</div></div></div>
+      <div class="gxr-lg"><span><i style="background:#7C3AED"></i>Realizado</span>${meta?'<span><i style="background:#8A8697"></i>Ritmo ideal</span>':''}${temProj?'<span><i class="d"></i>Projeção</span>':''}</div>
+      ${gxGraficoLazy({titulo:'Faturamento acumulado',altura:250,labels:rot,labelsLongos:anual?rot.map(x=>x+'/'+ano):rot.map(d=>d+'/'+ano),linhas})}</div>`;
     // 4) Acumulado do ano: faturamento por mês x meta do mês
     const porMes=MES.map((_,i)=>ganhos.filter(x=>x.k.startsWith(ano+'-'+pad(i+1))).reduce((a,x)=>a+x.v,0));
     const metas=MES.map((_,i)=>metaMes(ano,i));
     const qAno=ganhos.filter(x=>x.k.startsWith(ano+'-')).length,vAno=porMes.reduce((a,v)=>a+v,0);
-    const anoC=`<div class="gxb-card gxr-card"><div class="gxb-h"><div><div class="gxb-t">Acumulado do ano</div><div class="gxb-sub">${qAno} venda${qAno===1?'':'s'} · ${brl(vAno)}</div></div></div>
+    const anoC=`<div class="gxb-card gxr-card"><div class="gxb-h"><div><div class="gxb-t">Acumulado do ano</div><div class="gxb-sub">${ano} · ${qAno} venda${qAno===1?'':'s'} · ${brl(vAno)}</div></div></div>
       <div class="gxr-lg"><span><i style="background:#7C3AED"></i>Faturamento</span>${metas.some(Boolean)?'<span><i style="background:#1F1B2E"></i>Meta do mês</span>':''}</div>
-      ${gxGraficoLazy({titulo:'Acumulado do ano',altura:250,labels:MES,labelsLongos:MES.map(x=>x+'/'+ano),destaque:ano===hoje.getFullYear()?hoje.getMonth():null,
+      ${gxGraficoLazy({titulo:'Acumulado do ano',altura:250,labels:MES,labelsLongos:MES.map(x=>x+'/'+ano),destaque:anual?(ano===hoje.getFullYear()?hoje.getMonth():null):m,
         barras:[{nome:'Faturamento',cor:'#7C3AED',valores:porMes}],tracos:metas.some(Boolean)?[{nome:'Meta do mês',cor:'#1F1B2E',valores:metas}]:[]})}</div>`;
     return `<div class="gxb-sec">Ritmo de vendas</div><div class="gxr-g1">${ritmo}${semana}</div><div class="gxr-g2">${acum}${anoC}</div>`;
   };
