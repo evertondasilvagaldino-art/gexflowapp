@@ -2424,7 +2424,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14a</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14b</span></div>
   </div>
 </aside>
 
@@ -13002,43 +13002,72 @@ function renderEspelhoBanco(){
   }else if(r.entradas===undefined||!d.cobrancas){
     body=`<div class="card"><div style="padding:18px;font-size:13px;color:#B45309">A função <b>asaas-integration</b> no Supabase está desatualizada. Cole o código novo e clique em Deploy para liberar este painel.</div></div>`;
   }else{
+    // 05.14b: mesmo visual do Controle financeiro (cards com minigráfico, roscas, previsão e quem está devendo)
     const ent=r.entradas||0,sai=r.saidas||0,sobra=r.sobra||0;
-    const margem=ent>0?sobra/ent*100:0;
-    const pSai=ent>0?Math.min(100,sai/ent*100):(sai>0?100:0);
     const taxas=(d.categoriasSaida||[]).find(c=>c.nome==='Taxas do Asaas')?.valor||0;
     const dias=g.days===365?'12 meses':g.days+' dias';
-    const ok=sobra>=0,cor=ok?'#059669':'#DC2626';
-    const retir=Math.max(0,sai-taxas);
-    const chip=(l,v,c)=>`<div style="min-width:130px"><div style="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">${l}</div><div style="font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:${c}">${v}</div></div>`;
-    // 30/11/2026: versão simplificada — "o que entrou e saiu da conta", e embaixo "o que ainda vai entrar".
     const dinheiro=r.recDinheiro||0,qLib=r.qtdALiberar||0;
     const qPagas=Math.max(0,(r.qtdRec||0)-qLib-(r.qtdDinheiro||0));
     const prox=((d.cobrancas?.recebidas||[]).filter(gxEspALiberar).map(c=>c.credito).filter(Boolean).sort()[0])||'';
-    const big=(l,v,c,sub,click)=>`<div ${click?`onclick="${click}" role="button" tabindex="0" style="cursor:pointer;min-width:170px;flex:1"`:'style="min-width:170px;flex:1"'}><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">${l}</div><div style="font-size:24px;font-weight:800;color:${c};font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px">${v}</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">${sub}${click?` · <b style="color:${c}">ver ›</b>`:''}</div></div>`;
-    body=`<div class="card" style="margin-bottom:12px"><div style="padding:6px 18px 0;font-size:12px;font-weight:700;color:var(--muted)">Conta Asaas · ${dias}</div><div style="padding:10px 18px 16px;display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-start">
-        ${big('Entrou na conta',gxEspBRL(ent),'#059669',`${qPagas} cobrança(s) paga(s)${(r.qtdEnt||0)>qPagas?` e outras entradas`:''}`,"gxEspAbrir('entradas')")}
-        ${big('Saiu da conta',gxEspBRL(sai),'#DC2626',`pagamentos, Pix e transferências${taxas?` · ${gxEspBRL(taxas)} de taxas`:''}`,"gxEspAbrir('saidas')")}
-        ${big('Diferença',gxEspBRL(sobra),cor,ok?'entrou mais do que saiu':'saiu mais do que entrou')}
-        ${d.saldo!=null?big('Saldo atual',gxEspBRL(d.saldo),'var(--text,#111)','disponível hoje na conta'):''}
-      </div>
-      ${dinheiro?`<div style="margin:0 18px 14px;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,.12);font-size:12.5px;line-height:1.5"><b>${r.qtdDinheiro||0} cobrança${(r.qtdDinheiro||0)===1?'':'s'} (${gxEspBRL(dinheiro)})</b> ${(r.qtdDinheiro||0)===1?'está marcada':'estão marcadas'} no Asaas como <b>"recebida fora do Asaas"</b> (confirmação manual), por isso não aparecem como entrada na conta. Se esse dinheiro não chegou por outro caminho (Pix em outro banco, transferência…), confira essas cobranças no Asaas. <a href="javascript:void(0)" onclick="gxEspAbrir('foraAsaas')" style="color:inherit;font-weight:700">ver quais são ›</a></div>`:''}
-    </div>
-    <div style="font-size:12px;font-weight:700;color:var(--muted);margin:2px 2px 8px">Ainda vai entrar</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px">
-      ${stat('Pago no cartão, a liberar',gxEspBRL(r.recALiberar||0),qLib?`${qLib} cobrança(s)${prox?` · cai em ${gxEspDate(prox)}`:''}`:'nada aguardando','#B45309',qLib?"gxEspAbrir('previsto')":'')}
-      ${stat('A vencer',gxEspBRL(r.aReceber),`${r.qtdPend||0} cobrança(s) em aberto`,'#7C3AED',"gxEspAbrir('aReceber')")}
-      ${stat('Atrasado',gxEspBRL(r.vencido),`${r.qtdVenc||0} cobrança(s) vencida(s)`,'#DC2626',"gxEspAbrir('atrasadas')")}
-    </div>
-    ${(d.truncado||d.truncExtrato)?'<div style="font-size:11px;color:var(--muted);margin-bottom:10px">Volume muito grande: alguns totais consideram só as primeiras 3.000 movimentações. Reduza o período para ver tudo.</div>':''}
-    <div class="card" style="margin-bottom:14px"><div class="sec-hdr"><div class="sec-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div><div style="flex:1"><div class="sec-title">Entradas × saídas ${d.mensal?'por mês':'por dia'}</div></div><span style="font-size:11px;color:var(--muted)"><span style="color:#059669">■</span> Entradas &nbsp;<span style="color:#DC2626">■</span> Saídas</span></div><div style="padding:4px 14px 12px">${gxEspChart(d.serie,d.mensal)}</div></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:14px">
-      <div class="card"><div class="sec-hdr"><div class="sec-ico">⬆️</div><div style="flex:1"><div class="sec-title">De onde vem o dinheiro</div></div></div><div style="padding:6px 16px 8px">${gxEspBreak(d.categoriasEntrada,ent,'#059669')}</div></div>
-      <div class="card"><div class="sec-hdr"><div class="sec-ico">⬇️</div><div style="flex:1"><div class="sec-title">Para onde vai o dinheiro</div></div></div><div style="padding:6px 16px 8px">${gxEspBreak(d.categoriasSaida,sai,'#DC2626')}</div></div>
-    </div>
-    `;
+    const M=v=>typeof gxMoedaCurta==='function'?gxMoedaCurta(v):gxEspBRL(v);
+    const serie=d.serie||[];
+    const spark=(vals,cor)=>{const n=vals.length;if(n<2)return '';const mn=Math.min(0,...vals),mx=Math.max(...vals,mn+1),w=120,h=34;const pts=vals.map((v,i)=>[i*(w/(n-1)),h-2-((v-mn)/(mx-mn))*(h-6)]);const dd=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');const id='es'+Math.random().toString(36).slice(2,7);
+      return `<svg class="fx2-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity=".28"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs><path d="${dd} L${w} ${h} L0 ${h}Z" fill="url(#${id})"/><path d="${dd}" fill="none" stroke="${cor}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`};
+    let acc=0;const accs=serie.map(x=>acc+=(x.ent-x.sai));
+    const kpis=`<div class="fx2-kpis">
+      <div class="fx2-k es-cl" role="button" tabindex="0" onclick="gxEspAbrir('entradas')"><div><span>Entrou na conta</span><b class="fx-in">${M(ent)}</b><small>${qPagas} cobrança${qPagas===1?'':'s'} paga${qPagas===1?'':'s'}${(r.qtdEnt||0)>qPagas?' e outras entradas':''} · <em class="es-ver">ver ›</em></small></div>${spark(serie.map(x=>x.ent),'#10B981')}</div>
+      <div class="fx2-k es-cl" role="button" tabindex="0" onclick="gxEspAbrir('saidas')"><div><span>Saiu da conta</span><b class="fx-out">${M(sai)}</b><small>${taxas?M(taxas)+' de taxas do Asaas':'pagamentos, Pix e transferências'} · <em class="es-ver">ver ›</em></small></div>${spark(serie.map(x=>x.sai),'#EF4444')}</div>
+      <div class="fx2-k dest"><div><span>Diferença</span><b>${sobra<0?'− ':''}${M(Math.abs(sobra))}</b><small>${sobra>=0?'entrou mais do que saiu':'saiu mais do que entrou'} em ${dias}</small></div>${spark(accs,'#fff')}</div>
+      <div class="fx2-k"><div><span>Saldo atual</span><b>${d.saldo!=null?M(d.saldo):'—'}</b><small>disponível hoje na conta</small></div></div>
+    </div>`;
+    const alerta=dinheiro?`<div class="pl-alert wa" role="status"><div><b>${r.qtdDinheiro||0} cobrança${(r.qtdDinheiro||0)===1?'':'s'} (${gxEspBRL(dinheiro)}) marcada${(r.qtdDinheiro||0)===1?'':'s'} como "recebida fora do Asaas"</b>Não aparecem como entrada na conta. Se esse dinheiro não chegou por outro caminho, confira no Asaas. <a href="javascript:void(0)" onclick="gxEspAbrir('foraAsaas')" style="color:inherit;font-weight:700">ver quais são ›</a></div></div>`:'';
+    // ainda vai entrar: uma barra com as 3 partes
+    const lib=r.recALiberar||0,av=r.aReceber||0,at=r.vencido||0,totP=lib+av+at||1;
+    const parte=(t,v,q,cor,cls,click,sub)=>`<button type="button" class="es-pt" ${click?`onclick="${click}"`:'disabled'}><i style="background:${cor}"></i><span>${t}</span><b class="${cls}">${M(v)}</b><small>${sub}</small></button>`;
+    const previsto=`<div class="pl-card"><div class="fx2-hd"><div><h3>Ainda vai entrar</h3><p class="sub">${M(lib+av+at)} em cobranças que ainda não caíram na conta.</p></div></div>
+      <span class="es-stack"><i style="width:${(lib/totP*100).toFixed(2)}%;background:#F59E0B"></i><i style="width:${(av/totP*100).toFixed(2)}%;background:#7C3AED"></i><i style="width:${(at/totP*100).toFixed(2)}%;background:#EF4444"></i></span>
+      <div class="es-pts">
+        ${parte('Pago no cartão, a liberar',lib,qLib,'#F59E0B','',qLib?"gxEspAbrir('previsto')":'',qLib?`${qLib} cobrança${qLib===1?'':'s'}${prox?' · cai em '+gxEspDate(prox):''}`:'nada aguardando')}
+        ${parte('A vencer',av,r.qtdPend,'#7C3AED','',"gxEspAbrir('aReceber')",`${r.qtdPend||0} cobrança${(r.qtdPend||0)===1?'':'s'} em aberto`)}
+        ${parte('Atrasado',at,r.qtdVenc,'#EF4444','fx-out',"gxEspAbrir('atrasadas')",`${r.qtdVenc||0} cobrança${(r.qtdVenc||0)===1?'':'s'} vencida${(r.qtdVenc||0)===1?'':'s'}`)}
+      </div></div>`;
+    // gráfico: barras entradas/saídas + saldo acumulado
+    const lab=k=>d.mensal?k.slice(5)+'/'+k.slice(2,4):k.slice(8,10)+'/'+k.slice(5,7);
+    const graf=serie.length&&typeof gxGraficoLazy==='function'?gxGraficoLazy({titulo:'esp-'+g.days+'-'+serie.length,altura:230,labels:serie.map(x=>lab(x.k)),labelsLongos:serie.map(x=>d.mensal?x.k:gxEspDate(x.k)),
+      barras:[{nome:'Entradas',cor:'#10B981',valores:serie.map(x=>x.ent)},{nome:'Saídas',cor:'#F87171',valores:serie.map(x=>x.sai)}],
+      linhas:[{nome:'Diferença acumulada',cor:'#7C3AED',valores:accs}]}):'<p class="sub">Sem movimentações no período.</p>';
+    // roscas
+    const CE=['#10B981','#059669','#34D399','#0EA5E9','#6366F1','#14B8A6','#84CC16','#22C55E'],CS=['#EF4444','#F59E0B','#EC4899','#7C3AED','#3B82F6','#64748B','#F97316','#A8A29E'];
+    const rosca=(lista,tot,cores,rot,click)=>{lista=(lista||[]).filter(c=>c.valor>0);if(!lista.length||!tot)return '<p class="sub" style="padding:20px 0">Sem movimentações.</p>';
+      const RR=70,C=2*Math.PI*RR;let off=0;const T=lista.reduce((a,c)=>a+c.valor,0);
+      const arcs=lista.map((c,i)=>{const f=c.valor/T,len=Math.max(0,f*C-(lista.length>1?2:0));const x=`<circle class="fx2-arc" data-i="${i}" r="${RR}" cx="90" cy="90" fill="none" stroke="${cores[i%cores.length]}" stroke-width="26" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"><title>${gxEspEsc(c.nome)}: ${gxEspBRL(c.valor)}</title></circle>`;off+=f*C;return x}).join('');
+      const leg=lista.map((c,i)=>`<button type="button" class="fx2-li" data-i="${i}" onclick="${click}"><i style="background:${cores[i%cores.length]}"></i><span class="n" title="${gxEspEsc(c.nome)}">${gxEspEsc(c.nome)} <small style="color:var(--pl-mu)">· ${c.qtd}</small></span><span class="p">${(c.valor/T*100).toFixed(1).replace('.',',')}%</span><b>${M(c.valor)}</b><span class="br"><i style="width:${(c.valor/lista[0].valor*100).toFixed(1)}%;background:${cores[i%cores.length]}"></i></span></button>`).join('');
+      return `<div class="fx2-rosca" onmouseover="fxRoscaHover&&fxRoscaHover(event,this)" onmouseout="fxRoscaHover&&fxRoscaHover(event,this,1)"><div class="fx2-svg"><svg viewBox="0 0 180 180" role="img" aria-label="${rot}"><circle r="${RR}" cx="90" cy="90" fill="none" stroke="var(--pl-soft)" stroke-width="26"/><g transform="rotate(-90 90 90)">${arcs}</g></svg><div class="fx2-cen"><b>${M(T)}</b><span>${rot}</span></div></div><div class="fx2-leg">${leg}</div></div>`};
+    const roscas=`<div class="fx2-row es-2">
+      <div class="pl-card fx2-card"><h3>De onde vem o dinheiro</h3><p class="sub">Entradas na conta em ${dias}</p>${rosca(d.categoriasEntrada,ent,CE,'entraram',"gxEspAbrir('entradas')")}</div>
+      <div class="pl-card fx2-card"><h3>Para onde vai o dinheiro</h3><p class="sub">Saídas da conta em ${dias}</p>${rosca(d.categoriasSaida,sai,CS,'saíram',"gxEspAbrir('saidas')")}</div></div>`;
+    // quem está devendo e próximos recebimentos
+    const cb=d.cobrancas||{};const hoje=new Date().toISOString().slice(0,10);
+    const dev={};(cb.atrasadas||[]).forEach(c=>{const k=c.cliente||'Sem nome';(dev[k]=dev[k]||{n:k,v:0,q:0,venc:c.venc});dev[k].v+=c.valor;dev[k].q++;if(String(c.venc)<String(dev[k].venc))dev[k].venc=c.venc});
+    const devs=Object.values(dev).sort((a,b)=>b.v-a.v).slice(0,6);
+    const diasAtr=v=>{const n=Math.round((new Date(hoje)-new Date(String(v).slice(0,10)))/864e5);return n>0?`há ${n} dia${n>1?'s':''}`:''};
+    const proxs=(cb.aReceber||[]).slice().sort((a,b)=>String(a.venc).localeCompare(String(b.venc))).slice(0,6);
+    const lista2=`<div class="fx2-row es-2">
+      <div class="pl-card fx2-card"><div class="fx2-hd"><div><h3>Quem está devendo</h3><p class="sub">Clientes com cobrança vencida, do maior valor para o menor.</p></div>${devs.length?`<button type="button" class="pl-btn" onclick="gxEspAbrir('atrasadas')">Ver todas</button>`:''}</div>
+        ${devs.length?`<ul class="es-lst">${devs.map(x=>`<li><span class="fx2-ic out" aria-hidden="true">!</span><div><b title="${gxEspEsc(x.n)}">${gxEspEsc(x.n)}</b><small>${x.q} cobrança${x.q>1?'s':''} · venceu ${gxEspDate(x.venc)} ${diasAtr(x.venc)}</small></div><em class="fx-out">${gxEspBRL(x.v)}</em></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">Ninguém em atraso.</p>'}</div>
+      <div class="pl-card fx2-card"><div class="fx2-hd"><div><h3>Próximos recebimentos</h3><p class="sub">Cobranças em aberto que vencem primeiro.</p></div>${proxs.length?`<button type="button" class="pl-btn" onclick="gxEspAbrir('aReceber')">Ver todas</button>`:''}</div>
+        ${proxs.length?`<ul class="es-lst">${proxs.map(c=>`<li><span class="fx2-ic in" aria-hidden="true">↓</span><div><b title="${gxEspEsc(c.cliente||'')}">${gxEspEsc(c.cliente||'—')}</b><small>vence ${gxEspDate(c.venc)} · ${gxEspEsc(gxEspForma(c.forma))}</small></div><em>${gxEspBRL(c.valor)}</em></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">Nenhuma cobrança em aberto.</p>'}</div></div>`;
+    body=`${kpis}${alerta}${previsto}
+      <div class="pl-card"><h3>Entradas x saídas ${d.mensal?'por mês':'por dia'}</h3><p class="sub">Barras = o que entrou e saiu · linha = diferença acumulada no período</p>${graf}
+        <div class="pl-leg"><span><i style="background:#10B981"></i>Entradas</span><span><i style="background:#F87171"></i>Saídas</span><span><i style="background:#7C3AED"></i>Diferença acumulada</span></div></div>
+      ${roscas}${lista2}
+      ${(d.truncado||d.truncExtrato)?'<p class="pl-nota">Volume muito grande: alguns totais consideram só as primeiras 3.000 movimentações. Reduza o período para ver tudo.</p>':''}`;
   }
-  pg.innerHTML=`<div class="page-header"><div><div class="page-title">Espelho do banco</div><div class="page-sub">Painel financeiro da conta Asaas, somente leitura${g.at?` · dados das ${new Date(g.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}</div></div>
-    <div style="display:flex;gap:8px;align-items:center"><select class="form-input" style="width:170px" onchange="gxEspSetDays(this.value)"><option value="30" ${g.days===30?'selected':''}>Últimos 30 dias</option><option value="90" ${g.days===90?'selected':''}>Últimos 90 dias</option><option value="365" ${g.days===365?'selected':''}>Últimos 12 meses</option></select><button class="btn btn-primary" onclick="gxEspGerar()" ${d?'':'disabled'}>⬇️ Gerar espelho</button></div></div>${body}`;
+  const per=[[30,'30 dias'],[90,'90 dias'],[365,'12 meses']];
+  pg.innerHTML=`<div class="pl"><div class="pl-h"><div><h1>Espelho do banco</h1><p>Conta Asaas, somente leitura${g.at?` · dados das ${new Date(g.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}${g.loading&&d?' · atualizando…':''}</p></div>
+    <div class="fx-acts"><div class="pl-seg" role="group" aria-label="Período">${per.map(([v,t])=>`<button type="button" class="${g.days===v?'on':''}" aria-pressed="${g.days===v}" onclick="gxEspSetDays(${v})">${t}</button>`).join('')}</div>
+    <button type="button" class="pl-btn" onclick="gxEspLoad(true)" ${g.loading?'disabled':''}>${g.loading?'Atualizando…':'Atualizar'}</button>
+    <button type="button" class="pl-btn pri" onclick="gxEspGerar()" ${d?'':'disabled'}>Baixar espelho</button></div></div>${body}</div>`;
   if(!d&&!g.err&&!g.notConnected&&!g.loading)gxEspLoad();
 }
 function gxEspSetDays(v){gxEsp.days=Number(v)||30;gxEsp.data=null;gxEsp.err='';gxEsp.limite=50;gxEspLoad(false)}
@@ -33705,6 +33734,31 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
 .pl2-salvar span{font-size:12.5px;color:var(--pl-mu);margin-right:auto}
 @media (max-width:1100px){.pl2-row{grid-template-columns:1fr}}
 @media (max-width:640px){.pl2-fvl{grid-template-columns:90px minmax(0,1fr) 40px}}
+
+/* Espelho do banco (05.14b) */
+.es-cl{cursor:pointer;transition:transform .12s,box-shadow .12s}
+.es-cl:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(40,20,90,.35)}
+.es-cl:focus-visible{outline:2px solid var(--pl-p);outline-offset:2px}
+.es-ver{font-style:normal;font-weight:800;color:var(--pl-p)}
+.es-stack{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;background:var(--pl-soft);margin:6px 0 12px}
+.es-stack i{display:block;height:100%}
+.es-pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.es-pt{display:grid;grid-template-columns:10px minmax(0,1fr);column-gap:8px;row-gap:2px;align-items:center;text-align:left;border:1px solid var(--pl-line);background:var(--pl-soft);border-radius:12px;padding:10px 12px;font:inherit;color:var(--pl-tx);cursor:pointer}
+.es-pt:disabled{cursor:default;opacity:.85}
+.es-pt:not(:disabled):hover{border-color:var(--pl-p)}
+.es-pt>i{width:10px;height:10px;border-radius:3px}
+.es-pt span{font-size:11.5px;font-weight:700;color:var(--pl-mu);text-transform:uppercase;letter-spacing:.04em}
+.es-pt b{grid-column:2;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.es-pt small{grid-column:2;font-size:11.5px;color:var(--pl-mu)}
+.es-lst{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}
+.es-lst li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--pl-line)}
+.es-lst li:last-child{border-bottom:0}
+.es-lst b{display:block;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.es-lst small{display:block;font-size:11px;color:var(--pl-mu)}
+.es-lst em{font-style:normal;font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx2-row.es-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:1100px){.fx2-row.es-2{grid-template-columns:1fr}}
+@media (max-width:640px){.es-pts{grid-template-columns:1fr}}
 </style>
 <script id="gx-fin-js">
 (function(){
