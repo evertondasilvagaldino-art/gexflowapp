@@ -2424,7 +2424,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13y</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13z</span></div>
   </div>
 </aside>
 
@@ -33225,7 +33225,7 @@ html body span.gx-aj:hover,html body span.gx-aj:focus-visible{color:#7C3AED;outl
     const C=calcular(S.ano);
     const tabs=[['painel','Painel'],['forecast','Forecast 12 meses'],['funil','Funil mês a mês'],['base','Base MRR'],['premissas','Metas']];
     el.innerHTML=`<div class="pl">
-      <div class="pl-h"><div><h1>Planejamento do negócio</h1><p>Forecast, margem e saúde do funil. Base de clientes, vendas e despesas vêm do próprio GexFlow.</p></div>
+      <div class="pl-h"><div><h1>Planejamento do negócio</h1><p>Onde o negócio está, para onde vai e o que corrigir primeiro. Os números vêm do próprio GexFlow.</p></div>
         <div class="pl-ano" aria-label="Ano"><button type="button" aria-label="Ano anterior" onclick="plAno(-1)">‹</button><b>${S.ano}</b><button type="button" aria-label="Próximo ano" onclick="plAno(1)">›</button></div></div>
       <div class="pl-tabs" role="tablist">${tabs.map(([k,t])=>`<button type="button" role="tab" aria-selected="${S.tab===k}" class="${S.tab===k?'on':''}" onclick="plTab('${k}')">${t}</button>`).join('')}</div>
       ${C.semMetas&&(S.tab==='painel'||S.tab==='forecast')?`<div class="pl-alert wa" role="status"><div><b>As metas estão vazias.</b> Por isso todo o previsto está zerado. O realizado continua aparecendo normalmente. <button type="button" class="pl-btn" style="margin-left:6px" onclick="plTab('premissas')">Preencher metas</button></div></div>`:''}
@@ -33237,41 +33237,58 @@ html body span.gx-aj:hover,html body span.gx-aj:focus-visible{color:#7C3AED;outl
     try{const g=document.getElementById('pl-graf');if(g&&typeof gxGrafico==='function'){const ia=mesAtualIdx(S.ano);
       gxGrafico(g,{titulo:'Faturamento projetado x real',altura:230,labels:MESES,labelsLongos:MESES.map(m=>m+'/'+S.ano),destaque:ia>=0&&ia<12?ia:null,
         barras:[{nome:'Realizado',cor:'#10B981',valores:C.linhas.map(l=>l.real?l.real.fat:null)}],
-        linhas:[{nome:'Previsto',cor:'#7C3AED',valores:C.linhas.map(l=>l.fat),area:true},{nome:'Lucro líquido previsto',cor:'#F59E0B',valores:C.linhas.map(l=>l.lucro),tracejada:true}]})}}catch(e){console.warn(e)}
+        linhas:[{nome:'Previsto',cor:'#7C3AED',valores:C.linhas.map(l=>l.fat),area:true}]})}}catch(e){console.warn(e)}
   };
   window.plTab=t=>{S.tab=t;renderPlanejamento()};
   window.plAno=d=>{S.ano+=d;renderPlanejamento()};
   const mesAtualIdx=ano=>{const h=hojeMes();return h.slice(0,4)===String(ano)?+h.slice(5,7)-1:(String(ano)<h.slice(0,4)?12:-1)};
 
   function painel(C){
-    const L=C.linhas,dez=L[11],lucroAno=L.reduce((a,l)=>a+l.lucro,0),fatAno=L.reduce((a,l)=>a+l.fat,0);
+    // Painel enxuto (05.13y): 4 números essenciais, o plano do mês, o gargalo do funil e o gráfico previsto x real
+    const L=C.linhas,dez=L[11],ia=mesAtualIdx(S.ano),R=v=>gxMoedaCurta(v);
+    const ate=ia>=12?11:ia;const passados=L.filter((l,i)=>i<=ate);
+    const fatPrevAte=passados.reduce((a,l)=>a+l.fat,0),fatAno=L.reduce((a,l)=>a+l.fat,0);
     const realFat=L.reduce((a,l)=>a+(l.real?l.real.fat:0),0),realLucro=L.reduce((a,l)=>a+(l.real?l.real.lucro:0),0);
-    const brutoAno=L.reduce((a,l)=>a+l.bruto,0),realBruto=L.reduce((a,l)=>a+(l.real?l.real.bruto:0),0);
+    const lucroPrevAte=passados.reduce((a,l)=>a+l.lucro,0);
     const cresc=C.mrrIni?(dez.fim-C.mrrIni)/C.mrrIni:0;
-    const k=(t,v,s,d)=>`<div class="pl-k${d?' dest':''}"><span>${t}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
-    const R=v=>gxMoedaCurta(v);
+    const pctMeta=fatPrevAte?realFat/fatPrevAte:0,mlReal=realFat?realLucro/realFat:0,mlPrev=fatPrevAte?lucroPrevAte/fatPrevAte:0;
+    const barra=(p,cor)=>`<span class="pl2-bar"><i style="width:${Math.max(2,Math.min(100,p*100)).toFixed(1)}%;background:${cor}"></i></span>`;
+    const st=(ok,wa)=>ok?'ok':wa?'wa':'er';
     const al=C.pr.alertas;
-    const taxa=(t,v,min,inv)=>{const ok=inv?v<=min:v>=min;return `<div class="pl-tx"><span>${t}</span><b>${P(v)}</b><em class="${ok?'ok':'er'}">${inv?'máx':'mín'} ${P(min,0)}</em></div>`};
-    return `
-      <div class="pl-kpis">
-        ${k('MRR atual',R(C.b.mrr),`${C.b.n} clientes · ${C.b.nContratos} contratos vigentes`,true)}
-        ${k('Ticket médio',R(C.ticket),C.pr.ticketManual?'definido nas metas':'MRR dos contratos ÷ clientes')}
-        ${k('Churn mensal',P(C.churn),C.pr.churnManual!=null&&C.pr.churnManual!==''?'definido nas metas':'automático · últimos 6 meses')}
-        ${k('MRR projetado em dez',R(dez.fim),`${cresc>=0?'+':''}${P(cresc)} no ano`,true)}
-        ${k('Faturamento previsto no ano',R(fatAno),realFat?`realizado até agora: ${R(realFat)}`:'')}
-        ${k('Lucro bruto previsto no ano',R(brutoAno),`margem bruta ${P(fatAno?brutoAno/fatAno:0)}${realFat?` · realizada ${P(realBruto/realFat)}`:''}`)}
-        ${k('Lucro líquido previsto no ano',R(lucroAno),`margem líquida ${P(fatAno?lucroAno/fatAno:0)}${realFat?` · realizada ${P(realLucro/realFat)}`:''}`)}
-        ${k('Leads necessários/mês',N(C.leadsNec),`para ${C.pr.metaNovos} clientes novos/mês`)}
-        ${k('Investimento em tráfego/mês',R(C.leadsNec*C.tx.cpl),`CPL ${R2(C.tx.cpl)}`)}
-      </div>
-      ${C.falhas.length?`<div class="pl-alert wa" role="status"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b>Corrigir funil</b>${E(C.falhas.join(' · '))}. Ataque primeiro o gargalo apontado antes de aumentar o investimento.</div></div>`
-        :`<div class="pl-alert ok" role="status"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg><div><b>Funil saudável</b>Todas as taxas estão dentro dos critérios. Dá para considerar aumento gradual de investimento.</div></div>`}
-      <div class="pl-card"><h3>Faturamento: projetado x real</h3><p class="sub">Linha = projeção (MRR final + vendas adicionais). Barras = faturamento real (Finanças ou estimado pela carteira).</p>${grafico(C)}</div>
-      <div class="pl-card"><h3>Saúde do funil</h3><p class="sub">${C.tx.temDados?`Taxas do ano (${N(C.tot.leads)} leads, ${N(C.tot.vendas)} vendas). Critérios editáveis em Metas.`:'Ainda sem dados de funil no ano: usando as taxas padrão das Metas.'}</p>
-        <div class="pl-taxas">${taxa('Resposta',C.tx.resposta,al.resposta)}${taxa('Agendamento',C.tx.agendamento,al.agendamento)}${taxa('Comparecimento',C.tx.comparecimento,al.comparecimento)}${taxa('Fechamento',C.tx.fechamento,al.fechamento)}${taxa('Churn mensal',C.churn,al.churnMax,true)}</div></div>`;
+    const sFat=st(pctMeta>=1,pctMeta>=.85),sLuc=st(mlReal>=mlPrev,mlReal>=0),sCh=st(C.churn<=al.churnMax*.6,C.churn<=al.churnMax);
+    const pill=(s,t)=>`<em class="pl2-st ${s}">${t}</em>`;
+    const k=(t,v,sub,extra,cls)=>`<div class="pl-k pl2-k ${cls||''}"><span>${t}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}${extra||''}</div>`;
+    const kpis=`<div class="pl2-kpis">
+      ${k('MRR atual',R(C.b.mrr),`${C.b.n} clientes · ticket ${R(C.ticket)}`,`<div class="pl2-meta">${pill(cresc>=0?'ok':'er',(cresc>=0?'▲ ':'▼ ')+P(Math.abs(cresc),0)+' até dez')} <small>projeção ${R(dez.fim)}</small></div>`,'dest')}
+      ${k('Faturamento no ano',R(realFat),`de ${R(fatPrevAte)} previstos até ${ia>=0&&ia<12?MESES[ia]:'dez'}`,`${barra(pctMeta,sFat==='ok'?'#10B981':sFat==='wa'?'#F59E0B':'#EF4444')}<div class="pl2-meta">${pill(sFat,P(pctMeta,0)+' da meta')} <small>ano todo: ${R(fatAno)}</small></div>`)}
+      ${k('Lucro líquido no ano',R(realLucro),`margem ${P(mlReal)} · prevista ${P(mlPrev)}`,`<div class="pl2-meta">${pill(sLuc,sLuc==='ok'?'dentro do plano':sLuc==='wa'?'abaixo do plano':'no prejuízo')}</div>`)}
+      ${k('Churn mensal',P(C.churn),C.pr.churnManual!=null&&C.pr.churnManual!==''?'definido nas metas':'média dos últimos 6 meses',`<div class="pl2-meta">${pill(sCh,sCh==='er'?'acima do limite':'limite '+P(al.churnMax,0))}</div>`)}
+    </div>`;
+    // plano do mês: meta de clientes → leads → investimento
+    const fm=ia>=0&&ia<12?C.funil[ia]:null,meta=+C.pr.metaNovos||0,inv=C.leadsNec*C.tx.cpl;
+    const passo=(t,feito,alvo,fmt,sub)=>{const p=alvo?feito/alvo:0;return `<div class="pl2-passo"><span>${t}</span><b>${fmt(feito)} <small>de ${fmt(alvo)}</small></b>${barra(p,p>=1?'#10B981':'#7C3AED')}<small>${sub}</small></div>`};
+    const plano=fm?`<div class="pl-card"><div class="pl2-hd"><div><h3>Plano de ${MESES[ia]}</h3><p class="sub">Para fechar ${N(meta)} clientes novos no mês, com as taxas atuais do funil.</p></div><button type="button" class="pl-btn" onclick="plTab('premissas')">Ajustar metas</button></div>
+      <div class="pl2-plano">
+        ${passo('Leads',fm.leads,C.leadsNec,N,`conversão do funil ${P(C.conv,1)} · 1 venda a cada ${C.conv?N(1/C.conv):'—'} leads`)}
+        <i class="pl2-seta" aria-hidden="true">→</i>
+        ${passo('Vendas',fm.vendas,meta,N,`receita vendida ${R(fm.receita||0)}`)}
+        <i class="pl2-seta" aria-hidden="true">→</i>
+        ${passo('Investimento em tráfego',fm.investimento||0,inv,v=>R(v),`CPL ${R2(C.tx.cpl)}`)}
+      </div></div>`:'';
+    // funil: etapas com o gargalo destacado
+    const et=[['Resposta',C.tx.resposta,al.resposta],['Agendamento',C.tx.agendamento,al.agendamento],['Comparecimento',C.tx.comparecimento,al.comparecimento],['Fechamento',C.tx.fechamento,al.fechamento]];
+    let pior=-1,piorGap=0;et.forEach(([,v,m],i)=>{const g=m?(m-v)/m:0;if(g>piorGap){piorGap=g;pior=i}});
+    const etapas=et.map(([t,v,m],i)=>`<div class="pl2-et ${v>=m?'ok':'er'} ${i===pior?'gargalo':''}"><span>${t}</span><b>${P(v,0)}</b><small>mínimo ${P(m,0)}</small>${i===pior?'<em>gargalo</em>':''}</div>`).join('<i class="pl2-seta" aria-hidden="true">›</i>');
+    const DICA={Resposta:'Responda os leads mais rápido e teste outra primeira mensagem.',Agendamento:'Melhore o roteiro de qualificação e ofereça horários na própria conversa.',Comparecimento:'Confirme a call na véspera e no dia, com lembrete automático.',Fechamento:'Reveja a proposta, a oferta e o follow-up depois da call.'};
+    const funil=`<div class="pl-card"><div class="pl2-hd"><div><h3>Funil de vendas</h3><p class="sub">${C.tx.temDados?`Taxas do ano: ${N(C.tot.leads)} leads e ${N(C.tot.vendas)} vendas.`:'Ainda sem dados no ano: usando as taxas padrão das Metas.'}</p></div></div>
+      <div class="pl2-funil">${etapas}</div>
+      ${pior>=0?`<div class="pl-alert wa pl2-acao" role="status"><div><b>Comece por ${et[pior][0].toLowerCase()}</b>Está ${P(piorGap,0)} abaixo do mínimo. ${DICA[et[pior][0]]} Corrigir isso rende mais que aumentar o investimento.</div></div>`:`<div class="pl-alert ok pl2-acao" role="status"><div><b>Funil saudável</b>Todas as etapas estão dentro dos critérios. Dá para aumentar o investimento aos poucos.</div></div>`}</div>`;
+    return `${kpis}${plano}
+      <div class="pl-card"><h3>Faturamento: previsto x realizado</h3><p class="sub">Barras = o que entrou de verdade. Linha = o que o plano previa.</p>${grafico(C)}</div>
+      ${funil}`;
   }
   function grafico(C){
-    return `<div id="pl-graf" style="color:var(--pl-tx)"></div><div class="pl-leg"><span><i style="background:#7C3AED"></i>Previsto</span><span><i style="background:#10B981"></i>Realizado</span><span><i style="background:#F59E0B"></i>Lucro líquido previsto</span></div>`;
+    return `<div id="pl-graf" style="color:var(--pl-tx)"></div><div class="pl-leg"><span><i style="background:#7C3AED"></i>Previsto</span><span><i style="background:#10B981"></i>Realizado</span></div>`;
   }
   function forecast(C){
     const R=v=>gxMoedaCurta(v);
@@ -33576,6 +33593,37 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
 @media (max-width:1200px){.fx2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fx2-row{grid-template-columns:1fr}}
 @media (max-width:620px){.fx2-rosca{grid-template-columns:1fr;justify-items:center}.fx2-leg{width:100%}.fx2-kpis{grid-template-columns:1fr 1fr}.fx2-k b{font-size:19px}}
 @media (prefers-reduced-motion:reduce){.fx2-dot,.fx2-vivo li.novo,.pl-t tr.fx2-novo td{animation:none}}
+
+/* Planejamento · painel enxuto (05.13y) */
+.pl2-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.pl2-k{display:flex;flex-direction:column;gap:2px}
+.pl2-k b{font-size:26px}
+.pl2-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pl2-meta small{margin:0!important}
+.pl2-st{font-style:normal;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.pl2-st.ok{background:var(--pl-okbg);color:var(--pl-ok)}.pl2-st.wa{background:var(--pl-wabg);color:var(--pl-wa)}.pl2-st.er{background:var(--pl-erbg);color:var(--pl-er)}
+.pl2-bar{display:block;height:7px;border-radius:99px;background:var(--pl-soft);overflow:hidden;margin-top:10px;border:1px solid var(--pl-line)}
+.pl2-bar i{display:block;height:100%;border-radius:99px}
+.pl2-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.pl2-plano{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);gap:10px;align-items:center;margin-top:6px}
+.pl2-passo{background:var(--pl-soft);border:1px solid var(--pl-line);border-radius:14px;padding:12px 14px;min-width:0}
+.pl2-passo span{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pl-mu)}
+.pl2-passo b{display:block;font-size:20px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.pl2-passo b small{font-size:12px;color:var(--pl-mu);font-weight:600}
+.pl2-passo>small{display:block;font-size:11.5px;color:var(--pl-mu);margin-top:6px}
+.pl2-seta{font-style:normal;text-align:center;color:var(--pl-li);font-size:18px;font-weight:700}
+.pl2-funil{display:flex;align-items:stretch;gap:6px;margin-top:6px;flex-wrap:wrap}
+.pl2-funil .pl2-seta{display:flex;align-items:center}
+.pl2-et{flex:1 1 140px;position:relative;border-radius:14px;padding:12px 14px;border:1px solid var(--pl-line);background:var(--pl-card)}
+.pl2-et span{display:block;font-size:11.5px;font-weight:700;color:var(--pl-mu)}
+.pl2-et b{display:block;font-size:22px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.pl2-et small{font-size:11px;color:var(--pl-mu)}
+.pl2-et.ok b{color:var(--pl-ok)}.pl2-et.er b{color:var(--pl-er)}
+.pl2-et.gargalo{border-color:var(--pl-er);box-shadow:0 0 0 3px var(--pl-erbg)}
+.pl2-et em{position:absolute;top:10px;right:10px;font-style:normal;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--pl-er);color:#fff;padding:2px 7px;border-radius:99px}
+.pl2-acao{margin:12px 0 0}
+@media (max-width:1100px){.pl2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.pl2-plano{grid-template-columns:1fr}.pl2-plano .pl2-seta{transform:rotate(90deg)}.pl2-funil>.pl2-seta{display:none}.pl2-kpis{grid-template-columns:1fr}}
 </style>
 <script id="gx-fin-js">
 (function(){
