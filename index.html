@@ -23,7 +23,19 @@
 (function(){try{const k='gx2_tombstone__squads';const a=JSON.parse(localStorage.getItem(k)||'[]');const b=a.filter(t=>String(t&&t.id)!=='mw3o20pok14');if(b.length!==a.length)localStorage.setItem(k,JSON.stringify(b))}catch(e){}})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/* 11/12/2026: a biblioteca de Excel (~900 KB) não trava mais a abertura do sistema.
+   Ela carrega sozinha alguns segundos depois de abrir, ou na hora em que alguém exporta/importa uma planilha. */
+(function(){var p=null;
+  window.gxCarregarXLSX=function(){if(window.XLSX)return Promise.resolve(window.XLSX);if(p)return p;
+    p=new Promise(function(ok,erro){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.async=true;s.onload=function(){ok(window.XLSX)};s.onerror=function(){p=null;erro(new Error('xlsx'))};document.head.appendChild(s)});return p};
+  window.gxComXLSX=function(fn){
+    try{if(typeof toast==='function')toast('Preparando o Excel…','#7C3AED')}catch(e){}
+    window.gxCarregarXLSX().then(function(){try{fn()}catch(e){console.error(e)}}).catch(function(){try{toast('Não consegui carregar o Excel. Verifique a internet e tente de novo.','#EF4444')}catch(e){}})};
+  var cedo=function(){window.gxCarregarXLSX().catch(function(){})};
+  window.addEventListener('load',function(){if('requestIdleCallback' in window)requestIdleCallback(function(){setTimeout(cedo,3000)},{timeout:8000});else setTimeout(cedo,6000)});
+})();
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -2371,7 +2383,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13r</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13s</span></div>
   </div>
 </aside>
 
@@ -11803,7 +11815,7 @@ function salvarCadastroLeadRapido(){
 }
 
 function gxExportCadastroLeadsXLSX(){
-  if(typeof XLSX==='undefined'){toast('Biblioteca de Excel não carregou. Recarregue a página e tente novamente.','#EF4444');return}
+  if(typeof XLSX==='undefined'){gxComXLSX(()=>gxExportCadastroLeadsXLSX());return}
   const leads=cadastroLeadsVisiveis();
   if(!leads.length){toast('Nenhum lead pra exportar','#F59E0B');return}
   const head=['Nome','Empresa','Email','Telefone','Etapa','Responsável','Origem','Produto','Observações','Data de cadastro'];
@@ -12788,7 +12800,7 @@ function gxLimparFiltrosFinancas(){
   renderFinancas();
 }
 function gxExportFinancasXLSX(){
-  if(typeof XLSX==='undefined'){toast('Biblioteca de Excel não carregou. Recarregue a página e tente novamente.','#EF4444');return}
+  if(typeof XLSX==='undefined'){gxComXLSX(()=>gxExportFinancasXLSX());return}
   const txs=getFilteredTransacoesFinancas();
   if(!txs.length){toast('Nenhuma transação pra exportar com esse filtro','#F59E0B');return}
   const head=['Data','Tipo','Descrição','Categoria','Grupo','Fora do resultado','Cliente','Meio de pagamento','Valor (R$)'];
@@ -12826,7 +12838,7 @@ function gxEspFiltrado(){
 function gxEspGerar(){
   const d=gxEsp.data;
   if(!d){toast('Aguarde os dados carregarem','#F59E0B');return}
-  if(typeof XLSX==='undefined'){toast('Biblioteca de Excel não carregou. Recarregue a página e tente novamente.','#EF4444');return}
+  if(typeof XLSX==='undefined'){gxComXLSX(()=>gxEspGerar());return}
   const r=d.resumo||{},dias=gxEsp.days===365?'12 meses':gxEsp.days+' dias';
   const wb=XLSX.utils.book_new();
   const add=(nome,aoa,cols)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=cols.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,nome)};
@@ -18236,7 +18248,7 @@ function gxRowsToLeadRecords(rows){
   }).filter(rec=>rec.nome);
 }
 function gxExportLeadsXLSX(){
-  if(typeof XLSX==='undefined'){toast('Biblioteca de Excel não carregou. Recarregue a página e tente novamente.','#EF4444');return}
+  if(typeof XLSX==='undefined'){gxComXLSX(()=>gxExportLeadsXLSX());return}
   const activeFunnel=typeof getActiveFunnel==='function'?getActiveFunnel():null;
   const allLeads=(typeof getVisibleCommercialLeads==='function'?getVisibleCommercialLeads(DB.get('leads')||[]):DB.get('leads')||[]);
   const leads=activeFunnel?allLeads.filter(l=>l.funnelId===activeFunnel.id||(activeFunnel.isDefault&&!l.funnelId)):allLeads;
@@ -18329,7 +18341,7 @@ function gxIoSave(wb,fileBase,count,label){
   toast(`${count} ${label} exportado(s) ✓`,'#10B981');
 }
 function gxIoExport(kind){
-  if(typeof XLSX==='undefined'){toast('Biblioteca de Excel não carregou. Recarregue a página e tente novamente.','#EF4444');return}
+  if(typeof XLSX==='undefined'){gxComXLSX(()=>gxIoExport(kind));return}
   let head,rows,sheet,base,label;
   if(kind==='clientes'){
     const q=(document.getElementById('cli-search')?.value||'').toLowerCase();
@@ -18458,7 +18470,7 @@ function gxIoHandleFile(input){
   gxIoParsed={novos:[],ignorados:0,avisos:[]};
   btn.disabled=true;
   if(!file){preview.innerHTML='';return}
-  if(typeof XLSX==='undefined'){preview.innerHTML=`<div class="gxi-warning">Biblioteca de Excel não carregou. Recarregue a página e tente novamente.</div>`;return}
+  if(typeof XLSX==='undefined'){gxComXLSX(()=>gxIoHandleFile(input));return;preview.innerHTML=`<div class="gxi-warning">Biblioteca de Excel não carregou. Recarregue a página e tente novamente.</div>`;return}
   const reader=new FileReader();
   reader.onload=e=>{
     try{
@@ -18517,7 +18529,7 @@ function handleImportLeadsFile(input){
   const preview=document.getElementById('import-leads-preview');
   const confirmBtn=document.getElementById('import-leads-confirm');
   if(!file){if(preview)preview.innerHTML='';if(confirmBtn)confirmBtn.disabled=true;gxImportLeadsParsed=[];return}
-  if(typeof XLSX==='undefined'){
+  if(typeof XLSX==='undefined'){gxComXLSX(()=>handleImportLeadsFile(input));return;
     preview.innerHTML=`<div class="gxi-warning">Biblioteca de Excel não carregou. Recarregue a página e tente novamente.</div>`;
     confirmBtn.disabled=true;
     return;
@@ -24833,12 +24845,19 @@ ${gxlCloseScriptTag}`;
     return c.is_group?'👥':esc(initials(c.name));
   }
   const wacPhotoTried=new Set();
+  // CONSUMO (11/12/2026): contato sem foto não é consultado de novo a cada abertura da tela.
+  // Guarda neste navegador por 24 h quem já foi consultado sem foto; e busca no máximo 30 por vez.
+  const WAC_SEMFOTO_KEY='gx_wac_semfoto';
+  function wacSemFoto(){try{const o=JSON.parse(localStorage.getItem(WAC_SEMFOTO_KEY)||'{}');const lim=Date.now()-864e5;for(const k in o)if(o[k]<lim)delete o[k];return o}catch(e){return{}}}
+  function wacMarcaSemFoto(phone){try{const o=wacSemFoto();o[phone]=Date.now();localStorage.setItem(WAC_SEMFOTO_KEY,JSON.stringify(o))}catch(e){}}
   async function wacFetchPhotosFor(chats){
-    const targets=chats.filter(c=>!c.is_group&&!c.photo_url&&!wacPhotoTried.has(c.phone));
+    const sf=wacSemFoto();
+    const targets=chats.filter(c=>!c.is_group&&!c.photo_url&&!wacPhotoTried.has(c.phone)&&!sf[c.phone]).slice(0,30);
     for(const c of targets){
       wacPhotoTried.add(c.phone);
       try{
         const j=await apiGet('whatsapp-contact-photo',{phone:c.phone});
+        if(!(j&&j.ok&&j.url))wacMarcaSemFoto(c.phone);
         if(j&&j.ok&&j.url){
           c.photo_url=j.url;
           const itemEl=document.querySelector(`.wac-item[onclick="wacSelectChat('${esc(c.phone)}')"] .wac-item-avatar`);
@@ -28500,11 +28519,15 @@ body.gex-premium-ui .cal-cell,body.gex-premium-ui .cal-week-col{min-width:0}
     try{st.textContent=build();if(st.parentNode!==document.body&&document.body)document.body.appendChild(st);else if(document.body&&st.nextSibling)document.body.appendChild(st)}catch(e){}
   }
   function later(){clearTimeout(tmr);tmr=setTimeout(run,250)}
-  new MutationObserver(function(ms){
+  window.__gxDarkObs=new MutationObserver(function(ms){
     for(var i=0;i<ms.length;i++){var m=ms[i];
       if(m.type==='attributes'&&m.attributeName==='data-theme'){run();return}
       for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];if(n.nodeName==='STYLE'&&n.id!=='gex-dark-gen-css'){later();return}}}
-  }).observe(document.documentElement,{attributes:true,childList:true,subtree:true,attributeFilter:['data-theme']});
+  });
+  // CONSUMO (11/12/2026): antes observava a página inteira (subtree) e rodava a cada mudança de tela.
+  // Os <style> novos entram sempre no <head> ou direto no <body>; o tema fica no <html>.
+  (function(o){o.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});if(document.head)o.observe(document.head,{childList:true});
+    if(document.body)o.observe(document.body,{childList:true});else document.addEventListener('DOMContentLoaded',function(){o.observe(document.body,{childList:true})})})(window.__gxDarkObs);
   window.addEventListener('load',run);
   run();
 })();
@@ -33976,7 +33999,7 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
     return out.map(l=>{delete l.contaPlanilha;return l});
   }
   window.fxImportar=function(){
-    if(typeof XLSX==='undefined'){avisa('Leitor de planilha não carregou. Atualize a página.','#EF4444');return}
+    if(typeof XLSX==='undefined'){gxComXLSX(()=>window.fxImportar());return}
     const o=abrirMd(`<h3>Importar planilha financeira</h3><p class="sub">Modelo "Controle financeiro" com as abas <b>RECEITA</b> e <b>DESPESA</b>. Cada lançamento já entra no plano de contas novo, e importar a mesma planilha de novo não duplica nada.</p>
       <label class="fx-drop" id="fx-drop"><input type="file" accept=".xlsx,.xls" hidden id="fx-file"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><b>Escolha ou arraste o arquivo .xlsx</b><span>Nada é gravado antes de você conferir o resumo.</span></label><div id="fx-prev"></div>`,true);
     const inp=o.querySelector('#fx-file'),drop=o.querySelector('#fx-drop');
@@ -34015,7 +34038,7 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
   window.gxFinLerPlanilha=lerPlanilha;
   // ── EXPORTAR PLANILHA (lançamentos + fluxo mensal + DRE + para onde foi o dinheiro) ──
   window.fxExportar=function(){
-    if(typeof XLSX==='undefined'){avisa('Leitor de planilha não carregou. Atualize a página.','#EF4444');return}
+    if(typeof XLSX==='undefined'){gxComXLSX(()=>window.fxExportar());return}
     const A=doAno(S.ano);if(!A.length){avisa('Nenhum lançamento em '+S.ano,'#F59E0B');return}
     const filtrado=!!(S.q||S.mes||S.tipo||S.cat||S.cli);
     const L=(filtrado?filtrados():A.slice().sort((a,b)=>String(a.data).localeCompare(String(b.data))));
