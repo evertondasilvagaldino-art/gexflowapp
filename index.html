@@ -2424,7 +2424,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13z</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14a</span></div>
   </div>
 </aside>
 
@@ -33290,7 +33290,29 @@ html body span.gx-aj:hover,html body span.gx-aj:focus-visible{color:#7C3AED;outl
   function grafico(C){
     return `<div id="pl-graf" style="color:var(--pl-tx)"></div><div class="pl-leg"><span><i style="background:#7C3AED"></i>Previsto</span><span><i style="background:#10B981"></i>Realizado</span></div>`;
   }
+  // ── peças visuais comuns (05.13z) ──
+  const plBar=(p,cor)=>`<span class="pl2-bar"><i style="width:${Math.max(2,Math.min(100,(p||0)*100)).toFixed(1)}%;background:${cor}"></i></span>`;
+  const plK=(t,v,sub,cls)=>`<div class="pl-k ${cls||''}"><span>${t}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  const plGraf=cfg=>typeof gxGraficoLazy==='function'?gxGraficoLazy(cfg):'';
   function forecast(C){
+    const R0=v=>gxMoedaCurta(v),L0=C.linhas,ia0=mesAtualIdx(S.ano),ate0=ia0>=12?11:ia0;
+    const fatAno=L0.reduce((a,l)=>a+l.fat,0),lucAno=L0.reduce((a,l)=>a+l.lucro,0);
+    const prevAte=L0.filter((l,i)=>i<=ate0).reduce((a,l)=>a+l.fat,0),realAte=L0.reduce((a,l)=>a+(l.real?l.real.fat:0),0),dif=realAte-prevAte;
+    const novoAno=L0.reduce((a,l)=>a+l.novo,0),churnAno=L0.reduce((a,l)=>a+l.churn,0);
+    const topo=`<div class="pl2-kpis">
+      ${plK('Faturamento previsto no ano',R0(fatAno),`lucro líquido previsto ${R0(lucAno)} · margem ${P(fatAno?lucAno/fatAno:0)}`,'dest')}
+      ${plK('Realizado até agora',R0(realAte),`${ate0>=0?'até '+MESES[ate0]:'ano ainda não começou'} · previsto ${R0(prevAte)}`)}
+      ${plK(dif>=0?'Acima do previsto':'Abaixo do previsto',`<i class="pl2-vv ${dif<0?'fx-out':'fx-in'}">${dif<0?'− ':'+ '}${R0(Math.abs(dif))}</i>`,prevAte?P(Math.abs(dif)/prevAte)+(dif<0?' abaixo':' acima')+' do plano até agora':'')}
+      ${plK('MRR em dezembro',R0(L0[11].fim),`entra ${R0(novoAno)} de MRR novo · sai ${R0(churnAno)} em churn`)}
+    </div>`;
+    const graf=`<div class="pl-card"><h3>Como o MRR cresce mês a mês</h3><p class="sub">Barras verdes = MRR novo + expansão. Barras vermelhas = churn. Linha = MRR no fim do mês.</p>
+      ${plGraf({titulo:'pl-mrr-'+S.ano,altura:230,labels:MESES,labelsLongos:MESES.map(m=>m+'/'+S.ano),destaque:ia0>=0&&ia0<12?ia0:null,
+        barras:[{nome:'Entrou',cor:'#10B981',valores:L0.map(l=>l.novo+l.exp)},{nome:'Saiu (churn)',cor:'#F87171',valores:L0.map(l=>l.churn)}],
+        linhas:[{nome:'MRR final',cor:'#7C3AED',valores:L0.map(l=>l.fim)}]})}
+      <div class="pl-leg"><span><i style="background:#10B981"></i>Entrou</span><span><i style="background:#F87171"></i>Saiu (churn)</span><span><i style="background:#7C3AED"></i>MRR final</span></div></div>`;
+    return topo+graf+forecastTabela(C);
+  }
+  function forecastTabela(C){
     const R=v=>gxMoedaCurta(v);
     const L=C.linhas,ia=mesAtualIdx(S.ano);
     const th=L.map((l,i)=>`<th class="${i===ia?'atual':''}">${MESES[i]}/${String(S.ano).slice(2)}</th>`).join('');
@@ -33324,13 +33346,26 @@ html body span.gx-aj:hover,html body span.gx-aj:focus-visible{color:#7C3AED;outl
   }
   function telaFunil(C){
     const ia=mesAtualIdx(S.ano),pr=C.pr;
+    const T0=C.tot,et0=[['Leads',T0.leads,null],['Respostas',T0.respostas,T0.leads],['Calls agendadas',T0.agendadas,T0.respostas],['Calls realizadas',T0.realizadas,T0.agendadas],['Vendas',T0.vendas,T0.realizadas]];
+    const mx0=Math.max(1,T0.leads);
+    const visual=`<div class="pl2-kpis">
+      ${plK('Leads no ano',N(T0.leads),T0.investimento?`CPL ${R2(T0.leads?T0.investimento/T0.leads:0)} · investido ${gxMoedaCurta(T0.investimento)}`:'criados no Pipeline','dest')}
+      ${plK('Vendas no ano',N(T0.vendas),`receita vendida ${gxMoedaCurta(T0.receita)}`)}
+      ${plK('Conversão total',T0.leads?P(T0.vendas/T0.leads):'—',T0.vendas?`1 venda a cada ${N(T0.leads/T0.vendas)} leads`:'leads → vendas')}
+      ${plK('Custo por venda',T0.vendas&&T0.investimento?gxMoedaCurta(T0.investimento/T0.vendas):'—','investimento ÷ vendas')}
+    </div>
+    <div class="pl2-row"><div class="pl-card"><h3>Funil de ${S.ano}</h3><p class="sub">Quantos passaram por cada etapa e quanto passa de uma para a outra.</p>
+      <div class="pl2-fv">${et0.map(([t,v,b],i)=>`<div class="pl2-fvl"><span>${t}</span><div class="pl2-fvb"><i style="width:${Math.max(3,v/mx0*100).toFixed(1)}%;opacity:${1-i*.12}"></i><em>${N(v)}</em></div><b>${b?P(b?v/b:0,0):''}</b></div>`).join('')}</div></div>
+      <div class="pl-card"><h3>Leads e vendas por mês</h3><p class="sub">Barras = leads · linha = vendas</p>
+      ${plGraf({titulo:'pl-fun-'+S.ano,altura:210,labels:MESES,labelsLongos:MESES.map(m=>m+'/'+S.ano),destaque:ia>=0&&ia<12?ia:null,fmt:v=>N(v),fmtCurto:v=>N(v),
+        barras:[{nome:'Leads',cor:'#A78BFA',valores:C.funil.map(f=>f.leads)}],linhas:[{nome:'Vendas',cor:'#10B981',valores:C.funil.map(f=>f.vendas)}]})}</div></div>`;
     const rot={leads:'Leads',respostas:'Respostas',agendadas:'Calls agendadas',realizadas:'Calls realizadas',vendas:'Vendas',receita:'Receita vendida',investimento:'Investimento em tráfego'};
     const fmt=(k,v)=>k==='receita'||k==='investimento'?R2(v):N(v);
     const linha=k=>`<tr><td>${rot[k]}</td>${C.funil.map((f,i)=>`<td class="ed ${f.man[k]?'man':''} ${i===ia?'atual':''}" tabindex="0" role="button" aria-label="${rot[k]} de ${MESES[i]}: ${fmt(k,f[k])}. Ajustar" onclick="plAjuste('${C.meses[i]}','${k}')" onkeydown="if(event.key==='Enter')plAjuste('${C.meses[i]}','${k}')">${f[k]?fmt(k,f[k]):'<span style="color:var(--pl-li)">0</span>'}</td>`).join('')}<td style="font-weight:800">${fmt(k,C.tot[k])}</td></tr>`;
     const pct=(t,a,b)=>`<tr><td>${t}</td>${C.funil.map((f,i)=>`<td class="${i===ia?'atual':''}">${f[b]?P(f[a]/f[b]):'—'}</td>`).join('')}<td style="font-weight:800">${C.tot[b]?P(C.tot[a]/C.tot[b]):'—'}</td></tr>`;
     const fs=funisEmpresa(),cont=new Set(funisContados().map(f=>f.id));
     const opts=(f,sel)=>`<option value="">— nenhuma —</option>`+(f.stages||[]).filter(s=>!s.isLost&&!s.isWon).map(s=>`<option value="${E(s.id)}" ${s.id===sel?'selected':''}>${E(s.name||'Etapa')}</option>`).join('');
-    return `<div class="pl-card"><h3>Funil mês a mês</h3><p class="sub">Contado sozinho pelo Pipeline e por Finanças. Clique num número para ajustar na mão; para voltar ao automático, apague o valor.</p>
+    return visual+`<div class="pl-card"><h3>Funil mês a mês</h3><p class="sub">Contado sozinho pelo Pipeline e por Finanças. Clique num número para ajustar na mão; para voltar ao automático, apague o valor.</p>
       <div class="pl-tw"><table class="pl-t"><thead><tr><th>Etapa</th>${C.meses.map((m,i)=>`<th class="${i===ia?'atual':''}">${MESES[i]}</th>`).join('')}<th>Ano</th></tr></thead><tbody>
       ${['leads','respostas','agendadas','realizadas','vendas','receita','investimento'].map(linha).join('')}
       <tr class="grp"><td colspan="14">Taxas de conversão</td></tr>
@@ -33338,11 +33373,11 @@ html body span.gx-aj:hover,html body span.gx-aj:focus-visible{color:#7C3AED;outl
       <tr><td>CPL</td>${C.funil.map((f,i)=>`<td class="${i===ia?'atual':''}">${f.leads&&f.investimento?R2(f.investimento/f.leads):'—'}</td>`).join('')}<td style="font-weight:800">${C.tot.leads&&C.tot.investimento?R2(C.tot.investimento/C.tot.leads):'—'}</td></tr>
       </tbody></table></div>
       <p class="pl-nota"><i></i>ajustado na mão (vale por cima do automático). Leads = criados no mês · Vendas e receita = negócios ganhos no mês · Investimento = saídas da categoria "Anúncios e publicidade" em Finanças.</p></div>
-      <div class="pl-card"><h3>Quais etapas contam no funil</h3><p class="sub">Para cada funil da empresa, escolha a etapa que marca Resposta, Call agendada e Call realizada. Quem passou por ela ou por uma etapa depois conta naquele mês.</p>
+      <details class="pl-card pl2-det"><summary><h3>Configurar quais etapas contam no funil</h3></summary><p class="sub">Para cada funil da empresa, escolha a etapa que marca Resposta, Call agendada e Call realizada. Quem passou por ela ou por uma etapa depois conta naquele mês.</p>
         ${fs.length?`<div class="pl-fmap"><span class="hd">Funil</span><span class="hd">Resposta</span><span class="hd">Agendada</span><span class="hd">Realizada</span>
         ${fs.map(f=>{const e=etapasDoFunil(f);return `<label class="pl-chk"><input type="checkbox" ${cont.has(f.id)?'checked':''} onchange="plFunil('${E(f.id)}',this.checked)"> ${E(f.name||'Funil')}</label>
           ${['resposta','agendada','realizada'].map(k=>`<select aria-label="${k} em ${E(f.name||'')}" onchange="plEtapa('${E(f.id)}','${k}',this.value)">${opts(f,e[k])}</select>`).join('')}`}).join('')}</div>`:'<p class="sub">Nenhum funil da empresa encontrado.</p>'}
-        <p class="pl-nota">Funis de parceiros não entram. Desmarque um funil para tirá-lo da conta.</p></div>`;
+        <p class="pl-nota">Funis de parceiros não entram. Desmarque um funil para tirá-lo da conta.</p></details>`;
   }
   function telaBase(C){
     const cfg=C.cfg,rs=cfg.riscos||{};
@@ -33354,12 +33389,21 @@ html body span.gx-aj:hover,html body span.gx-aj:focus-visible{color:#7C3AED;outl
         <td><input class="pl-in-mini" type="number" min="0" step="50" value="${up||''}" placeholder="0" aria-label="Upsell previsto de ${E(c.nome)}" onchange="plRisco('${E(c.id)}','upsell',this.value)"></td>
         <td style="font-weight:700">${R2(l)}</td></tr>`}).join('');
     const ano=String(S.ano);const saiuAno=C.b.saidas.filter(c=>c.saida.slice(0,4)===ano).sort((a,b)=>b.saida.localeCompare(a.saida));
-    return `<div class="pl-kpis">
-        <div class="pl-k dest"><span>MRR atual</span><b>${R(C.b.mrr)}</b><small>${C.b.n} clientes</small></div>
-        <div class="pl-k"><span>MRR em risco</span><b>${R(riscoTot)}</b><small>pelo risco de churn marcado</small></div>
-        <div class="pl-k"><span>Upsell previsto</span><b>${R(upTot)}</b></div>
-        <div class="pl-k dest"><span>MRR líquido previsto</span><b>${R(liq)}</b><small>MRR × (1 − risco) + upsell</small></div>
-        <div class="pl-k"><span>Churn em ${S.ano}</span><b>${R(saiuAno.reduce((a,c)=>a+c.mrr,0))}</b><small>${saiuAno.length} cliente${saiuAno.length!==1?'s':''} saíram</small></div></div>
+    const tot0=C.b.mrr||1,top=lista.slice(0,5),topSum=top.reduce((a,c)=>a+c.mrr,0);
+    const CORES0=['#7C3AED','#3B82F6','#EC4899','#F59E0B','#14B8A6'];
+    const conc=topSum/tot0,stc=conc>.6?'er':conc>.4?'wa':'ok';
+    const venc=C.b.ativos.filter(c=>c.status!=='Ativo');
+    return `<div class="pl2-kpis">
+        ${plK('MRR atual',R(C.b.mrr),`${C.b.n} clientes · ticket ${R(C.b.ticket)}`,'dest')}
+        ${plK('MRR em risco',`<i class="pl2-vv ${riscoTot?'fx-out':''}">${R(riscoTot)}</i>`,riscoTot?P(riscoTot/tot0)+' da base, pelo risco marcado':'marque o risco na tabela abaixo')}
+        ${plK('MRR líquido previsto',R(liq),`com upsell de ${R(upTot)}`)}
+        ${plK(`Churn em ${S.ano}`,`<i class="pl2-vv ${saiuAno.length?'fx-out':''}">${R(saiuAno.reduce((a,c)=>a+c.mrr,0))}</i>`,`${saiuAno.length} cliente${saiuAno.length!==1?'s':''} saíram`)}</div>
+      <div class="pl2-row"><div class="pl-card"><h3>Concentração da carteira</h3><p class="sub">Quanto do MRR depende dos 5 maiores clientes. <em class="pl2-st ${stc}">${P(conc,0)} do MRR</em></p>
+        <div class="pl2-conc"><span class="pl2-stack">${top.map((c,i)=>`<i style="width:${(c.mrr/tot0*100).toFixed(2)}%;background:${CORES0[i]}" title="${E(c.nome)}: ${R2(c.mrr)}"></i>`).join('')}<i style="flex:1;background:var(--pl-line)"></i></span></div>
+        <ul class="pl2-lst">${top.map((c,i)=>`<li><i style="background:${CORES0[i]}"></i><span>${E(c.nome)}</span><em>${P(c.mrr/tot0)}</em><b>${R(c.mrr)}</b></li>`).join('')}<li><i style="background:var(--pl-line)"></i><span>Demais ${Math.max(0,lista.length-5)} clientes</span><em>${P(Math.max(0,1-conc))}</em><b>${R(Math.max(0,C.b.mrr-topSum))}</b></li></ul>
+        <p class="pl-nota">${stc==='er'?'Carteira muito concentrada: perder um grande cliente pesa muito.':stc==='wa'?'Concentração moderada: vale crescer a base de clientes menores.':'Carteira bem distribuída.'}</p></div>
+        <div class="pl-card"><h3>Precisam de atenção</h3><p class="sub">Contratos a vencer ou em renovação, e clientes com risco marcado.</p>
+        ${(()=>{const at=lista.filter(c=>c.status!=='Ativo'||(rs[c.id]&&+rs[c.id].risco>0)).slice(0,8);return at.length?`<ul class="pl2-lst">${at.map(c=>{const r=+(rs[c.id]||{}).risco||0;return `<li><i style="background:${r>=.5?'#EF4444':'#F59E0B'}"></i><span>${E(c.nome)} ${c.status!=='Ativo'?`<em class="pl2-st wa">${E(c.status.toLowerCase())}</em>`:''}${r?` <em class="pl2-st ${r>=.5?'er':'wa'}">risco ${P(r,0)}</em>`:''}</span><em></em><b>${R(c.mrr)}</b></li>`}).join('')}</ul>`:'<p class="sub" style="margin:0">Nenhum cliente em renovação ou com risco marcado.</p>'})()}</div></div>
       <div class="pl-card"><h3>Base ativa</h3><p class="sub">Vem do setor de <b>Contratos</b>: soma dos contratos vigentes (Ativo, A vencer e Em renovação) de cada cliente, igual ao "MRR Agência". Marque o risco de churn e o upsell previsto de cada cliente.${C.b.semValor?` <span class="pl-pill wa">${C.b.semValor} contrato(s) vigente(s) sem valor</span>`:''}</p>
         <div class="pl-tw"><table class="pl-t"><thead><tr><th>Cliente</th><th>MRR</th><th>Risco de churn</th><th>Upsell previsto</th><th>MRR líquido</th></tr></thead><tbody>${linhas||'<tr><td colspan="5" style="text-align:left;color:var(--pl-mu)">Nenhum cliente ativo.</td></tr>'}
         <tr class="tot"><td>Total</td><td>${R2(C.b.mrr)}</td><td>${R2(riscoTot)}</td><td>${R2(upTot)}</td><td>${R2(liq)}</td></tr></tbody></table></div></div>
@@ -33370,7 +33414,14 @@ html body span.gx-aj:hover,html body span.gx-aj:focus-visible{color:#7C3AED;outl
     const p=C.pr,a=p.alertas,t=p.taxasPadrao;
     const num=(id,lbl,val,dica,suf,step)=>`<div class="pl-f"><label for="${id}">${lbl}</label><div class="${suf?'suf':''}"><input id="${id}" type="number" step="${step||'any'}" value="${val==null||val===''?'':val}" inputmode="decimal">${suf?`<span>${suf}</span>`:''}</div>${dica?`<small>${dica}</small>`:''}</div>`;
     const pc=v=>v==null||v===''?'':Math.round(+v*1000)/10;
-    return `<div class="pl-card"><h3>Cenário de ${S.ano}</h3><p class="sub">O forecast recalcula na hora quando você salva.</p><div class="pl-form">
+    const L1=C.linhas;
+    const resumo=`<div class="pl2-kpis">
+      ${plK('MRR em dezembro com estas metas',gxMoedaCurta(L1[11].fim),`saindo de ${gxMoedaCurta(C.mrrIni)} hoje`,'dest')}
+      ${plK('Faturamento no ano',gxMoedaCurta(L1.reduce((a,l)=>a+l.fat,0)),`lucro líquido ${gxMoedaCurta(L1.reduce((a,l)=>a+l.lucro,0))}`)}
+      ${plK('Leads por mês',N(C.leadsNec),`para ${N(p.metaNovos)} clientes novos/mês`)}
+      ${plK('Investimento por mês',gxMoedaCurta(C.leadsNec*C.tx.cpl),`CPL ${R2(C.tx.cpl)}`)}
+    </div>`;
+    return resumo+`<div class="pl-card"><h3>Metas de ${S.ano}</h3><p class="sub">O que você quer alcançar. O plano e o painel recalculam quando você salva.</p><div class="pl-form">
         ${num('pl-meta','Meta de clientes novos/mês',p.metaNovos,'Quantos contratos novos por mês.','',1)}
         ${num('pl-exp','Expansão do MRR/mês',pc(p.expansao),'Upsell e reajustes sobre a base.','%')}
         ${num('pl-desp','Despesa fixa/mês',p.despesaFixa,'Folha, ferramentas, estrutura. O real vem de Finanças.','R$')}
@@ -33384,13 +33435,14 @@ html body span.gx-aj:hover,html body span.gx-aj:focus-visible{color:#7C3AED;outl
       </div></div>
       <div class="pl-card"><h3>Vendas adicionais por mês</h3><p class="sub">Receita pontual (projetos, setup). Entra no faturamento, não no MRR.</p>
         <div class="pl-mes">${C.meses.map((m,i)=>`<div class="pl-f"><label for="pl-va-${i}">${MESES[i]}/${String(S.ano).slice(2)}</label><input id="pl-va-${i}" data-m="${m}" class="pl-va" type="number" step="any" value="${(p.vendasAdicionais||{})[m]||''}" placeholder="0"></div>`).join('')}</div></div>
-      <div class="pl-card"><h3>Critérios dos alertas</h3><p class="sub">Abaixo do mínimo (ou churn acima do máximo) aparece "Corrigir funil" no Painel.</p><div class="pl-form">
+      <details class="pl-card pl2-det"><summary><h3>Avançado: mínimos do funil e taxas padrão</h3></summary>
+      <p class="sub" style="margin-top:10px"><b>Mínimos do funil.</b> Abaixo do mínimo (ou churn acima do máximo) a etapa aparece em vermelho e vira o gargalo no Painel.</p><div class="pl-form">
         ${num('pl-a-r','Resposta mínima',pc(a.resposta),'','%')}${num('pl-a-a','Agendamento mínimo',pc(a.agendamento),'','%')}${num('pl-a-c','Comparecimento mínimo',pc(a.comparecimento),'','%')}${num('pl-a-f','Fechamento mínimo',pc(a.fechamento),'','%')}${num('pl-a-ch','Churn máximo',pc(a.churnMax),'','%')}
-      </div></div>
-      <div class="pl-card"><h3>Taxas padrão</h3><p class="sub">Usadas só enquanto o ano ainda não tem dados de funil.</p><div class="pl-form">
-        ${num('pl-t-r','Resposta',pc(t.resposta),'','%')}${num('pl-t-a','Agendamento',pc(t.agendamento),'','%')}${num('pl-t-c','Comparecimento',pc(t.comparecimento),'','%')}${num('pl-t-f','Fechamento',pc(t.fechamento),'','%')}${num('pl-t-cpl','Custo por lead (CPL)',t.cpl,'','R$')}
       </div>
-      <div class="pl-btns"><button type="button" class="pl-btn pri" onclick="plSalvarPrem()">Salvar metas</button></div></div>`;
+      <p class="sub" style="margin-top:14px"><b>Taxas padrão.</b> Usadas só enquanto o ano ainda não tem dados de funil.</p><div class="pl-form">
+        ${num('pl-t-r','Resposta',pc(t.resposta),'','%')}${num('pl-t-a','Agendamento',pc(t.agendamento),'','%')}${num('pl-t-c','Comparecimento',pc(t.comparecimento),'','%')}${num('pl-t-f','Fechamento',pc(t.fechamento),'','%')}${num('pl-t-cpl','Custo por lead (CPL)',t.cpl,'','R$')}
+      </div></details>
+      <div class="pl2-salvar"><span>As mudanças só valem depois de salvar.</span><button type="button" class="pl-btn pri" onclick="plSalvarPrem()">Salvar metas</button></div>`;
   }
 
   // ── ações ──
@@ -33624,6 +33676,35 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
 .pl2-acao{margin:12px 0 0}
 @media (max-width:1100px){.pl2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.pl2-plano{grid-template-columns:1fr}.pl2-plano .pl2-seta{transform:rotate(90deg)}.pl2-funil>.pl2-seta{display:none}.pl2-kpis{grid-template-columns:1fr}}
+
+.pl-k b i.pl2-vv{font-style:normal;font-size:inherit}
+.pl2-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.pl2-row>.pl-card{margin-bottom:0}
+.pl2-fv{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.pl2-fvl{display:grid;grid-template-columns:120px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:12.5px;font-weight:600}
+.pl2-fvl b{text-align:right;color:var(--pl-mu);font-size:12px;font-variant-numeric:tabular-nums}
+.pl2-fvb{position:relative;height:30px;border-radius:9px;background:var(--pl-soft)}
+.pl2-fvb i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(90deg,#7C3AED,#A855F7)}
+.pl2-fvb em{position:absolute;left:10px;top:6px;font-style:normal;font-weight:800;color:#fff;font-size:12.5px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.pl2-det>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+.pl2-det>summary::-webkit-details-marker{display:none}
+.pl2-det>summary::before{content:'▸';color:var(--pl-mu);transition:transform .15s}
+.pl2-det[open]>summary::before{transform:rotate(90deg)}
+.pl2-det>summary h3{margin:0}
+.pl2-conc{margin:4px 0 12px}
+.pl2-stack{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px}
+.pl2-stack i{display:block;height:100%}
+.pl2-lst{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.pl2-lst li{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--pl-line);font-size:12.5px}
+.pl2-lst li:last-child{border-bottom:0}
+.pl2-lst li>i{width:10px;height:10px;border-radius:3px}
+.pl2-lst li>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.pl2-lst li>em{font-style:normal;color:var(--pl-mu);font-size:11.5px;font-variant-numeric:tabular-nums}
+.pl2-lst li>b{font-variant-numeric:tabular-nums;text-align:right}
+.pl2-salvar{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:flex-end;gap:12px;background:var(--pl-card);border:1px solid var(--pl-line);border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px -12px rgba(30,20,70,.25)}
+.pl2-salvar span{font-size:12.5px;color:var(--pl-mu);margin-right:auto}
+@media (max-width:1100px){.pl2-row{grid-template-columns:1fr}}
+@media (max-width:640px){.pl2-fvl{grid-template-columns:90px minmax(0,1fr) 40px}}
 </style>
 <script id="gx-fin-js">
 (function(){
