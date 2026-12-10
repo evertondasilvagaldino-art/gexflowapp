@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13g</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13h</span></div>
   </div>
 </aside>
 
@@ -21895,7 +21895,7 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
       return `<article class="gxi-card gxi-wa-card${isMine?' gxi-wa-active':''}" style="--accent:${p.accent};--soft:${p.soft}"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}${badge}</div></div><span class="gxi-pill ${isMine?'pending':'off'}" id="gxi-wa-${key}-pill">${isMine?'Verificando…':'Não conectado'}</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">${note}</div><div class="gxi-card-actions" id="gxi-wa-${key}-actions">${isMine?`<button class="gxi-btn small danger" onclick="gxiDisconnectZapi()">Desconectar</button>`:''}${mainBtn}</div></article>`;
     }
     if(p.id==='google_ads'&&typeof window.gxGadsCardHtml==='function')return window.gxGadsCardHtml(p,gxiBrandIcon(p));
-    const c=connection(p.id),on=c.status==='connected',pending=c.status==='pending';return `<article class="gxi-card" style="--accent:${p.accent};--soft:${p.soft}"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}</div></div><span class="gxi-pill ${on?'on':pending?'pending':'off'}">${on?'Conectado':pending?'Pendente':'Não conectado'}</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">${on?`Conta: ${E(c.assets?.name||c.assets?.account||'Conexão oficial')}`:'Autorização oficial, sem expor tokens no navegador.'}</div><div class="gxi-card-actions">${on?`<button class="gxi-btn small" onclick="gxiTestConnection('${p.id}')">Testar</button><button class="gxi-btn small danger" onclick="gxiDisconnect('${p.id}')">Desconectar</button>`:`<button class="gxi-btn primary small" onclick="gxiConnect('${p.id}')">${p.button}</button>`}</div></article>`};
+    const c=connection(p.id),on=c.status==='connected',pending=c.status==='pending';return `<article class="gxi-card" style="--accent:${p.accent};--soft:${p.soft}"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}</div></div><span class="gxi-pill ${on?'on':pending?'pending':'off'}">${on?'Conectado':pending?'Pendente':'Não conectado'}</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">${on?`Conta: ${E(c.assets?.name||c.assets?.account||'Conexão oficial')}`:(p.id==='meta_ads'?'Entre com o Facebook que gerencia as contas de anúncios.':'Clique em conectar e autorize a sua conta.')}</div><div class="gxi-card-actions">${on?`<button class="gxi-btn small" onclick="gxiTestConnection('${p.id}')">Testar</button><button class="gxi-btn small danger" onclick="gxiDisconnect('${p.id}')">Desconectar</button>`:`<button class="gxi-btn primary small" onclick="gxiConnect('${p.id}')">${p.button}</button>`}</div></article>`};
     // 10/12/2026: tela organizada por assunto, com filtro e busca. Os cards e os ids continuam os mesmos
     // (o status ao vivo do WhatsApp e do Asaas segue atualizando pelos mesmos ids).
     const so=ids=>VISIBLE_PROVIDERS.filter(p=>ids.includes(p.id));
@@ -21903,14 +21903,13 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
     const secs=[
       {k:'whatsapp',t:'WhatsApp',s:'Escolha UMA forma de conectar o seu número. Só uma fica ativa por vez.',html:so(['whatsapp','whatsapp_zapi','whatsapp_oficial']).map(cardDe).join(''),extra:zapiConfigHtml(),wa:true},
       {k:'anuncios',t:'Anúncios',s:'Alimentam o BI de anúncios e o rastreio dos leads.',html:VISIBLE_PROVIDERS.filter(p=>p.cat==='Anúncios').map(cardDe).join('')},
-      {k:'pagamentos',t:'Pagamentos',s:'Somente leitura: o GexFlow não cria nem altera cobranças.',html:asaasTileHtml(),extra:asaasConfigHtml()},
-      {k:'email',t:'E-mail',s:'Os e-mails das suas automações saem pela sua caixa.',html:_visRole==='Colaborador'?'':gxiSmtpTileHtml(),extra:_visRole==='Colaborador'?'':smtpConfigHtml(true)}
+      {k:'outros',t:'Pagamentos e e-mail',s:'',html:asaasTileHtml()+(_visRole==='Colaborador'?'':gxiSmtpTileHtml()),extra:asaasConfigHtml()+(_visRole==='Colaborador'?'':smtpConfigHtml(true))}
     ].filter(x=>x.html);
     const chips=[['todas','Todas'],['conectadas','Conectadas'],...secs.map(x=>[x.k,x.t])];
     const barra=`<div class="gxi3-bar"><div class="gxi3-seg" role="group" aria-label="Filtrar integrações">${chips.map(([k,t])=>`<button type="button" data-f="${k}" class="${gxi3Filtro===k?'on':''}" onclick="gxi3Filtrar('${k}')">${t}</button>`).join('')}</div><input type="search" class="gxi3-q" placeholder="Pesquisar integração…" value="${A(gxi3Busca)}" oninput="gxi3Buscar(this.value)" aria-label="Pesquisar integração"></div>`;
-    const corpo=secs.map(x=>`<section class="gxi3-sec" data-sec="${x.k}"><div class="gxi3-h"><h2>${x.t}</h2><small>${x.s}</small></div><div class="gxi-grid${x.wa?' gxi3-wa'+(waProv?' tem':''):''}">${x.html}</div>${x.extra||''}</section>`).join('');
+    const corpo=secs.map(x=>`<section class="gxi3-sec" data-sec="${x.k}"><div class="gxi3-h"><h2>${x.t}</h2>${x.wa&&waProv?`<button type="button" class="gxi3-troca" onclick="this.closest('.gxi3-sec').querySelector('.gxi3-wa').classList.toggle('ver');this.textContent=this.textContent.startsWith('Trocar')?'Esconder opções':'Trocar forma de conexão'">Trocar forma de conexão</button>`:''}</div><div class="gxi-grid${x.wa?' gxi3-wa'+(waProv?' tem':''):''}">${x.html}</div>${x.extra||''}</section>`).join('');
     setTimeout(gxi3Aplicar,0);
-    return `${summaryHtml}${barra}${corpo}<div class="gxi3-dica">${gxiIco('config')}<span><b>Cada conexão é só sua.</b> Senhas e chaves ficam guardadas no servidor, nunca no navegador, e ninguém mais vê ou mexe nas suas contas.</span></div>`}
+    return `${barra}${corpo}`}
   let gxi3Filtro='todas',gxi3Busca='';
   function gxi3Aplicar(){
     const q=String(gxi3Busca||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -21927,6 +21926,8 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
       sec.querySelectorAll(':scope > .gxi-conv-grid').forEach(x=>x.style.display=(q||gxi3Filtro==='conectadas')?'none':'');
     });
     document.querySelectorAll('#page-integracoes .gxi3-seg button').forEach(b=>b.classList.toggle('on',b.dataset.f===gxi3Filtro));
+    const nOn=[...document.querySelectorAll('#page-integracoes .gxi-grid > .gxi-card')].filter(c=>c.querySelector('.gxi-pill.on')||c.classList.contains('gxi-wa-active')).length;
+    const bc=document.querySelector('#page-integracoes .gxi3-seg [data-f="conectadas"]');if(bc)bc.textContent='Conectadas'+(nOn?' ('+nOn+')':'');
   }
   window.gxi3Filtrar=k=>{gxi3Filtro=k;gxi3Aplicar()};
   window.gxi3Buscar=v=>{gxi3Busca=v;gxi3Aplicar()};
@@ -35861,6 +35862,42 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
 #page-integracoes .gxi3-dica{display:flex;gap:10px;align-items:flex-start;margin-top:26px;background:#fff;border:1px dashed var(--border);border-radius:14px;padding:13px 15px;font-size:12.5px;color:var(--muted)}
 #page-integracoes .gxi3-dica b{color:var(--txt)}
 @media(max-width:700px){#page-integracoes .gxi3-q{margin-left:0;width:100%;min-width:0}}
+</style>
+
+<style id="gx-integracoes-v4">
+/* Integrações v4 (10/12/2026): mais enxuta — sem cabeçalho grande nem números, cards baixos em 2 colunas */
+#page-integracoes .gxi-head{background:none;border:0;box-shadow:none;padding:0 2px}
+#page-integracoes .gxi-kicker,#page-integracoes .gxi-sub{display:none}
+#page-integracoes .gxi-title{font-size:26px;font-weight:800}
+#page-integracoes .gxi-summary{display:none}
+#page-integracoes .gxi3-bar{margin:0;padding:6px;border-radius:12px}
+#page-integracoes .gxi3-sec{margin-top:18px}
+#page-integracoes .gxi3-h{margin:0 0 8px;align-items:center}
+#page-integracoes .gxi3-h h2{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#page-integracoes .gxi3-troca{margin-left:auto;border:0;background:none;color:#7C3AED;font:700 12.5px inherit;font-family:inherit;cursor:pointer;padding:4px 6px;border-radius:8px}
+#page-integracoes .gxi3-troca:hover{background:#F3EEFF}
+#page-integracoes .gxi3-sec .gxi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#page-integracoes .gxi3-sec .gxi-card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:10px;align-items:center;padding:14px 16px;min-height:0;opacity:1}
+#page-integracoes .gxi3-sec .gxi-card > *{grid-column:1/-1}
+#page-integracoes .gxi3-sec .gxi-card > p{display:none}
+#page-integracoes .gxi3-sec .gxi-card-top{align-items:center}
+#page-integracoes .gxi3-sec .gxi-icon{width:38px;height:38px;border-radius:11px}
+#page-integracoes .gxi3-sec .gxi-icon svg{width:22px;height:22px}
+#page-integracoes .gxi3-sec .gxi-card h3{font-size:14.5px;margin:0}
+#page-integracoes .gxi3-sec .gxi-card-cat{display:none}
+#page-integracoes .gxi3-sec .gxi-wa-badge{margin-left:6px}
+#page-integracoes .gxi3-sec .gxi-card-note{grid-column:1/2;margin:0;background:none;border:0;padding:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-integracoes .gxi3-sec .gxi-card-note br{display:none}
+#page-integracoes .gxi3-sec .gxi-card-actions{grid-column:2/3;margin:0;justify-content:flex-end;flex-wrap:nowrap}
+#page-integracoes .gxi3-sec .gxi-card:has(.gxg-grupos) .gxi-card-actions{grid-column:1/-1;justify-content:flex-start}
+#page-integracoes .gxi3-sec .gxi-card:has(.gxg-grupos){grid-column:1/-1}
+#page-integracoes .gxi3-sec .gxg-grupos{margin:0}
+#page-integracoes .gxi3-wa.tem:not(.ver) .gxi-wa-card:not(.gxi-wa-active){display:none!important}
+#page-integracoes .gxi3-wa.tem .gxi-wa-card:not(.gxi-wa-active){opacity:1}
+#page-integracoes .gxi3-sec > .gxi-conv-grid:not(:has(.gxi-open)){display:none!important}
+#page-integracoes .gxi-btn.small{height:32px;padding:0 12px;font-size:12px;border-radius:9px}
+@media(max-width:900px){#page-integracoes .gxi3-sec .gxi-grid{grid-template-columns:1fr}}
+@media(max-width:560px){#page-integracoes .gxi3-sec .gxi-card-note{grid-column:1/-1;white-space:normal}#page-integracoes .gxi3-sec .gxi-card-actions{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}}
 </style>
 </body>
 </html>
