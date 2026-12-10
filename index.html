@@ -2424,7 +2424,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13w</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13x</span></div>
   </div>
 </aside>
 
@@ -36466,10 +36466,10 @@ html[data-theme="dark"] #gxcp-root{--cp-ps:rgba(124,58,237,.18);--cp-oks:rgba(16
     const ateOk=ate>hoje()?hoje():ate;let v;
     if(c.plat==='meta'){
       const j=await fn('meta-ads-report',{adAccountId:c.id,since:de,until:ateOk,leve:true,serie:true});
-      v={conta:c,camps:(j.campaigns||[]).map(x=>({plat:'meta',id:String(x.id),nome:x.name,status:x.status,spend:+x.spend||0,clicks:+x.clicks||0,impr:+x.impressions||0})),serie:j.serie||{}};
+      v={conta:c,camps:(j.campaigns||[]).map(x=>({plat:'meta',id:String(x.id),nome:x.name,status:x.status,spend:+x.spend||0,clicks:+x.clicks||0,impr:+x.impressions||0,leads:+x.leads||0,msgs:+x.messages||0,vendas:+x.purchases||0,fat:+x.revenue||0})),serie:j.serie||{},serieValor:j.serieValor||{}};
     }else{
       const j=await fn('google-ads-manage',{acao:'relatorio',id:c.conn,conta:c.id,de,ate:ateOk});
-      v={conta:c,camps:(j.campanhas||[]).map(x=>({plat:'google',id:String(x.id),nome:x.name,status:x.status,spend:+x.spend||0,clicks:+x.clicks||0,impr:+x.impressions||0})),serie:j.serie||{}};
+      v={conta:c,camps:(j.campanhas||[]).map(x=>({plat:'google',id:String(x.id),nome:x.name,status:x.status,spend:+x.spend||0,clicks:+x.clicks||0,impr:+x.impressions||0,leads:x.leads!=null?+x.leads||0:+x.conversions||0,msgs:0,vendas:+x.vendas||0,fat:+x.value||0})),serie:j.serie||{},serieValor:j.serieValor||{}};
     }
     cache.set(ck,{t:Date.now(),v});return v;
   }
@@ -36488,7 +36488,7 @@ html[data-theme="dark"] #gxcp-root{--cp-ps:rgba(124,58,237,.18);--cp-oks:rgba(16
     }finally{st.carregando=false;pintar()}
   }
 
-  // ── leads → campanha ──
+  // ── campanha do lead (só para o bloco "Origem do anúncio" no lead) ──
   const META_SRC=/^(an|ig|fb|facebook|instagram|meta|metaads|meta_ads|msg|messenger|th|threads|audience_network)$/i;
   const GOO_SRC=/google|adwords|gads|youtube|yt/i;
   function bruto(l){let c=String(l.utm_campaign||'').trim();if(/\{\{|^\(not set\)$|^undefined$/i.test(c))c='';return c||String(l.metaCampaignName||'').trim()}
@@ -36499,71 +36499,32 @@ html[data-theme="dark"] #gxcp-root{--cp-ps:rgba(124,58,237,.18);--cp-oks:rgba(16
     if(/^\d{15,}$/.test(raw))return 'meta';if(/^\d{9,12}$/.test(raw))return 'google';
     return raw?'outro':'';
   }
-  function etapas(l){
-    try{const f=getFunnelForLead(l);const s=(f?.stages||[]).slice().sort((a,b)=>a.order-b.order);
-      const main=s.filter(x=>!x.isLost&&!(typeof GX_PARK_RE!=='undefined'&&GX_PARK_RE.test(x.name||'')&&!x.isWon));return main}catch(e){return []}
-  }
-  function qualificado(l){
-    if(ganho(l))return true;
-    const main=etapas(l);if(main.length<2)return false;
-    const pos=new Map();main.forEach((s,i)=>{pos.set('id:'+s.id,i);pos.set('n:'+String(s.name||'').trim().toLowerCase(),i)});
-    const at=x=>Math.max(pos.has('id:'+x.s)?pos.get('id:'+x.s):-1,pos.has('n:'+String(x.n||'').trim().toLowerCase())?pos.get('n:'+String(x.n||'').trim().toLowerCase()):-1);
-    let mx=at({s:l.stageId,n:l.estagio});
-    (Array.isArray(l.stageHistory)?l.stageHistory:[]).forEach(h=>{mx=Math.max(mx,at(h||{}))});
-    return mx>=1;
-  }
-  function ganho(l){try{return !!isWonOpportunity(l)}catch(e){return /ganh/i.test(String(l.dealStatus||l.status||''))}}
-  function fechouEm(l){return dk(l.dataFechamento||l.closedAt||l.wonAt||l._updatedAt||l.updatedAt)}
-  function nasceuEm(l){return dk(l.createdAt||l.dataInicio||l.data)}
 
+  // ── números: só o que vem das plataformas de anúncio (sem cruzar com o funil do GexFlow) ──
   function montar(o){
-    o=o||{};const [de,ate]=o.de?[o.de,o.ate]:periodo();const din=dinheiro();const rels=o.rels||st.relatorios;const fPlat=o.de?'todas':st.plat,fFunil=o.de?'':st.funil,fQ=o.de?'':st.q;
-    const camps=[];rels.forEach(r=>r.camps.forEach(c=>camps.push({...c,conta:r.conta.nome})));
-    const porId=new Map(),porNome=new Map();
-    camps.forEach(c=>{porId.set(c.id,c);const n=String(c.nome||'').trim().toLowerCase();if(n&&!porNome.has(n))porNome.set(n,c)});
-    const rows=new Map();
-    const row=(k,base)=>{if(!rows.has(k))rows.set(k,{k,plat:base.plat,nome:base.nome,conta:base.conta||'',status:base.status||'',id:base.id||'',spend:0,clicks:0,leads:0,qual:0,vendas:0,fat:0,semConta:!!base.semConta,semana:{}});return rows.get(k)};
-    camps.forEach(c=>{if(c.spend>0){const r=row(c.plat+':'+c.id,c);r.spend+=c.spend;r.clicks+=c.clicks}});
-    let leadsTodos=[];try{leadsTodos=excludePartnerFunnelLeads(DB.get('leads')||[])}catch(e){leadsTodos=DB.get('leads')||[]}
-    if(fFunil)leadsTodos=leadsTodos.filter(l=>String(l.funnelId||'')===fFunil);
-    let semCamp=0;
-    const chave=l=>{
-      const raw=bruto(l);const p=platLead(l,raw);if(!p)return null;
-      const c=raw?(porId.get(raw)||porNome.get(raw.toLowerCase())):null;
-      if(c)return row(c.plat+':'+c.id,c);
-      if(!raw)return row(p+':_',{plat:p,nome:(p==='meta'?'Meta':p==='google'?'Google':'Outros')+' · sem campanha identificada',semConta:true});
-      const nome=String(l.metaCampaignName||'').trim()||(/^\d+$/.test(raw)?'Campanha '+raw:raw);
-      return row('raw:'+raw.toLowerCase(),{plat:p,nome,id:/^\d+$/.test(raw)?raw:'',semConta:true});
-    };
-    const semanas=[];{let s=de;const d0=new Date(de+'T12:00:00');const back=(d0.getDay()+6)%7;s=addD(de,-back);while(s<=ate){semanas.push(s);s=addD(s,7)}}
-    const semDe=k=>{for(let i=semanas.length-1;i>=0;i--)if(k>=semanas[i])return semanas[i];return semanas[0]};
-    leadsTodos.forEach(l=>{
-      const n=nasceuEm(l);const w=ganho(l);const f=w?fechouEm(l):'';
-      const entra=n&&n>=de&&n<=ate,vende=w&&f&&f>=de&&f<=ate;
-      if(!entra&&!vende)return;
-      const r=chave(l);if(!r){if(entra)semCamp++;return}
-      if(entra){r.leads++;if(qualificado(l))r.qual++;const s=semDe(n);(r.semana[s]=r.semana[s]||{l:0,v:0,f:0}).l++}
-      if(vende){r.vendas++;const v=parseFloat(l.valor||l.value)||0;r.fat+=v;const s=semDe(f);const o=(r.semana[s]=r.semana[s]||{l:0,v:0,f:0});o.v++;o.f+=v}
-    });
-    let lista=[...rows.values()];
+    o=o||{};const [de,ate]=o.de?[o.de,o.ate]:periodo();const rels=o.rels||st.relatorios;const fPlat=o.de?'todas':st.plat,fQ=o.de?'':st.q;
+    let lista=[];rels.forEach(r=>r.camps.forEach(c=>{if(c.spend>0||c.leads||c.msgs||c.vendas)lista.push({...c,k:c.plat+':'+c.id,conta:r.conta.nome})}));
     if(fPlat!=='todas')lista=lista.filter(r=>r.plat===fPlat);
     if(fQ){const q=fQ.toLowerCase();lista=lista.filter(r=>(r.nome+' '+r.conta+' '+r.id).toLowerCase().includes(q))}
-    const ord=st.ordem;lista.sort((a,b)=>(din&&ord==='spend'?(b.spend-a.spend):0)||(b.vendas-a.vendas)||(b.leads-a.leads));
-    // gasto por semana (das contas da plataforma filtrada)
-    const gastoSem={};rels.forEach(r=>{if(fPlat!=='todas'&&r.conta.plat!==fPlat)return;Object.entries(r.serie||{}).forEach(([d,v])=>{if(d<de||d>ate)return;const s=semDe(d);gastoSem[s]=(gastoSem[s]||0)+(+v||0)})});
-    const T=lista.reduce((a,r)=>{a.spend+=r.spend;a.leads+=r.leads;a.qual+=r.qual;a.vendas+=r.vendas;a.fat+=r.fat;return a},{spend:0,leads:0,qual:0,vendas:0,fat:0});
-    // investido do topo = soma do gasto das contas (inclui campanhas sem lead); bate com a tabela
-    return {de,ate,lista,T,semanas,gastoSem,semCamp};
+    lista.sort((a,b)=>(b.spend-a.spend)||(b.vendas-a.vendas)||(b.leads-a.leads));
+    const semanas=[];{const d0=new Date(de+'T12:00:00');let s=addD(de,-((d0.getDay()+6)%7));while(s<=ate){semanas.push(s);s=addD(s,7)}}
+    const semDe=k=>{for(let i=semanas.length-1;i>=0;i--)if(k>=semanas[i])return semanas[i];return semanas[0]};
+    const gastoSem={},fatSem={};
+    rels.forEach(r=>{if(fPlat!=='todas'&&r.conta.plat!==fPlat)return;
+      Object.entries(r.serie||{}).forEach(([d,v])=>{if(d<de||d>ate)return;const s=semDe(d);gastoSem[s]=(gastoSem[s]||0)+(+v||0)});
+      Object.entries(r.serieValor||{}).forEach(([d,v])=>{if(d<de||d>ate)return;const s=semDe(d);fatSem[s]=(fatSem[s]||0)+(+v||0)})});
+    const T=lista.reduce((a,r)=>{a.spend+=r.spend;a.impr+=r.impr||0;a.clicks+=r.clicks||0;a.leads+=r.leads;a.msgs+=r.msgs;a.vendas+=r.vendas;a.fat+=r.fat;return a},{spend:0,impr:0,clicks:0,leads:0,msgs:0,vendas:0,fat:0});
+    return {de,ate,lista,T,semanas,gastoSem,fatSem};
   }
-
-  function leitura(r,din){
-    const mult=st.valorTipo==='mensal'?12:1;
-    if(din&&r.spend>0&&r.leads===0)return ['er','Gastando sem lead',`Gastou ${BRL(r.spend)} e nenhum lead chegou ao GexFlow. Confira o formulário, a UTM ou a conexão.`];
-    if(din&&r.spend>0&&r.vendas>0&&r.fat*mult/r.spend>=3)return ['ok','▲ Escalar',`Cada R$ 1 investido voltou R$ ${(Math.round(r.fat*mult/r.spend*10)/10).toLocaleString('pt-BR')}${mult>1?' em 12 meses':''}.`];
-    if(r.leads>=8&&r.qual/r.leads>=.6&&r.vendas===0)return ['wa','Leads bons, sem venda',`${PCT(r.qual,r.leads)} dos leads avançaram no funil, mas nenhum fechou. O gargalo está no comercial, não no anúncio.`];
-    if(r.leads>=8&&r.qual/r.leads<.3)return ['wa','Leads fracos',`Só ${PCT(r.qual,r.leads)} dos leads avançaram. Reveja o público ou a promessa do anúncio.`];
-    if(din&&r.spend===0&&r.vendas>0)return ['nt','Sem gasto no período','Vendas de leads que chegaram antes.'];
-    if(r.semConta&&din&&r.leads>0)return ['nt','Sem custo','Campanha de uma conta não escolhida (ou sem UTM). Escolha a conta para ver o investido.'];
+  const NN=v=>(Math.round((+v||0)*10)/10).toLocaleString('pt-BR');
+  function leitura(r,cplMedio){
+    const res=r.leads+r.msgs;
+    if(r.spend>0&&res===0&&r.vendas===0)return ['er','Gastando sem resultado',`Gastou ${BRL(r.spend)} e não gerou lead, conversa nem venda. Reveja o anúncio, o público ou o rastreamento.`];
+    if(r.spend>0&&r.fat/r.spend>=3)return ['ok','▲ Escalar',`Cada R$ 1 investido voltou R$ ${(Math.round(r.fat/r.spend*10)/10).toLocaleString('pt-BR')} em vendas.`];
+    if(r.vendas>0&&r.spend>0&&r.fat/r.spend<1)return ['wa','Vendendo no prejuízo',`As vendas desta campanha (${BRL(r.fat)}) ainda não pagaram o investido.`];
+    if(res>=10&&r.vendas===0)return ['wa','Resultado sem venda',`${NN(res)} leads/conversas e nenhuma venda registrada no anúncio. Confira se o evento de compra está configurado.`];
+    if(res>0&&cplMedio&&r.spend/res>cplMedio*1.6)return ['wa','Custo alto',`Cada resultado custou ${BRL(r.spend/res)}, bem acima da média (${BRL(cplMedio)}).`];
+    if(res>0&&cplMedio&&r.spend/res<cplMedio*.7)return ['ok','Custo baixo',`Cada resultado custou ${BRL(r.spend/res)}, abaixo da média (${BRL(cplMedio)}).`];
     return ['nt','Acompanhar',''];
   }
   const LOGO={meta:'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#0866FF" d="M6.9 5C4.1 5 2 8.6 2 12.5 2 15.3 3.3 17 5.3 17c1.6 0 2.8-.8 4.6-3.6l1.2-1.9 1.2 1.9c1.8 2.8 3 3.6 4.6 3.6 2 0 3.3-1.7 3.3-4.5C20.2 8.6 18.1 5 15.3 5c-1.6 0-2.9 1-4.2 3C9.8 6 8.5 5 6.9 5Zm0 2.2c.9 0 1.8.8 3 2.7l-1.4 2.2c-1.3 2-2.1 2.7-3 2.7-.8 0-1.3-.8-1.3-2.2 0-2.9 1.3-5.4 2.7-5.4Zm8.4 0c1.4 0 2.7 2.5 2.7 5.4 0 1.4-.5 2.2-1.3 2.2-.9 0-1.7-.7-3-2.7l-1.4-2.2c1.2-1.9 2.1-2.7 3-2.7Z"/></svg>',
@@ -36573,79 +36534,66 @@ html[data-theme="dark"] #gxcp-root{--cp-ps:rgba(124,58,237,.18);--cp-oks:rgba(16
 
   function html(){
     const din=dinheiro();
+    const head0=`<div class="gl-head"><div><h1>Campanhas</h1><p>Investimento e resultado das campanhas do Meta Ads e do Google Ads.</p></div></div>`;
+    if(!din)return head0+`<div class="gxcp-vazio">Este painel mostra investimento e faturamento dos anúncios, e fica disponível para Fundador, Adm e Parceiros.</div>`;
     const contas=todasContas(),escolhidas=contasEscolhidas();
-    const M=montar();const T=M.T;
-    const mult=st.valorTipo==='mensal'?12:1;
+    const M=montar();const T=M.T;const res=T.leads+T.msgs;
     const seg=(nome,opts,cur,fnn)=>`<div class="gxcp-seg" role="group" aria-label="${nome}">${opts.map(([v,l])=>`<button type="button" class="${v===cur?'on':''}" onclick="${fnn}('${v}')">${l}</button>`).join('')}</div>`;
-    let funis=[];try{funis=(getCommercialFunnels()||[]).filter(f=>f&&!f.isArchived)}catch(e){}
-    const head=`<div class="gl-head"><div><h1>Campanhas</h1><p>Quanto cada campanha custou, quantos leads trouxe, quantos viraram venda${din?' e quanto voltou':''}.</p></div>
-      <div class="gxcp-acts">${din?`<button class="gl-btn" onclick="gxCampContas()">Contas de anúncio${escolhidas.length?` · ${escolhidas.length}`:''}</button>`:''}<button class="gl-btn" onclick="gxCampAtualizar()" ${st.carregando?'disabled':''}>${st.carregando?'Atualizando…':'Atualizar'}</button></div></div>`;
+    const head=`<div class="gl-head"><div><h1>Campanhas</h1><p>Investimento e resultado das campanhas do Meta Ads e do Google Ads, direto das plataformas.</p></div>
+      <div class="gxcp-acts"><button class="gl-btn" onclick="gxCampContas()">Contas de anúncio${escolhidas.length?` · ${escolhidas.length}`:''}</button><button class="gl-btn" onclick="gxCampAtualizar()" ${st.carregando?'disabled':''}>${st.carregando?'Atualizando…':'Atualizar'}</button></div></div>`;
     const barra=`<div class="gxcp-barra">
       ${seg('Período',[['7d','7 dias'],['30d','30 dias'],['mes','Este mês'],['mespassado','Mês passado'],['90d','90 dias'],['custom','Personalizado']],st.per,'gxCampPer')}
       ${st.per==='custom'?`<span class="gxcp-datas"><input type="date" value="${E(st.de)}" onchange="gxCampData('de',this.value)" aria-label="De"> até <input type="date" value="${E(st.ate)}" onchange="gxCampData('ate',this.value)" aria-label="Até"></span>`:''}
       ${seg('Plataforma',[['todas','Todas'],['meta','Meta'],['google','Google']],st.plat,'gxCampPlat')}
-      <select class="gl-select gxcp-sel" style="width:auto;max-width:230px" onchange="gxCampFunil(this.value)" aria-label="Funil"><option value="">Todos os funis</option>${funis.map(f=>`<option value="${E(f.id)}" ${f.id===st.funil?'selected':''}>${E(f.name||f.nome||'Funil')}</option>`).join('')}</select>
       <input class="gxcp-busca" type="search" placeholder="Buscar campanha…" value="${E(st.q)}" oninput="gxCampBusca(this.value)" aria-label="Buscar campanha">
     </div>`;
     let aviso='';
-    if(din&&st.contasOk&&!contas.length)aviso=`<div class="gxcp-aviso"><b>Nenhuma conta de anúncio conectada.</b> Conecte o Meta Ads ou o Google Ads em Integrações para ver o investido. Leads e vendas já aparecem abaixo.<button class="gl-btn sm" onclick="navigate('integracoes')">Abrir Integrações</button></div>`;
-    else if(din&&contas.length&&!escolhidas.length)aviso=`<div class="gxcp-aviso"><b>Escolha as contas de anúncio desta empresa.</b> Você tem ${contas.length} conta${contas.length>1?'s':''} conectada${contas.length>1?'s':''}; marque só as que trazem leads para este GexFlow.<button class="gl-btn sm primary" onclick="gxCampContas()">Escolher contas</button></div>`;
+    if(st.contasOk&&!contas.length)aviso=`<div class="gxcp-aviso"><b>Nenhuma conta de anúncio conectada.</b> Conecte o Meta Ads ou o Google Ads em Integrações.<button class="gl-btn sm" onclick="navigate('integracoes')">Abrir Integrações</button></div>`;
+    else if(contas.length&&!escolhidas.length)aviso=`<div class="gxcp-aviso"><b>Escolha as contas de anúncio desta empresa.</b> Você tem ${contas.length} conta${contas.length>1?'s':''} conectada${contas.length>1?'s':''}.<button class="gl-btn sm primary" onclick="gxCampContas()">Escolher contas</button></div>`;
     const erros=st.erros.length?`<div class="gxcp-erro">Não consegui ler ${st.erros.length} conta${st.erros.length>1?'s':''}: ${st.erros.slice(0,3).map(E).join(' · ')}${st.erros.length>3?' …':''}</div>`:'';
     const k=(rot,val,sub,cls='')=>`<div class="gxcp-k ${cls}"><span>${rot}</span><b>${val}</b><small>${sub}</small></div>`;
-    const kpis=din?`<div class="gxcp-kpis">
+    const kpis=`<div class="gxcp-kpis">
       ${k('Investido',st.carregando&&!st.relatorios.length?'…':BRL(T.spend),`${escolhidas.length} conta${escolhidas.length===1?'':'s'} · ${M.lista.filter(r=>r.spend>0).length} campanhas com gasto`,'hero')}
-      ${k('Leads',N(T.leads),T.leads&&T.spend?`CPL ${BRL(T.spend/T.leads)}`:'chegaram no período')}
-      ${k('Qualificação',PCT(T.qual,T.leads),`${N(T.qual)} avançaram no funil`)}
-      ${k('Vendas',N(T.vendas),`conversão ${PCT(T.vendas,T.leads)}${T.vendas?' · ticket '+BRL(T.fat/T.vendas):''}`)}
-      ${k('Faturamento',BRL(T.fat),'vendas fechadas no período')}
-      ${k('CAC',T.vendas&&T.spend?BRL(T.spend/T.vendas):'—','investido ÷ vendas')}
-      ${k('ROAS',T.spend?X(T.fat/T.spend):'—','faturamento ÷ investido')}
-      ${mult>1?k('Retorno em 12 meses',T.spend?X(T.fat*12/T.spend):'—',`${BRL(T.fat*12)} de mensalidades`,'bom'):k('Valor da venda',`<select class="gxcp-vt" onchange="gxCampValorTipo(this.value)" aria-label="Tipo do valor da venda"><option value="total" selected>Valor total</option><option value="mensal">Mensalidade</option></select>`,'mensalidade mostra o retorno em 12 meses')}
-    </div>`:`<div class="gxcp-kpis c4">
-      ${k('Leads',N(T.leads),'chegaram no período','hero')}
-      ${k('Qualificação',PCT(T.qual,T.leads),`${N(T.qual)} avançaram no funil`)}
-      ${k('Vendas',N(T.vendas),'fechadas no período')}
-      ${k('Conversão',PCT(T.vendas,T.leads),'vendas ÷ leads')}
+      ${k('Leads',NN(T.leads),T.leads&&T.spend?`custo por lead ${BRL(T.spend/T.leads)}`:'formulários e conversões de lead')}
+      ${k('Conversas',NN(T.msgs),T.msgs&&T.spend?`custo por conversa ${BRL(T.spend/T.msgs)}`:'mensagens iniciadas (Meta)')}
+      ${k('Vendas',NN(T.vendas),T.vendas&&T.spend?`custo por venda ${BRL(T.spend/T.vendas)}`:'compras registradas nos anúncios')}
+      ${k('Faturamento',BRL(T.fat),'valor de compra informado nos anúncios')}
+      ${k('ROAS',T.spend?X(T.fat/T.spend):'—','faturamento ÷ investido',T.spend&&T.fat>=T.spend?'bom':'')}
+      ${k('Cliques',N(T.clicks),T.clicks&&T.spend?`CPC ${BRL(T.spend/T.clicks)} · CTR ${PCT(T.clicks,T.impr)}`:'')}
+      ${k('Impressões',N(T.impr),T.impr&&T.spend?`CPM ${BRL(T.spend/T.impr*1000)}`:'')}
     </div>`;
     const lbl=s=>{const d=new Date(s+'T12:00:00');return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
-    const fatSem=M.semanas.map(s=>M.lista.reduce((a,r)=>a+((r.semana[s]||{}).f||0),0));
-    const leadSem=M.semanas.map(s=>M.lista.reduce((a,r)=>a+((r.semana[s]||{}).l||0),0));
-    const vendSem=M.semanas.map(s=>M.lista.reduce((a,r)=>a+((r.semana[s]||{}).v||0),0));
     let graf='';
     if(typeof gxGraficoLazy==='function'&&M.semanas.length>1){
-      graf=din?gxGraficoLazy({titulo:'gxcp-sem-'+M.semanas.length,altura:240,labels:M.semanas.map(lbl),labelsLongos:M.semanas.map(s=>'semana de '+lbl(s)),fmt:BRL0,
-        barras:[{nome:'Investido',cor:'#A78BFA',valores:M.semanas.map(s=>M.gastoSem[s]||0)}],linhas:[{nome:'Faturamento',cor:'#10B981',valores:fatSem,area:true}]})
-      :gxGraficoLazy({titulo:'gxcp-semc-'+M.semanas.length,altura:240,labels:M.semanas.map(lbl),labelsLongos:M.semanas.map(s=>'semana de '+lbl(s)),fmt:v=>N(Math.round(v)),
-        barras:[{nome:'Leads',cor:'#A78BFA',valores:leadSem}],linhas:[{nome:'Vendas',cor:'#10B981',valores:vendSem,area:true}]});
+      graf=gxGraficoLazy({titulo:'gxcp-sem-'+M.semanas.length,altura:240,labels:M.semanas.map(lbl),labelsLongos:M.semanas.map(s=>'semana de '+lbl(s)),fmt:BRL0,
+        barras:[{nome:'Investido',cor:'#A78BFA',valores:M.semanas.map(s=>M.gastoSem[s]||0)}],linhas:[{nome:'Faturamento',cor:'#10B981',valores:M.semanas.map(s=>M.fatSem[s]||0),area:true}]});
     }
     const fr=(rot,v,txt,pc,cor)=>`<div class="gxcp-fr"><span>${rot}</span><div class="gxcp-fb"><i style="width:${Math.max(4,Math.min(100,pc))}%${cor?';background:'+cor:''}"></i><em>${txt}</em></div><span class="gxcp-fp">${v}</span></div>`;
-    const base=Math.max(1,T.leads);
-    const funil=`<div class="gxcp-box"><h3>Do clique à venda</h3><p>${PLAT[st.plat]||'Todas as plataformas'} · ${lbl(M.de)} a ${lbl(M.ate)}</p><div class="gxcp-fun">
-      ${din?fr('Investido','—',BRL0(T.spend),100):''}
-      ${fr('Leads',din&&T.leads&&T.spend?BRL(T.spend/T.leads):'',N(T.leads),din?92:100)}
-      ${fr('Qualificados',PCT(T.qual,T.leads),N(T.qual),(din?92:100)*T.qual/base)}
-      ${fr('Vendas',PCT(T.vendas,T.qual),N(T.vendas),Math.max((din?92:100)*T.vendas/base,6),'linear-gradient(90deg,#10B981,#34D399)')}
-    </div><div class="gxcp-nota">Qualificado = passou da 1ª etapa do funil. Venda = fechou no período.</div></div>`;
-    const topo=`<div class="gxcp-row"><div class="gxcp-box"><h3>${din?'Investido x faturamento por semana':'Leads e vendas por semana'}</h3><p>${din?'Barras = quanto saiu em anúncio · linha = quanto voltou em vendas':'Barras = leads que chegaram · linha = vendas fechadas'}</p>${graf||'<div class="gxcp-vazio">Escolha um período maior que uma semana para ver o gráfico.</div>'}</div>${funil}</div>`;
-    // tabela / cards
+    const lg=v=>v>0?Math.log10(v+1):0;const top=lg(T.impr)||1;
+    const funil=`<div class="gxcp-box"><h3>Do anúncio à venda</h3><p>${PLAT[st.plat]||'Todas as plataformas'} · ${lbl(M.de)} a ${lbl(M.ate)}</p><div class="gxcp-fun">
+      ${fr('Impressões','',N(T.impr),100)}
+      ${fr('Cliques',PCT(T.clicks,T.impr),N(T.clicks),100*lg(T.clicks)/top)}
+      ${fr('Leads e conversas',PCT(res,T.clicks),NN(res),100*lg(res)/top)}
+      ${fr('Vendas',PCT(T.vendas,res),NN(T.vendas),Math.max(100*lg(T.vendas)/top,6),'linear-gradient(90deg,#10B981,#34D399)')}
+    </div><div class="gxcp-nota">Percentual = passagem da etapa anterior. Barras em escala reduzida para caber.</div></div>`;
+    const topo=`<div class="gxcp-row"><div class="gxcp-box"><h3>Investido x faturamento por semana</h3><p>Barras = quanto saiu em anúncio · linha = vendas informadas pelas plataformas</p>${graf||'<div class="gxcp-vazio">Escolha um período maior que uma semana para ver o gráfico.</div>'}</div>${funil}</div>`;
+    const cplMedio=res?T.spend/res:0;
     const pill=l=>`<span class="gxcp-pill ${l[0]}">${E(l[1])}</span>`;
     const logo=p=>`<span class="gxcp-lg ${p}" title="${PLAT[p]||''}">${LOGO[p]||LOGO.outro}</span>`;
     const sub=r=>[PLAT[r.plat],r.conta,r.status?(/ACTIVE|ENABLED/.test(r.status)?'ativa':/PAUS/.test(r.status)?'pausada':String(r.status).toLowerCase()):''].filter(Boolean).join(' · ');
-    const mini=p=>`<span class="gxcp-mini"><i style="width:${Math.round(Math.min(100,p*100))}%"></i></span>`;
-    const linhas=M.lista.map(r=>{const l=leitura(r,din);return `<tr>
+    const linhas=M.lista.map(r=>{const l=leitura(r,cplMedio);const rr=r.leads+r.msgs;return `<tr>
       <td><div class="gxcp-cp">${logo(r.plat)}<div><b>${E(r.nome)}</b><small>${E(sub(r))}</small></div></div></td>
-      ${din?`<td>${r.spend?BRL(r.spend):'—'}</td>`:''}<td>${N(r.leads)}</td>${din?`<td>${r.leads&&r.spend?BRL(r.spend/r.leads):'—'}</td>`:''}
-      <td>${r.leads?mini(r.qual/r.leads)+PCT(r.qual,r.leads):'—'}</td><td>${N(r.vendas)}</td><td>${r.leads?PCT(r.vendas,r.leads):'—'}</td>
-      ${din?`<td>${r.vendas&&r.spend?BRL(r.spend/r.vendas):'—'}</td><td>${BRL(r.fat)}</td><td class="${r.spend&&r.fat*mult/r.spend>=1?'gxcp-up':r.spend?'gxcp-dn':''}">${r.spend?X(r.fat*mult/r.spend):'—'}</td>`:''}
+      <td>${r.spend?BRL(r.spend):'—'}</td><td>${N(r.clicks)}</td><td>${NN(r.leads)}</td><td>${r.plat==='meta'?NN(r.msgs):'—'}</td><td>${rr&&r.spend?BRL(r.spend/rr):'—'}</td>
+      <td>${NN(r.vendas)}</td><td>${r.vendas&&r.spend?BRL(r.spend/r.vendas):'—'}</td><td>${BRL(r.fat)}</td><td class="${r.spend&&r.fat>=r.spend?'gxcp-up':r.spend&&r.fat?'gxcp-dn':''}">${r.spend?X(r.fat/r.spend):'—'}</td>
       <td>${pill(l)}</td></tr>`}).join('');
-    const th=`<tr><th>Campanha</th>${din?'<th>Investido</th>':''}<th>Leads</th>${din?'<th>CPL</th>':''}<th>Qualificação</th><th>Vendas</th><th>Conversão</th>${din?`<th>CAC</th><th>Faturamento</th><th>${mult>1?'Retorno 12m':'ROAS'}</th>`:''}<th>Leitura</th></tr>`;
-    const vazio=`<div class="gxcp-vazio">${st.carregando?'Carregando campanhas…':'Nenhuma campanha com gasto ou lead nesse período.'}</div>`;
+    const th=`<tr><th>Campanha</th><th>Investido</th><th>Cliques</th><th>Leads</th><th>Conversas</th><th>Custo/resultado</th><th>Vendas</th><th>Custo/venda</th><th>Faturamento</th><th>ROAS</th><th>Leitura</th></tr>`;
+    const vazio=`<div class="gxcp-vazio">${st.carregando?'Carregando campanhas…':'Nenhuma campanha com gasto ou resultado nesse período.'}</div>`;
     const tabela=M.lista.length?`<div class="gxcp-tbl"><table>${th}${linhas}</table></div>`:vazio;
-    const cards=M.lista.length?`<div class="gxcp-cards">${M.lista.map(r=>{const l=leitura(r,din);return `<div class="gxcp-c ${l[0]==='ok'?'best':''}">
+    const cards=M.lista.length?`<div class="gxcp-cards">${M.lista.map(r=>{const l=leitura(r,cplMedio);return `<div class="gxcp-c ${l[0]==='ok'?'best':''}">
       <div class="gxcp-ch">${logo(r.plat)}<div><b>${E(r.nome)}</b><small>${E(sub(r))}</small></div>${pill(l)}</div>
-      <div class="gxcp-g4">${din?`<div><span>Investido</span><b>${r.spend?BRL0(r.spend):'—'}</b></div>`:''}<div><span>Leads</span><b>${N(r.leads)}</b></div><div><span>Qualif.</span><b>${PCT(r.qual,r.leads)}</b></div><div><span>Vendas</span><b>${N(r.vendas)}</b></div>${din?`<div><span>CAC</span><b>${r.vendas&&r.spend?BRL0(r.spend/r.vendas):'—'}</b></div>`:''}</div>
+      <div class="gxcp-g4"><div><span>Investido</span><b>${r.spend?BRL0(r.spend):'—'}</b></div><div><span>Leads</span><b>${NN(r.leads+r.msgs)}</b></div><div><span>Vendas</span><b>${NN(r.vendas)}</b></div><div><span>ROAS</span><b>${r.spend?X(r.fat/r.spend):'—'}</b></div></div>
       ${l[2]?`<div class="gxcp-dica">${E(l[2])}</div>`:''}</div>`}).join('')}</div>`:vazio;
-    const rodape=`<div class="gxcp-nota" style="margin-top:12px">${M.semCamp?`${N(M.semCamp)} lead${M.semCamp>1?'s':''} do período sem origem de anúncio (orgânicos, indicação ou cadastro manual) não entram aqui. `:''}O lead é ligado à campanha pelo utm_campaign do link (id ou nome) ou pelo formulário nativo do Meta.${st.em?` · Atualizado às ${st.em.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}${din?` · <a href="#" onclick="gxCampLegado();return false">Criativos do Meta</a>`:''}</div>`;
+    const rodape=`<div class="gxcp-nota" style="margin-top:12px">Dados direto do Meta Ads e do Google Ads. Vendas e faturamento são as compras e valores de conversão que as plataformas registram (pixel, API de conversões ou conversões do Google).${st.em?` · Atualizado às ${st.em.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''} · <a href="#" onclick="gxCampLegado();return false">Criativos do Meta</a></div>`;
     return `${head}${barra}${aviso}${erros}${kpis}${topo}
       <div class="gxcp-sec"><h2>Por campanha</h2><small>${M.lista.length} campanha${M.lista.length===1?'':'s'}</small>${seg('Visão',[['tabela','Tabela'],['cards','Cards']],st.vista,'gxCampVista')}</div>
       ${st.vista==='cards'?cards:tabela}${rodape}`;
@@ -36660,7 +36608,7 @@ html[data-theme="dark"] #gxcp-root{--cp-ps:rgba(124,58,237,.18);--cp-oks:rgba(16
   window.gxCampPer=v=>{st.per=v;if(v==='custom'&&(!st.de||!st.ate)){const [a,b]=periodo();st.de=a;st.ate=b}salvarPref();pintar();if(v!=='custom'||(st.de&&st.ate))carregar(false)};
   window.gxCampData=(q,v)=>{st[q]=v;salvarPref();if(st.de&&st.ate)carregar(false);else pintar()};
   window.gxCampPlat=v=>{st.plat=v;pintar()};
-  window.gxCampFunil=v=>{st.funil=v;pintar()};
+  
   let tb=null;window.gxCampBusca=v=>{st.q=v;clearTimeout(tb);tb=setTimeout(pintar,180)};
   window.gxCampVista=v=>{st.vista=v;salvarPref();pintar()};
   window.gxCampValorTipo=v=>{st.valorTipo=v==='mensal'?'mensal':'total';salvarPref();pintar()};
@@ -36685,15 +36633,14 @@ html[data-theme="dark"] #gxcp-root{--cp-ps:rgba(124,58,237,.18);--cp-oks:rgba(16
     const b=ov.querySelector('.gxcp-busca');if(b){b.addEventListener('input',()=>{const q=b.value.trim().toLowerCase();ov.querySelectorAll('.gxcp-ci').forEach(el=>{el.style.display=!q||el.dataset.t.includes(q)?'':'none'})});setTimeout(()=>b.focus(),30)}
   };
   // para o Início e o card do lead
-  window.gxCampResumo=function(){if(!st.booted){st.booted=true;lerPref()}const M=montar();const best=M.lista.filter(r=>r.spend>0&&r.vendas>0).sort((a,b)=>(a.spend/a.vendas)-(b.spend/b.vendas))[0]||null;return {T:M.T,best,mult:st.valorTipo==='mensal'?12:1,temDados:st.relatorios.length>0,de:M.de,ate:M.ate}};
-  window.gxCampOrigemLead=function(l){const raw=bruto(l);const p=platLead(l,raw);if(!p&&!raw)return null;let c=null;st.relatorios.forEach(r=>r.camps.forEach(x=>{if(!c&&raw&&(x.id===raw||String(x.nome).toLowerCase()===raw.toLowerCase()))c={...x,conta:r.conta.nome}}));let cpl=null;if(c&&dinheiro()){try{const M=montar();const rr=M.lista.find(x=>x.k===c.plat+':'+c.id);if(rr&&rr.spend&&rr.leads)cpl=rr.spend/rr.leads}catch(e){}}return {cpl,plat:p||'outro',platNome:PLAT[p]||'Outra origem',campanha:c?c.nome:(String(l.metaCampaignName||'').trim()||raw||''),conta:c?c.conta:'',anuncio:String(l.metaAdName||l.utm_content||'').trim(),termo:String(l.utm_term||'').trim(),fonte:String(l.utm_source||'').trim(),camp:c,logo:LOGO[p]||LOGO.outro}};
+  window.gxCampOrigemLead=function(l){const raw=bruto(l);const p=platLead(l,raw);if(!p&&!raw)return null;let c=null;st.relatorios.forEach(r=>r.camps.forEach(x=>{if(!c&&raw&&(x.id===raw||String(x.nome).toLowerCase()===raw.toLowerCase()))c={...x,conta:r.conta.nome}}));let cpl=null;if(c&&dinheiro()&&c.spend&&(c.leads+c.msgs))cpl=c.spend/(c.leads+c.msgs);return {cpl,plat:p||'outro',platNome:PLAT[p]||'Outra origem',campanha:c?c.nome:(String(l.metaCampaignName||'').trim()||raw||''),conta:c?c.conta:'',anuncio:String(l.metaAdName||l.utm_content||'').trim(),termo:String(l.utm_term||'').trim(),fonte:String(l.utm_source||'').trim(),camp:c,logo:LOGO[p]||LOGO.outro}};
   // totais de um período qualquer (Início): usa o cache de 10 min por conta
   window.gxCampTotais=async function(de,ate){if(!st.booted){st.booted=true;lerPref()}if(!dinheiro())return null;
     if(!st.contasOk){try{await carregarContas()}catch(e){return null}}
     const lista=contasEscolhidas();if(!lista.length)return {semContas:true,temConexao:todasContas().length>0};
     const rels=[];for(const c of lista){try{rels.push(await relatorioConta(c,de,ate,false))}catch(e){}}
-    const M=montar({de,ate,rels});const best=M.lista.filter(r=>r.spend>0&&r.vendas>0).sort((a,b)=>(a.spend/a.vendas)-(b.spend/b.vendas))[0]||null;
-    return {T:M.T,best,mult:st.valorTipo==='mensal'?12:1};
+    const M=montar({de,ate,rels});const best=M.lista.filter(r=>r.spend>0&&r.fat>0).sort((a,b)=>(b.fat/b.spend)-(a.fat/a.spend))[0]||M.lista.filter(r=>r.spend>0&&(r.leads+r.msgs)>0).sort((a,b)=>(a.spend/(a.leads+a.msgs))-(b.spend/(b.leads+b.msgs)))[0]||null;
+    return {T:M.T,best};
   };
   // faixa no Início (mês ou ano do filtro do Início). Mostra o último resultado na hora e atualiza em segundo plano.
   const iniCache=new Map();let iniSeq=0;
@@ -36710,7 +36657,7 @@ html[data-theme="dark"] #gxcp-root{--cp-ps:rgba(124,58,237,.18);--cp-oks:rgba(16
       if(!r)return '<div class="msg">Carregando campanhas…</div>';
       if(r.semContas)return `<div class="msg">${r.temConexao?'Escolha as contas de anúncio desta empresa em Gerar Leads › Campanhas para ver o investido aqui.':'Conecte o Meta Ads ou o Google Ads em Integrações para ver o investido aqui.'}</div>`;
       const T=r.T;
-      return `<div class="g"><div><span>Investido</span><b>${BRL(T.spend)}</b></div><div><span>Leads</span><b>${N(T.leads)}</b></div><div><span>CAC</span><b>${T.vendas&&T.spend?BRL(T.spend/T.vendas):'—'}</b></div><div><span>${r.mult>1?'Retorno 12m':'ROAS'}</span><b class="${T.spend&&T.fat*r.mult>=T.spend?'up':''}">${T.spend?X(T.fat*r.mult/T.spend):'—'}</b></div><div><span>Melhor campanha</span><b title="${E(r.best?r.best.nome:'')}" style="font-size:13.5px">${r.best?E(r.best.nome):'—'}</b></div></div>`;
+      return `<div class="g"><div><span>Investido</span><b>${BRL(T.spend)}</b></div><div><span>Leads e conversas</span><b>${NN(T.leads+T.msgs)}</b></div><div><span>Vendas</span><b>${NN(T.vendas)}</b></div><div><span>ROAS</span><b class="${T.spend&&T.fat>=T.spend?'up':''}">${T.spend?X(T.fat/T.spend):'—'}</b></div><div><span>Melhor campanha</span><b title="${E(r.best?r.best.nome:'')}" style="font-size:13.5px">${r.best?E(r.best.nome):'—'}</b></div></div>`;
     };
     const prev=iniCache.get(key);
     setTimeout(async()=>{let r=null;try{r=await window.gxCampTotais(de,ate)}catch(e){}if(!r)return;iniCache.set(key,r);const el=document.getElementById(id);if(el){const b=el.querySelector('.gxcp-ini-b');if(b)b.innerHTML=corpo(r)}},0);
