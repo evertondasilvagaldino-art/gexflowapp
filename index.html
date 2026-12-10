@@ -2424,7 +2424,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14b</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14c</span></div>
   </div>
 </aside>
 
@@ -33613,7 +33613,8 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
 .fx2-k b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fx2-k b em{font-style:normal;font-size:18px}
 .fx2-k.hoje b{white-space:normal;line-height:1.25}
-.fx2-k small{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--pl-mu);margin-top:4px}
+.fx2-k small{display:block;font-size:11.5px;color:var(--pl-mu);margin-top:4px;line-height:1.6}
+.fx2-k small .fx2-var{margin:0 3px}
 .fx2-k small i{font-style:normal;color:var(--pl-li)}
 .fx2-k.dest{background:linear-gradient(135deg,#6D35D8,#9B5CF6);border:0;color:#fff}
 .fx2-k.dest span,.fx2-k.dest small{color:rgba(255,255,255,.85)}
@@ -33759,6 +33760,50 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
 .fx2-row.es-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media (max-width:1100px){.fx2-row.es-2{grid-template-columns:1fr}}
 @media (max-width:640px){.es-pts{grid-template-columns:1fr}}
+
+/* Fluxo e DRE simples (05.14c) */
+.fl-dest{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:4px 0 14px}
+.fl-dest div{background:var(--pl-soft);border-radius:12px;padding:10px 12px}
+.fl-dest span{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--pl-mu)}
+.fl-dest b{display:block;font-size:16px;font-weight:800;margin-top:2px}
+.fl-dest small{font-size:11.5px;color:var(--pl-mu)}
+.fl-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.fl-m{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;border:1px solid var(--pl-line);background:var(--pl-card);border-radius:14px;padding:11px 12px;font:inherit;color:var(--pl-tx);cursor:pointer;min-width:0;transition:border-color .12s,transform .12s}
+.fl-m:not(:disabled):hover{border-color:var(--pl-p);transform:translateY(-1px)}
+.fl-m:disabled{cursor:default;opacity:.55}
+.fl-m.pos{border-top:3px solid #10B981}.fl-m.neg{border-top:3px solid #EF4444;background:linear-gradient(180deg,var(--pl-erbg),var(--pl-card) 60%)}
+.fl-m.atual{box-shadow:0 0 0 2px rgba(124,58,237,.35)}
+.fl-n{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--pl-mu)}
+.fl-m b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl-m.neg b{color:var(--pl-er)}.fl-m.pos b{color:var(--pl-ok)}
+.fl-m small{font-size:11px;font-variant-numeric:tabular-nums}
+.fl-b{display:block;height:5px;border-radius:9px;background:var(--pl-soft);overflow:hidden;margin-top:2px}
+.fl-b i{display:block;height:100%;border-radius:9px}.fl-b i.e{background:#10B981}.fl-b i.s{background:#F87171}
+.dr-stack{display:flex;height:16px;border-radius:99px;overflow:hidden;gap:2px;background:var(--pl-soft);margin:8px 0 12px}
+.dr-stack i{display:block;height:100%}
+.dr-cem{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.dr-cem li{display:grid;grid-template-columns:10px minmax(0,1fr) auto 90px;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--pl-line);font-size:13px}
+.dr-cem li:last-child{border-bottom:0}
+.dr-cem li>i{width:10px;height:10px;border-radius:3px}
+.dr-cem li b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.dr-cem li em{font-style:normal;color:var(--pl-mu);text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.dr-cem li.lucro{background:var(--pl-soft);border-radius:10px;padding:10px 8px;margin-top:4px}
+.dr-cem li.lucro span{font-weight:800}
+.dr-cas{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.dr-col{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px;margin-bottom:14px}.dr-col>.pl-card{margin-bottom:0}
+@media (max-width:1250px){.dr-col{grid-template-columns:1fr}}
+.dr-l{display:grid;grid-template-columns:150px minmax(120px,1fr) 92px 52px;gap:10px;align-items:center;font-size:12.5px}
+.dr-l span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-l.sub span,.dr-l.fim span,.dr-l.neg span,.dr-l.ent span{font-weight:800}
+.dr-l b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dr-l em{font-style:normal;text-align:right;color:var(--pl-mu);font-size:11.5px;font-variant-numeric:tabular-nums}
+.dr-t{position:relative;height:22px;border-radius:6px;background:var(--pl-soft)}
+.dr-t i.b{position:absolute;top:3px;bottom:3px;border-radius:5px}
+.dr-t i.zero{position:absolute;top:0;bottom:0;width:1px;background:var(--pl-mu);opacity:.5}
+.dr-l.ent i.b{background:#10B981}.dr-l.sai i.b{background:#F87171}.dr-l.sub i.b{background:#7C3AED}.dr-l.fim i.b{background:#6366F1}.dr-l.neg i.b{background:#DC2626}.dr-l.fora i.b{background:#A8A29E}
+.dr-l.sai b,.dr-l.neg b{color:var(--pl-er)}
+@media (max-width:1100px){.fl-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:640px){.fl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dr-l{grid-template-columns:110px minmax(0,1fr) 72px;}.dr-l em{display:none}.dr-cem li{grid-template-columns:10px minmax(0,1fr) auto}.dr-cem li em{display:none}}
 </style>
 <script id="gx-fin-js">
 (function(){
@@ -34184,7 +34229,94 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
   window.fxLimpar=()=>{Object.assign(S,{q:'',mes:'',tipo:'',cat:'',cli:'',lim:100,per:'ano',dia:'',de:'',ate:''});renderFinancas()};
   window.fxIr=(cat,mes)=>{Object.assign(S,{tab:'lanc',cat:cat||'',mes:mes||'',per:mes?'mes':'ano',tipo:'',q:'',cli:'',lim:100});renderFinancas();window.scrollTo&&window.scrollTo(0,0)};
 
+  // ═══ FLUXO e DRE simples (05.14c): o que entrou, o que saiu e quanto sobrou, mês a mês; DRE em "de cada R$ 100" ═══
   function telaFluxo(){
+    const M=porMes(S.ano),hoje=typeof gxHojeLocal==='function'?gxHojeLocal():new Date().toISOString().slice(0,10);
+    const ehAno=String(S.ano)===hoje.slice(0,4),mAtual=ehAno?+hoje.slice(5,7)-1:(S.ano<+hoje.slice(0,4)?11:-1);
+    const ms=Array.from({length:12},(_,i)=>{const b=M[i];const ent=b.rec+b.recFora,sai=b.desp+b.despFora;return {i,ent,sai,saldo:ent-sai,lucro:b.rec-b.desp,rec:b.rec,desp:b.desp,tem:!!(ent||sai)}});
+    const com=ms.filter(m=>m.tem);let acc=0;const accs=ms.map(m=>m.tem||m.i<=mAtual?(acc+=m.saldo):null);
+    const tot=com.reduce((a,m)=>{a.ent+=m.ent;a.sai+=m.sai;return a},{ent:0,sai:0});const n=com.length||1;
+    const melhor=com.slice().sort((a,b)=>b.saldo-a.saldo)[0],pior=com.slice().sort((a,b)=>a.saldo-b.saldo)[0],verm=com.filter(m=>m.saldo<0);
+    const C=v=>gxMoedaCurta(v),CS=v=>(v<0?'− ':'')+gxMoedaCurta(Math.abs(v),1);
+    const cap=m=>MESES_LONGO[m.i][0].toUpperCase()+MESES_LONGO[m.i].slice(1);
+    const kpis=`<div class="fx2-kpis">
+      <div class="fx2-k"><div><span>Entrou em ${S.ano}</span><b class="fx-in">${C(tot.ent)}</b><small>média de ${C(tot.ent/n)} por mês</small></div></div>
+      <div class="fx2-k"><div><span>Saiu em ${S.ano}</span><b class="fx-out">${C(tot.sai)}</b><small>média de ${C(tot.sai/n)} por mês</small></div></div>
+      <div class="fx2-k dest"><div><span>Sobrou no caixa</span><b>${CS(tot.ent-tot.sai)}</b><small>${tot.ent?(tot.ent>=tot.sai?'sobra de '+P((tot.ent-tot.sai)/tot.ent)+' do que entrou':'saiu '+P((tot.sai-tot.ent)/tot.ent)+' a mais do que entrou'):'entrou − saiu'}</small></div></div>
+      <div class="fx2-k"><div><span>Meses no vermelho</span><b class="${verm.length?'fx-out':'fx-in'}">${verm.length} de ${com.length}</b><small>${verm.length?'saiu mais do que entrou em '+verm.map(m=>MESES[m.i]).join(', '):'nenhum mês gastou mais do que recebeu'}</small></div></div>
+    </div>`;
+    const graf=typeof gxGraficoLazy==='function'?gxGraficoLazy({titulo:'fx-fluxo-'+S.ano,altura:250,labels:MESES,labelsLongos:MESES_LONGO.map(m=>m+' '+S.ano),destaque:mAtual>=0&&mAtual<12&&ehAno?mAtual:null,
+      barras:[{nome:'Entrou',cor:'#10B981',valores:ms.map(m=>m.ent)},{nome:'Saiu',cor:'#F87171',valores:ms.map(m=>m.sai)}],
+      linhas:[{nome:'Caixa acumulado',cor:'#7C3AED',valores:accs}]}):'';
+    const mx=Math.max(1,...ms.map(m=>Math.max(m.ent,m.sai)));
+    const cards=ms.map(m=>{const vazio=!m.tem;return `<button type="button" class="fl-m ${vazio?'vazio':m.saldo<0?'neg':'pos'} ${m.i===mAtual&&ehAno?'atual':''}" ${vazio?'disabled':`onclick="fxIr('','${String(m.i+1).padStart(2,'0')}')"`} aria-label="${cap(m)}">
+      <span class="fl-n">${MESES[m.i]}${m.i===mAtual&&ehAno?' · agora':''}</span>
+      ${vazio?'<small>sem lançamentos</small>':`<b>${CS(m.saldo)}</b>
+      <span class="fl-b"><i class="e" style="width:${(m.ent/mx*100).toFixed(1)}%"></i></span><small class="fx-in">+ ${C(m.ent)}</small>
+      <span class="fl-b"><i class="s" style="width:${(m.sai/mx*100).toFixed(1)}%"></i></span><small class="fx-out">− ${C(m.sai)}</small>`}</button>`}).join('');
+    const destaque=com.length?`<div class="fl-dest">
+      ${melhor?`<div><span>Melhor mês</span><b>${cap(melhor)}</b><small>sobrou ${C(melhor.saldo)}</small></div>`:''}
+      ${pior&&pior!==melhor?`<div><span>Mês mais apertado</span><b>${cap(pior)}</b><small>${pior.saldo<0?'faltou '+C(-pior.saldo):'sobrou só '+C(pior.saldo)}</small></div>`:''}
+      ${(()=>{const mm=com.slice().sort((a,b)=>b.sai-a.sai)[0];if(!mm)return '';const cats=Object.entries(M[mm.i].cats).filter(([c])=>info(c,'Despesa').tipo!=='Receita').sort((a,b)=>b[1]-a[1]);return `<div><span>Mês que mais gastou</span><b>${cap(mm)}</b><small>${C(mm.sai)}${cats[0]?' · maior gasto: '+E(cats[0][0]):''}</small></div>`})()}
+    </div>`:'';
+    return `${kpis}
+      <div class="pl-card"><h3>Dinheiro que entrou e saiu em ${S.ano}</h3><p class="sub">Barras = entradas e saídas do mês · linha = quanto o caixa acumulou no ano (abaixo de zero = gastou mais do que recebeu no acumulado).</p>${graf}
+        <div class="pl-leg"><span><i style="background:#10B981"></i>Entrou</span><span><i style="background:#F87171"></i>Saiu</span><span><i style="background:#7C3AED"></i>Caixa acumulado</span></div></div>
+      <div class="pl-card"><div class="fx2-hd"><div><h3>Mês a mês</h3><p class="sub">Quanto sobrou (ou faltou) em cada mês. Clique num mês para ver os lançamentos.</p></div></div>
+        ${destaque}<div class="fl-grid">${cards}</div></div>
+      <details class="pl-card pl2-det"><summary><h3>Tabela completa por categoria</h3></summary><div style="margin-top:12px">${fluxoTabela()}</div></details>`;
+  }
+  function telaDre(){
+    const M=porMes(S.ano),idx=S.dreMes?[+S.dreMes-1]:[...Array(12).keys()];
+    const cat=c=>idx.reduce((a,i)=>a+(M[i].cats[c]||0),0);
+    const grupo=g=>plano().filter(p=>p.grupo===g&&!p.fora).reduce((a,p)=>a+cat(p.cat),0);
+    const fat=plano().filter(p=>p.tipo==='Receita'&&!p.fora).reduce((a,p)=>a+cat(p.cat),0);
+    const imp=grupo('Impostos e taxas'),dir=CUSTO_DIRETO.reduce((a,c)=>a+cat(c),0);
+    const pes=grupo('Pessoal'),est=grupo('Estrutura'),mkt=grupo('Marketing'),fer=grupo('Ferramentas'),ope=grupo('Operacional')-dir;
+    const bruto=fat-imp-dir,liq=bruto-pes-est-mkt-fer-ope;
+    const dist=cat('Distribuição de lucro'),resv=cat('Reserva / investimento'),sobra=liq-dist-resv;
+    const per=S.dreMes?MESES_LONGO[+S.dreMes-1]+' de '+S.ano:String(S.ano);
+    const C=v=>gxMoedaCurta(v),CS=v=>(v<0?'− ':'')+gxMoedaCurta(Math.abs(v),1);
+    const sel=`<select aria-label="Período" onchange="S_dre(this.value)"><option value="">Ano inteiro</option>${MESES_LONGO.map((m,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}" ${S.dreMes===v?'selected':''}>${m[0].toUpperCase()+m.slice(1)}</option>`}).join('')}</select>`;
+    if(!fat&&!(pes+est+mkt+fer+ope+imp+dir))return `<div class="pl-card"><div class="fx2-hd"><div><h3>Resultado de ${E(per)}</h3><p class="sub">Nenhum lançamento no período.</p></div><div class="fx-fil" style="margin:0">${sel}</div></div></div>`;
+    // de cada R$ 100
+    const fat100=fat||1;
+    const partes=[['Impostos e taxas',imp,'#F59E0B'],['Custos da entrega',dir,'#FB923C'],['Equipe e sócios',pes,'#7C3AED'],['Estrutura',est,'#3B82F6'],['Marketing',mkt,'#EC4899'],['Ferramentas',fer,'#14B8A6'],['Outras despesas',ope,'#64748B']].filter(p=>p[1]>0);
+    const sobraOp=Math.max(0,liq);
+    const stack=partes.map(([n,v,c])=>`<i style="width:${(v/fat100*100).toFixed(2)}%;background:${c}" title="${E(n)}: ${P(v/fat100)}"></i>`).join('')+(sobraOp?`<i style="width:${(sobraOp/fat100*100).toFixed(2)}%;background:#10B981" title="Lucro: ${P(sobraOp/fat100)}"></i>`:'');
+    const cem=v=>'R$ '+(fat?(v/fat*100):0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
+    const lista=partes.map(([n,v,c])=>`<li><i style="background:${c}"></i><span>${n}</span><b>${cem(v)}</b><em>${C(v)}</em></li>`).join('')+`<li class="lucro"><i style="background:${liq<0?'#EF4444':'#10B981'}"></i><span>${liq<0?'Prejuízo':'Lucro que sobra'}</span><b class="${liq<0?'fx-out':'fx-in'}">${liq<0?'− ':''}${cem(Math.abs(liq))}</b><em>${CS(liq)}</em></li>`;
+    // cascata
+    const mxv=Math.max(fat,pes+est+mkt+fer+ope+imp+dir,1);
+    let nivel=fat;const passos=[];
+    passos.push({t:'Faturamento',v:fat,de:0,ate:fat,tipo:'ent'});
+    [['Impostos e taxas',imp],['Custos da entrega',dir]].forEach(([t,v])=>{if(v){passos.push({t:'− '+t,v,de:nivel-v,ate:nivel,tipo:'sai'});nivel-=v}});
+    passos.push({t:'Lucro bruto',v:bruto,de:Math.min(0,bruto),ate:Math.max(0,bruto),tipo:'sub'});
+    [['Equipe e sócios',pes],['Estrutura',est],['Marketing',mkt],['Ferramentas',fer],['Outras despesas',ope]].forEach(([t,v])=>{if(v){passos.push({t:'− '+t,v,de:nivel-v,ate:nivel,tipo:'sai'});nivel-=v}});
+    passos.push({t:'Lucro líquido',v:liq,de:Math.min(0,liq),ate:Math.max(0,liq),tipo:liq<0?'neg':'sub'});
+    if(dist||resv){if(dist){passos.push({t:'− Retiradas dos sócios',v:dist,de:nivel-dist,ate:nivel,tipo:'fora'});nivel-=dist}if(resv){passos.push({t:'− Guardado / investido',v:resv,de:nivel-resv,ate:nivel,tipo:'fora'});nivel-=resv}
+      passos.push({t:'Sobrou no caixa',v:sobra,de:Math.min(0,sobra),ate:Math.max(0,sobra),tipo:sobra<0?'neg':'fim'})}
+    const lo=Math.min(0,...passos.map(p=>p.de)),span=Math.max(mxv,...passos.map(p=>p.ate))-lo||1;
+    const pos=v=>((v-lo)/span*100).toFixed(2);
+    const cascata=passos.map(p=>`<div class="dr-l ${p.tipo}"><span>${E(p.t)}</span><div class="dr-t">${lo<0?`<i class="zero" style="left:${pos(0)}%"></i>`:''}<i class="b" style="left:${pos(p.de)}%;width:${Math.max(.6,(p.ate-p.de)/span*100).toFixed(2)}%"></i></div><b>${p.tipo==='sai'||p.tipo==='fora'?'− ':''}${p.tipo==='neg'?CS(p.v):C(p.v)}</b><em>${fat?P(p.v/fat):''}</em></div>`).join('');
+    const ml=fat?liq/fat:0;
+    const veredito=liq<0?['er','Deu prejuízo',`As despesas passaram o faturamento em ${C(-liq)}.`]:ml>=.2?['ok','Lucro saudável',`Margem de ${P(ml)}: de cada R$ 100 que entram, sobram ${cem(liq)}.`]:ml>=.1?['wa','Lucro apertado',`Margem de ${P(ml)}. O ideal para agência é acima de 20%.`]:['wa','Lucro muito baixo',`Margem de ${P(ml)}. Qualquer imprevisto vira prejuízo.`];
+    const maior=partes.slice().sort((a,b)=>b[1]-a[1])[0];
+    return `<div class="fx2-kpis">
+      <div class="fx2-k"><div><span>Faturamento</span><b class="fx-in">${C(fat)}</b><small>${E(per)}</small></div></div>
+      <div class="fx2-k"><div><span>Despesas</span><b class="fx-out">${C(fat-liq)}</b><small>${fat?P((fat-liq)/fat)+' do faturamento':''}</small></div></div>
+      <div class="fx2-k dest"><div><span>Lucro líquido</span><b>${CS(liq)}</b><small>margem ${P(ml)}</small></div></div>
+      <div class="fx2-k"><div><span>Sobrou no caixa</span><b class="${sobra<0?'fx-out':''}">${CS(sobra)}</b><small>depois de retiradas e reserva</small></div></div>
+    </div>
+    <div class="pl-alert ${veredito[0]==='er'?'wa':veredito[0]}" role="status"><div><b>${veredito[1]}</b>${veredito[2]}${maior?` O que mais pesa é <b style="display:inline">${E(maior[0].toLowerCase())}</b> (${cem(maior[1])} de cada R$ 100).`:''}</div></div>
+    <div class="dr-col">
+      <div class="pl-card"><div class="fx2-hd"><div><h3>De cada R$ 100 que entram</h3><p class="sub">Para onde vai cada real faturado em ${E(per)}.</p></div><div class="fx-fil" style="margin:0">${sel}</div></div>
+        <span class="dr-stack">${stack}</span><ul class="dr-cem">${lista}</ul></div>
+      <div class="pl-card"><h3>Do faturamento ao lucro</h3><p class="sub">Cada linha tira um pedaço do que entrou, até chegar no que sobra.</p><div class="dr-cas">${cascata}</div></div>
+    </div>
+    <details class="pl-card pl2-det"><summary><h3>DRE contábil completa</h3></summary><div style="margin-top:12px">${dreTabela()}</div></details>`;
+  }
+  function fluxoTabela(){
     const R0=v=>gxMoedaCurta(v),sinal=v=>gxMoedaCurta(v);
     const M=porMes(S.ano);
     const soma=(f)=>{let t=0;for(let i=0;i<12;i++)t+=f(M[i]);return t};
@@ -34213,7 +34345,7 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
       <div class="pl-tw"><table class="pl-t fx-fluxo"><thead><tr><th>Categoria</th>${MESES.map(m=>`<th>${m}</th>`).join('')}<th>Total</th></tr></thead><tbody>${html}</tbody></table></div></div>`;
   }
 
-  function telaDre(){
+  function dreTabela(){
     const R0=v=>gxMoedaCurta(v),sinal=v=>gxMoedaCurta(v);
     const M=porMes(S.ano),idx=S.dreMes?[+S.dreMes-1]:[...Array(12).keys()];
     const cat=c=>idx.reduce((a,i)=>a+(M[i].cats[c]||0),0);
