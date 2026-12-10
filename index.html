@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13i</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13k</span></div>
   </div>
 </aside>
 
@@ -21773,7 +21773,9 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
     {id:'whatsapp_zapi',name:'WhatsApp via Z-API',cat:'Comunicação',badge:'Alternativo',icon:'◉',accent:'#0F766E',soft:'#E6F6F4',desc:'Para quem já tem conta na Z-API: conecte com Instance ID, Token e Client-Token. Mesmo Inbox e mesmas automações.',button:'Conectar Z-API'},
     {id:'whatsapp_oficial',name:'WhatsApp Oficial (Meta)',cat:'Comunicação',badge:'Oficial',icon:'✔',accent:'#25D366',soft:'#E7F9EF',desc:'API oficial da Meta: sem risco de bloqueio, número verificado e modelos de mensagem aprovados. Conecte pelo Facebook em poucos passos.',button:'Conectar com Facebook'},
     {id:'meta_ads',name:'Meta Ads',cat:'Anúncios',icon:'∞',accent:'#0866FF',soft:'#EAF2FF',desc:'Campanhas, contas de anúncios, Pixels, formulários e atribuição de leads.',button:'Conectar com Facebook'},
-    {id:'google_ads',name:'Google Ads',cat:'Anúncios',icon:'G',accent:'#4285F4',soft:'#FFF8E1',desc:'Campanhas, custos, cliques, conversões e envio de vendas qualificadas.',button:'Conectar com Google'}
+    {id:'google_ads',name:'Google Ads',cat:'Anúncios',icon:'G',accent:'#4285F4',soft:'#FFF8E1',desc:'Campanhas, custos, cliques, conversões e envio de vendas qualificadas.',button:'Conectar com Google'},
+    {id:'tiktok_ads',name:'TikTok Ads',cat:'Anúncios',icon:'<b style="font:800 15px inherit;color:#111">T</b>',accent:'#111111',soft:'#F1F1F3',desc:'Investimento e resultados das campanhas do TikTok no BI.',comingSoon:true},
+    {id:'pinterest_ads',name:'Pinterest Ads',cat:'Anúncios',icon:'<b style="font:800 15px inherit;color:#E60023">P</b>',accent:'#E60023',soft:'#FDE8EC',desc:'Investimento e resultados das campanhas do Pinterest no BI.',comingSoon:true}
   ];
   const MODES={exact:'Mensagem exata',contains:'Mensagem contém',starts:'Mensagem começa com',ends:'Mensagem termina com'};
   const getConnections=()=>{try{return DB.get('integration_connections')||[]}catch(e){return[]}};
@@ -21885,14 +21887,14 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
     // comercial da empresa, não faz sentido pra quem só conecta o próprio
     // WhatsApp) — só o card de conexão mesmo.
     const summaryHtml=_visRole==='Colaborador'?'':`<div class="gxi-summary"><div class="gxi-stat"><span>Conexões ativas</span><b>${connectedCount(VISIBLE_PROVIDERS)}</b><small>de ${connectable.length} disponíveis</small></div><div class="gxi-stat"><span>Regras de tracking</span><b>${rules.length}</b><small>${rules.filter(x=>x.active!==false).length} ativas</small></div><div class="gxi-stat"><span>Eventos processados</span><b>${getEvents().length}</b><small>últimos registros</small></div></div>`;
-    const cardDe=p=>{if(p.comingSoon){return `<article class="gxi-card" style="--accent:${p.accent};--soft:${p.soft};opacity:.85"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}</div></div><span class="gxi-pill soon">Em breve</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">Fica registrado aqui como o próximo canal — ainda sem previsão fechada.</div><div class="gxi-card-actions"><button class="gxi-btn small" disabled style="opacity:.55;cursor:not-allowed">Em breve</button></div></article>`}
+    const cardDe=p=>{if(p.comingSoon){return `<article class="gxi-card" style="--accent:${p.accent};--soft:${p.soft};opacity:.85"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}</div></div><span class="gxi-pill soon">Em breve</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">Disponível em breve.</div><div class="gxi-card-actions"><button class="gxi-btn small" disabled style="opacity:.55;cursor:not-allowed">Em breve</button></div></article>`}
     if(p.id==='whatsapp'||p.id==='whatsapp_zapi'||p.id==='whatsapp_oficial'){
       const zs=getZapiSettings(),act=gxiWaProv(),mine=p.id==='whatsapp'?'evolution':p.id==='whatsapp_oficial'?'meta':'zapi',isMine=act===mine,other=act&&!isMine;
       const key=p.id==='whatsapp'?'evo':p.id==='whatsapp_oficial'?'meta':'zapi';
       const badge=p.badge?`<span class="gxi-wa-badge ${key}">${p.badge}</span>`:'';
-      const note=isMine?(mine==='evolution'?'Número conectado pelo QR Code.':mine==='meta'?`Número <b>${E(zs.metaPhone||'')}</b>${zs.metaName?` · ${E(zs.metaName)}`:''}.`:`Instância <b>${E(zs.instanceId||'')}</b>.`):other?`Hoje seu número está conectado pelo <b>${GXI_WA_LABEL[act]||act}</b>. Só uma conexão fica ativa por vez.`:(mine==='evolution'?'Clique em Conectar e escaneie o QR Code com o celular.':mine==='meta'?'Abre a janela da Meta: escolha a empresa, cadastre o número e confirme o código por SMS.':'Tenha em mãos Instance ID, Token e Client-Token da sua conta Z-API.');
+      const note=isMine?(mine==='evolution'?'Número conectado pelo QR Code.':mine==='meta'?`Número <b>${E(zs.metaPhone||'')}</b>${zs.metaName?` · ${E(zs.metaName)}`:''}.`:`Instância <b>${E(zs.instanceId||'')}</b>.`):other?`Seu número já está conectado pelo <b>${GXI_WA_LABEL[act]||act}</b>.`:(mine==='evolution'?'Clique em Conectar e escaneie o QR Code com o celular.':mine==='meta'?'Abre a janela da Meta: escolha a empresa, cadastre o número e confirme o código por SMS.':'Tenha em mãos Instance ID, Token e Client-Token da sua conta Z-API.');
       const mainBtn=mine==='meta'?(isMine?`<button class="gxi-btn primary small" onclick="gxWaTemplates()">Modelos de mensagem</button>`:`<button class="gxi-btn primary small" onclick="gxiMetaConnect(this)">${p.button}</button>`):mine==='evolution'?`<button class="gxi-btn primary small" onclick="gxiWaConnect(this)">${isMine?'Reconectar / QR Code':p.button}</button>`:`<button class="gxi-btn primary small" onclick="gxiZapiOpenForm()">${isMine?'Ver conexão':p.button}</button>`;
-      return `<article class="gxi-card gxi-wa-card${isMine?' gxi-wa-active':''}" style="--accent:${p.accent};--soft:${p.soft}"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}${badge}</div></div><span class="gxi-pill ${isMine?'pending':'off'}" id="gxi-wa-${key}-pill">${isMine?'Verificando…':'Não conectado'}</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">${note}${isMine?' <a href="#" class="gxi3-troca" onclick="gxi3Troca(this);return false">Trocar forma</a>':''}</div><div class="gxi-card-actions" id="gxi-wa-${key}-actions">${isMine?`<button class="gxi-btn small danger" onclick="gxiDisconnectZapi()">Desconectar</button>`:''}${mainBtn}</div></article>`;
+      return `<article class="gxi-card gxi-wa-card${isMine?' gxi-wa-active':''}" style="--accent:${p.accent};--soft:${p.soft}"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}${badge}</div></div><span class="gxi-pill ${isMine?'pending':'off'}" id="gxi-wa-${key}-pill">${isMine?'Verificando…':'Não conectado'}</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">${note}</div><div class="gxi-card-actions" id="gxi-wa-${key}-actions">${isMine?`<button class="gxi-btn small danger" onclick="gxiDisconnectZapi()">Desconectar</button>`:''}${mainBtn}</div></article>`;
     }
     if(p.id==='google_ads'&&typeof window.gxGadsCardHtml==='function')return window.gxGadsCardHtml(p,gxiBrandIcon(p));
     const c=connection(p.id),on=c.status==='connected',pending=c.status==='pending';return `<article class="gxi-card" style="--accent:${p.accent};--soft:${p.soft}"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}</div></div><span class="gxi-pill ${on?'on':pending?'pending':'off'}">${on?'Conectado':pending?'Pendente':'Não conectado'}</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">${on?`Conta: ${E(c.assets?.name||c.assets?.account||'Conexão oficial')}`:(p.id==='meta_ads'?'Entre com o Facebook que gerencia as contas de anúncios.':'Clique em conectar e autorize a sua conta.')}</div><div class="gxi-card-actions">${on?`<button class="gxi-btn small" onclick="gxiTestConnection('${p.id}')">Testar</button><button class="gxi-btn small danger" onclick="gxiDisconnect('${p.id}')">Desconectar</button>`:`<button class="gxi-btn primary small" onclick="gxiConnect('${p.id}')">${p.button}</button>`}</div></article>`};
@@ -21908,7 +21910,7 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
     const chips=[['todas','Todas'],['conectadas','Conectadas'],...secs.map(x=>[x.k,x.t])];
     const barra=`<div class="gxi3-bar"><div class="gxi3-seg" role="group" aria-label="Filtrar integrações">${chips.map(([k,t])=>`<button type="button" data-f="${k}" class="${gxi3Filtro===k?'on':''}" onclick="gxi3Filtrar('${k}')">${t}</button>`).join('')}</div><input type="search" class="gxi3-q" placeholder="Pesquisar integração…" value="${A(gxi3Busca)}" oninput="gxi3Buscar(this.value)" aria-label="Pesquisar integração"></div>`;
     const marcar=(html,k)=>html.replace(/<article class="gxi-card/g,`<article data-sec="${k}" class="gxi-card`);
-    const corpo=`<section class="gxi3-sec gxi3-unica"><div class="gxi-grid gxi3-grid${waProv?' tem':''}">${secs.map(x=>marcar(x.html,x.k)).join('')}</div>${secs.map(x=>x.extra||'').join('')}</section>`;
+    const corpo=`<section class="gxi3-sec gxi3-unica"><div class="gxi-grid gxi3-grid">${secs.map(x=>marcar(x.html,x.k)).join('')}</div>${secs.map(x=>x.extra||'').join('')}</section>`;
     setTimeout(gxi3Aplicar,0);
     return `${barra}${corpo}`}
   let gxi3Filtro='todas',gxi3Busca='';
@@ -21928,6 +21930,9 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
       sec.querySelectorAll(':scope > .gxi-conv-grid').forEach(x=>x.style.display=(q||gxi3Filtro==='conectadas')?'none':'');
       void 0;
     });
+    const grade=document.querySelector('#page-integracoes .gxi3-grid');
+    if(grade&&!grade.dataset.ord){grade.dataset.ord='1';const ligado=c=>!!(c.classList.contains('gxi-wa-active')||c.querySelector('.gxi-pill.on')||(c.id==='gxi-gads-card'&&c.querySelector('.gxi-pill.pending')));const em=c=>!!c.querySelector('.gxi-pill.soon');
+      [...grade.children].map((c,i)=>({c,i,k:em(c)?2:ligado(c)?0:1})).sort((a,b)=>a.k-b.k||a.i-b.i).forEach(x=>grade.appendChild(x.c))}
     document.querySelectorAll('#page-integracoes .gxi3-seg button').forEach(b=>b.classList.toggle('on',b.dataset.f===gxi3Filtro));
     const nOn=[...document.querySelectorAll('#page-integracoes .gxi-grid > .gxi-card')].filter(c=>c.querySelector('.gxi-pill.on')||c.classList.contains('gxi-wa-active')).length;
     const bc=document.querySelector('#page-integracoes .gxi3-seg [data-f="conectadas"]');if(bc)bc.textContent='Conectadas'+(nOn?' ('+nOn+')':'');
@@ -22182,21 +22187,20 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
     const lastReceived=receivedLeads.length?receivedLeads.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0))[0]:null;
     return `<div class="gxi-conv-grid" style="grid-template-columns:1fr">
       <div class="gxi-conv-card">
-        <div class="gxi-conv-head"><div class="gxi-conv-logo" style="background:#EAF2FF">${gxiBrandIcon({id:'meta_ads',name:'Meta Ads'})}</div><div><h3>Formulário Instantâneo do Meta Ads</h3><p>Leads captados direto no anúncio (Instant Form) entrando automaticamente no Pipeline</p></div><span class="gxi-config-status ${s.configured?'on':''}" style="margin-left:auto">${s.configured?'Configurado':'Pendente'}</span></div>
-        <div class="gxi-warning" style="margin-bottom:12px">Esse canal é diferente do formulário próprio do GexFlow e do envio de conversões pra Meta. Aqui é o caminho contrário: um lead preenche o formulário nativo dentro do próprio anúncio (Facebook/Instagram) e este canal traz ele pro seu Pipeline.</div>
+        <div class="gxi-conv-head"><div class="gxi-conv-logo" style="background:#EAF2FF">${gxiBrandIcon({id:'meta_ads',name:'Meta Ads'})}</div><div><h3>Formulário Instantâneo do Meta Ads</h3><p>Leads do formulário do anúncio caem direto no Pipeline.</p></div><span class="gxi-config-status ${s.configured?'on':''}" style="margin-left:auto">${s.configured?'Configurado':'Pendente'}</span></div>
         ${s.formsWarning?`<div class="gxi-warning" style="margin-bottom:12px">Não foi possível listar os formulários da Página no último salvamento: ${E(s.formsWarning)} — o canal continua funcionando normalmente no modo "Todos os formulários".</div>`:''}
         ${s.oauthChoicePending?`<div class="gxi-warning" style="margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px">
           <span style="flex:1;min-width:220px">Encontramos ${(s.oauthChoicePending.pages||[]).length} Páginas na sua conta do Facebook. Escolha qual deve alimentar o Pipeline:</span>
           <select class="gxi-select" id="gxi-lg-oauth-choice" style="max-width:260px">${(s.oauthChoicePending.pages||[]).map(p=>`<option value="${A(p.id)}">${E(p.name)}</option>`).join('')}</select>
           <button class="gxi-btn primary small" onclick="gxiConfirmLeadgenOAuthPage()">Confirmar Página</button>
-        </div>`:`<div class="gxi-lg-conn" style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
-          <button class="meta-oauth-btn" id="leadgen-oauth-connect-btn" onclick="connectLeadgenOAuth()">${s.hasToken?'Trocar Página':'Conectar com Facebook'}</button>
+        </div>`:`<div class="gxi-lg-conn${s.hasToken?' on':''}" style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          ${s.hasToken?`<span class="gxi-lg-pg"><span class="gxi-lg-dot"></span>Página <b>${E(s.pageName||s.pageId||'conectada')}</b></span>`:''}
+          <button class="${s.hasToken?'gxi-btn small':'meta-oauth-btn'}" id="leadgen-oauth-connect-btn" onclick="connectLeadgenOAuth()">${s.hasToken?'Trocar Página':'Conectar com Facebook'}</button>
           ${s.hasToken?`<button class="gxi-btn danger small" onclick="confirmDelete(()=>disconnectLeadgenOAuth(),{icon:'🔌',title:'Desconectar Meta Leads',message:'Os leads do Facebook/Instagram param de chegar até você reconectar.',okText:'Desconectar'})">Desconectar</button>`:''}
-          ${s.hasToken?`<span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#059669;background:#D1FAE5;border-radius:20px;padding:5px 12px"><span style="width:7px;height:7px;border-radius:50%;background:#059669;display:inline-block"></span>Conectado${s.pageName?`: ${E(s.pageName)}`:''}${s.pageId?` <span style="color:#047857;font-weight:600">(ID ${E(s.pageId)})</span>`:''}</span>`:''}
-          <span style="font-size:11px;color:var(--muted)">${s.hasToken?'Usa a mesma conexão do Facebook da aba Conexões. "Trocar Página" pede para escolher outra Página.':'É a mesma conexão do Facebook da aba Conexões: um login só liga anúncios e captação de leads.'}</span>
+          ${s.hasToken?'':'<span style="font-size:11.5px;color:var(--muted)">Use o mesmo login do Facebook da aba Conexões.</span>'}
         </div>
         <details style="margin-bottom:14px">
-          <summary style="cursor:pointer;font-size:11px;font-weight:800;color:var(--muted)">Prefiro colar o Token manualmente (avançado)</summary>
+          <summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:var(--muted)">Configuração manual (avançado)</summary>
           <div class="gxi-form-grid" style="margin-top:11px;margin-bottom:11px">
             <label class="gxi-field"><span class="gxi-label">ID da Página do Facebook</span><input class="gxi-input" id="gxi-lg-page" value="${A(s.pageId||'')}" placeholder="Ex.: 123456789012345"></label>
             <label class="gxi-field"><span class="gxi-label">Token de acesso da Página</span><div class="gxi-secret-row"><input class="gxi-input" id="gxi-lg-token" type="password" value="" placeholder="${s.hasToken?'Token protegido no servidor':'Cole o token de acesso da Página'}"><button class="gxi-secret-action" onclick="gxiToggleSecret('gxi-lg-token')">Mostrar</button></div></label>
@@ -22208,16 +22212,13 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
           <label class="gxi-field"><span class="gxi-label">Etapa de destino no Pipeline</span><select class="gxi-select" id="gxi-lg-stage"><option value="">Selecione uma etapa</option>${ss.map(st=>`<option value="${A(st.id)}" data-name="${A(st.name)}" ${String(s.stageId)===String(st.id)?'selected':''}>${E(st.name)}</option>`).join('')}</select></label>
           <label class="gxi-field"><span class="gxi-label" style="display:flex;align-items:center;justify-content:space-between;gap:8px">Formulário desta Página <button type="button" id="gxi-lg-refresh" onclick="event.preventDefault();gxiLeadgenRefreshForms()" style="border:1px solid var(--border);background:var(--card,#fff);color:#7C3AED;font:inherit;font-size:11px;font-weight:700;padding:3px 10px;border-radius:8px;cursor:pointer;text-transform:none;letter-spacing:0">↻ Atualizar lista</button></span><select class="gxi-select" id="gxi-lg-form" ${(s.forms||[]).length?'':'disabled'}><option value="">Todos os formulários desta Página</option>${(s.forms||[]).map(f=>`<option value="${A(f.id)}" data-name="${A(f.name)}" ${String(s.formId)===String(f.id)?'selected':''}>${E(f.name)}${f.status&&f.status!=='ACTIVE'?` (${E(f.status)})`:''}</option>`).join('')}</select><small style="display:block;margin-top:5px;font-size:9.5px;color:var(--muted)">${(s.forms||[]).length?'Escolha um formulário específico, útil quando a Página roda vários anúncios com formulários diferentes. "Todos" aceita leads de qualquer um deles.':'Salve a Página e o token uma primeira vez pra listar os formulários disponíveis aqui.'}</small></label>
         </div>
+        <details style="margin:2px 0 12px"><summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:var(--muted)">Webhook para app próprio da Meta (avançado)</summary><div style="margin-top:11px">
         <div class="gxi-form-grid" style="margin-bottom:11px">
           <label class="gxi-field"><span class="gxi-label">URL do Webhook (cole no Meta for Developers)</span><div class="gxi-secret-row"><input class="gxi-input" id="gxi-lg-webhook" value="${A(webhookUrl)}" readonly><button class="gxi-secret-action" onclick="copyTextSafe('${A(webhookUrl)}','URL do webhook')">Copiar</button></div></label>
           <label class="gxi-field"><span class="gxi-label">Token de verificação (cole no mesmo lugar, campo "Verify Token")</span><div class="gxi-secret-row"><input class="gxi-input" id="gxi-lg-verify" value="${A(s.verifyToken||'')}" readonly placeholder="Gerado após o primeiro salvamento"><button class="gxi-secret-action" onclick="copyTextSafe('${A(s.verifyToken||'')}','Token de verificação')" ${s.verifyToken?'':'disabled'}>Copiar</button></div></label>
         </div>
-        <div class="gxi-summary" style="margin-bottom:4px">
-          <div class="gxi-stat"><span>Funil de destino</span><b style="font-size:14px">${E((allFunnels.find(f=>String(f.id)===String(selectedFunnelId))||{}).name||'—')}</b><small>escolhido acima</small></div>
-          <div class="gxi-stat"><span>Leads recebidos por este canal</span><b>${receivedLeads.length}</b><small>desde a ativação</small></div>
-          <div class="gxi-stat"><span>Último recebido</span><b style="font-size:13px">${lastReceived?.createdAt?new Date(lastReceived.createdAt).toLocaleString('pt-BR'):'—'}</b><small>horário local</small></div>
-        </div>
-        <div class="gxi-conv-footer"><span>Token e chave secreta são enviados para uma função segura e nunca são gravados no navegador.</span><button class="gxi-btn primary" onclick="gxiSaveLeadgenSettings()">Salvar configurações</button></div>
+        </div></details>
+        <div class="gxi-conv-footer"><span>${receivedLeads.length?`<b>${receivedLeads.length}</b> lead${receivedLeads.length===1?'':'s'} recebido${receivedLeads.length===1?'':'s'} por aqui${lastReceived?.createdAt?` · último em ${new Date(lastReceived.createdAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:''}`:'Nenhum lead recebido por aqui ainda.'}</span><button class="gxi-btn primary" onclick="gxiSaveLeadgenSettings()">Salvar</button></div>
       </div>
     </div>`;
   }
@@ -35914,6 +35915,8 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
 #page-integracoes .gxi3-grid > .gxi-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:10px;padding:16px;min-height:132px}
 #page-integracoes .gxi3-grid .gxi-card-top{justify-content:flex-start}
 #page-integracoes .gxi3-grid .gxi-card-top .gxi-pill{margin-left:auto}
+#page-integracoes .gxi3-grid .gxi-card-top > div:nth-child(2){min-width:0}
+#page-integracoes .gxi3-grid .gxi-card h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #page-integracoes .gxi3-grid .gxg-lista{max-height:240px}
 #page-integracoes .gxi3-grid > .gxi-card > *{grid-column:auto}
 #page-integracoes .gxi3-grid .gxi-card-note{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
@@ -35929,6 +35932,12 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
 #page-integracoes .gxg-gr{display:flex;flex-direction:column}
 #page-integracoes .gxg-gr .gxg-ac{margin-top:auto;padding-top:8px}
 #page-integracoes .gxi3-sec > .gxi-conv-grid{margin-top:12px!important}
+</style>
+
+<style id="gx-leadgen-v2">
+.gxi-lg-conn.on{background:#F7F6FB;border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.gxi-lg-pg{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--txt);margin-right:auto}
+.gxi-lg-dot{width:8px;height:8px;border-radius:50%;background:#10B981;box-shadow:0 0 0 3px #D1FAE5}
 </style>
 </body>
 </html>
