@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13a</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13b</span></div>
   </div>
 </aside>
 
@@ -21894,6 +21894,7 @@ body.gex-premium-ui *::-webkit-scrollbar-thumb:hover{
       const mainBtn=mine==='meta'?(isMine?`<button class="gxi-btn primary small" onclick="gxWaTemplates()">Modelos de mensagem</button>`:`<button class="gxi-btn primary small" onclick="gxiMetaConnect(this)">${p.button}</button>`):mine==='evolution'?`<button class="gxi-btn primary small" onclick="gxiWaConnect(this)">${isMine?'Reconectar / QR Code':p.button}</button>`:`<button class="gxi-btn primary small" onclick="gxiZapiOpenForm()">${isMine?'Ver conexão':p.button}</button>`;
       return `<article class="gxi-card gxi-wa-card${isMine?' gxi-wa-active':''}" style="--accent:${p.accent};--soft:${p.soft}"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}${badge}</div></div><span class="gxi-pill ${isMine?'pending':'off'}" id="gxi-wa-${key}-pill">${isMine?'Verificando…':'Não conectado'}</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">${note}</div><div class="gxi-card-actions" id="gxi-wa-${key}-actions">${isMine?`<button class="gxi-btn small danger" onclick="gxiDisconnectZapi()">Desconectar</button>`:''}${mainBtn}</div></article>`;
     }
+    if(p.id==='google_ads'&&typeof window.gxGadsCardHtml==='function')return window.gxGadsCardHtml(p,gxiBrandIcon(p));
     const c=connection(p.id),on=c.status==='connected',pending=c.status==='pending';return `<article class="gxi-card" style="--accent:${p.accent};--soft:${p.soft}"><div class="gxi-card-top"><div class="gxi-icon">${gxiBrandIcon(p)}</div><div><h3>${escHtml(p.name)}</h3><div class="gxi-card-cat">${p.cat}</div></div><span class="gxi-pill ${on?'on':pending?'pending':'off'}">${on?'Conectado':pending?'Pendente':'Não conectado'}</span></div><p>${escHtml(p.desc)}</p><div class="gxi-card-note">${on?`Conta: ${E(c.assets?.name||c.assets?.account||'Conexão oficial')}`:'Autorização oficial, sem expor tokens no navegador.'}</div><div class="gxi-card-actions">${on?`<button class="gxi-btn small" onclick="gxiTestConnection('${p.id}')">Testar</button><button class="gxi-btn small danger" onclick="gxiDisconnect('${p.id}')">Desconectar</button>`:`<button class="gxi-btn primary small" onclick="gxiConnect('${p.id}')">${p.button}</button>`}</div></article>`}).join('')}${asaasTileHtml()}</div>${_visRole==='Colaborador'?zapiConfigHtml()+asaasConfigHtml():smtpConfigHtml()}`}
   function smtpConfigHtml(){
     const s=getEmailSmtpSettings(),on=!!s.connected;
@@ -22197,7 +22198,7 @@ window.gxiTrkResolve=(f,val,nm)=>{const st=((f&&f.stages)||[]);if(val==='__won')
 window.gxiTrkAddFunnel=()=>{const box=document.getElementById('gxi-extra');if(!box)return;const fs=mapFunnels();if(!fs.length)return;const row=document.createElement('div');row.className='gxi-form-grid gxi-extra-row';row.style.cssText='margin-bottom:10px;align-items:end';const stOpts=f=>'<option value="">Selecione uma etapa</option>'+((f&&f.stages)||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(x=>`<option value="${A(x.id)}" data-name="${A(x.name)}">${x.isWon?'✓ ':x.isLost?'✕ ':''}${E(x.name)}</option>`).join('')+gxiTrkDefOpts(f);row.innerHTML=`<label class="gxi-field"><span class="gxi-label">Outro funil</span><select class="gxi-select gxi-x-f">${fs.map(f=>`<option value="${A(f.id)}">${E(f.name||'Funil sem nome')}</option>`).join('')}</select></label><label class="gxi-field"><span class="gxi-label">Etapa de destino</span><select class="gxi-select gxi-x-s">${stOpts(fs[0])}</select></label><button type="button" class="gxi-btn" onclick="this.parentNode.remove()" style="width:max-content">Remover</button>`;row.querySelector('.gxi-x-f').onchange=e=>{const f=mapFunnels().find(x=>String(x.id)===String(e.target.value));row.querySelector('.gxi-x-s').innerHTML=stOpts(f)};box.appendChild(row)};
 window.gxiTrkFunnelChange=id=>{const f=mapFunnels().find(x=>String(x.id)===String(id)),st=document.getElementById('gxi-stage');if(!f||!st)return;st.innerHTML='<option value="">Selecione uma etapa</option>'+(f.stages||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(x=>`<option value="${A(x.id)}" data-name="${A(x.name)}">${x.isWon?'✓ ':x.isLost?'✕ ':''}${E(x.name)}</option>`).join('')+gxiTrkDefOpts(f)};
   window.gxiToggleTracking=id=>{const r=getTrackings().find(x=>x.id===id);if(!r)return;DB.update('manual_trackings',id,{active:r.active===false,updatedAt:new Date().toISOString()});render()};window.gxiDeleteTracking=id=>confirmDelete(()=>{DB.remove('manual_trackings',id);event('Rastreamento removido',id);render();toast('Rastreamento excluído','#EF4444')});
-  window.gxiConnect=async provider=>{saveConnection(provider,{status:'pending',lastError:''});render();try{if(provider==='meta_ads'&&typeof connectMetaAdsOAuth==='function'){connectMetaAdsOAuth();return}if(!supabaseClient)throw new Error('Abra o sistema publicado para conectar a conta oficial.');const session=await GexSupabase.getSession();if(!session)throw new Error('Faça login novamente antes de conectar.');const {data,error}=await supabaseClient.functions.invoke('native-oauth-start',{body:{provider,returnTo:location.href.split('?')[0]}});if(error)throw error;if(!data?.url)throw new Error('A função de autenticação ainda não foi publicada.');window.open(data.url,`gex_${provider}`,'width=720,height=780,resizable=yes,scrollbars=yes')}catch(e){saveConnection(provider,{status:'disconnected',lastError:e.message});event('Falha na conexão',e.message,'error',{provider});render();toast(e.message||'Não foi possível conectar','#F59E0B')}};
+  window.gxiConnect=async provider=>{if(provider==='google_ads'&&typeof window.gxGadsConnect==='function'){window.gxGadsConnect();return}saveConnection(provider,{status:'pending',lastError:''});render();try{if(provider==='meta_ads'&&typeof connectMetaAdsOAuth==='function'){connectMetaAdsOAuth();return}if(!supabaseClient)throw new Error('Abra o sistema publicado para conectar a conta oficial.');const session=await GexSupabase.getSession();if(!session)throw new Error('Faça login novamente antes de conectar.');const {data,error}=await supabaseClient.functions.invoke('native-oauth-start',{body:{provider,returnTo:location.href.split('?')[0]}});if(error)throw error;if(!data?.url)throw new Error('A função de autenticação ainda não foi publicada.');window.open(data.url,`gex_${provider}`,'width=720,height=780,resizable=yes,scrollbars=yes')}catch(e){saveConnection(provider,{status:'disconnected',lastError:e.message});event('Falha na conexão',e.message,'error',{provider});render();toast(e.message||'Não foi possível conectar','#F59E0B')}};
   window.gxiTestConnection=async provider=>{try{
     if(provider==='meta_ads'&&typeof testMetaAdsOAuthConnection==='function'){
       const cfg=(typeof getIntegration==='function'&&getIntegration('meta_ads').config)||{};
@@ -35677,5 +35678,99 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
   window.addEventListener('resize',()=>{if(document.getElementById('gxcb-ov')?.classList.contains('on'))linhas()});
 })();
 </script>
+
+<script>
+/* ═══ Google Ads (10/12/2026) — conexão por EMPRESA, feita pelo Fundador/Adm Gerente.
+   Tokens ficam só no servidor (tabela gex_ads_connections). O navegador só vê nomes e ids das contas. */
+(function(){
+  'use strict';
+  const G={carregado:false,carregando:false,pode:false,conexoes:[],erro:'',aberto:false};
+  const E=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function chamar(body){
+    const token=await getGexSupabaseToken();
+    const r=await fetch(getSupabaseFunctionUrl('google-ads-manage'),{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.ok===false)throw new Error(j.error||'Não consegui falar com o servidor.');
+    return j;
+  }
+  async function carregar(){
+    if(G.carregando)return;G.carregando=true;
+    try{const j=await chamar({acao:'status'});G.pode=!!j.pode;G.conexoes=j.conexoes||[];G.erro=''}
+    catch(e){G.erro=e.message}
+    finally{G.carregando=false;G.carregado=true;pintar()}
+  }
+  function pintar(){const el=document.getElementById('gxi-gads-card');if(el&&G._p){el.outerHTML=window.gxGadsCardHtml(G._p,G._ico)}}
+  window.gxGadsCardHtml=function(p,ico){
+    G._p=p;G._ico=ico;
+    if(!G.carregado&&!G.carregando)setTimeout(carregar,0);
+    const cs=G.conexoes,on=cs.length>0;
+    const total=cs.reduce((n,c)=>n+(c.contas||[]).length,0),ativas=cs.reduce((n,c)=>n+(c.contas||[]).filter(a=>a.ativo).length,0);
+    const pill=!G.carregado?'<span class="gxi-pill pending">Verificando…</span>':on?'<span class="gxi-pill on">Conectado</span>':'<span class="gxi-pill off">Não conectado</span>';
+    let nota;
+    if(!G.carregado)nota='Lendo a conexão da empresa…';
+    else if(G.erro)nota='⚠️ '+E(G.erro);
+    else if(on)nota=cs.map(c=>'<b>'+E(c.email||'Conta Google')+'</b>'+(c.por?' · conectado por '+E(c.por):'')).join('<br>')+'<br>'+ativas+' de '+total+' conta'+(total===1?'':'s')+' aparecem no BI.';
+    else nota=G.pode?'A conexão vale para a empresa toda. Use a conta Google que tem acesso às contas de anúncios (de preferência a MCC da agência).':'Peça ao Fundador ou ao Adm Gerente para conectar.';
+    let lista='';
+    if(on&&G.aberto){
+      lista='<div class="gxg-lista">'+cs.map(c=>(c.contas||[]).length?(c.contas||[]).map(a=>'<label class="gxg-ct"><input type="checkbox" '+(a.ativo?'checked':'')+(G.pode?'':' disabled')+' onchange="gxGadsConta(\''+E(c.id)+'\',\''+E(a.id)+'\',this.checked)"><span><b>'+E(a.nome)+'</b><small>'+E(String(a.id).replace(/(\d{3})(\d{3})(\d+)/,'$1-$2-$3'))+(a.mcc?' · '+E(a.mcc):'')+'</small></span></label>').join(''):'<div class="gxg-vz">Nenhuma conta de anúncios ativa em '+E(c.email)+'.</div>').join('')+'</div>';
+    }
+    const acoes=on
+      ?'<button class="gxi-btn small" onclick="gxGadsAbrir()">'+(G.aberto?'Esconder contas':'Ver contas ('+total+')')+'</button>'+(G.pode?'<button class="gxi-btn small" onclick="gxGadsConnect()">Conectar outra conta Google</button><button class="gxi-btn small danger" onclick="gxGadsDesconectar()">Desconectar</button>':'')
+      :(G.pode?'<button class="gxi-btn primary small" onclick="gxGadsConnect()">'+E(p.button||'Conectar com Google')+'</button>':'');
+    return '<article class="gxi-card" id="gxi-gads-card" style="--accent:'+p.accent+';--soft:'+p.soft+'"><div class="gxi-card-top"><div class="gxi-icon">'+ico+'</div><div><h3>'+E(p.name)+'</h3><div class="gxi-card-cat">'+E(p.cat)+'</div></div>'+pill+'</div><p>Investimento, cliques e conversões das contas do Google Ads, direto no BI de anúncios.</p><div class="gxi-card-note">'+nota+'</div>'+lista+'<div class="gxi-card-actions">'+acoes+'</div></article>';
+  };
+  window.gxGadsAbrir=()=>{G.aberto=!G.aberto;pintar()};
+  window.gxGadsConnect=async function(){
+    try{
+      const token=await getGexSupabaseToken();
+      const returnTo=location.href.split('#')[0].split('?')[0];
+      const r=await fetch(getSupabaseFunctionUrl('google-ads-oauth-start'),{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({returnTo})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.url)throw new Error(j.error||'Não foi possível iniciar a conexão com o Google.');
+      const w=window.open(j.url,'gex_gads_oauth','width=560,height=720,menubar=no,toolbar=no,location=yes,resizable=yes,scrollbars=yes');
+      if(!w)throw new Error('O navegador bloqueou a janela. Libere os popups para conectar com o Google.');
+      toast('Finalize o login na janela do Google','#4285F4');
+    }catch(e){toast(e.message||'Erro ao conectar o Google Ads','#EF4444')}
+  };
+  window.gxGadsConta=async function(id,conta,ativo){
+    try{const j=await chamar({acao:'conta',id,conta,ativo});G.conexoes=j.conexoes||[];pintar();toast(ativo?'Conta vai aparecer no BI ✓':'Conta escondida do BI','#10B981')}
+    catch(e){toast(e.message,'#EF4444');carregar()}
+  };
+  window.gxGadsDesconectar=function(){
+    const c=G.conexoes[0];if(!c)return;
+    const alvo=G.conexoes.length>1?G.conexoes:[c];
+    gxConfirm({title:'Desconectar o Google Ads?',message:'As contas de '+alvo.map(x=>x.email).join(', ')+' saem do BI e o acesso é cancelado no Google. Dá para conectar de novo quando quiser.',okText:'Desconectar'}).then(async ok=>{
+      if(!ok)return;
+      try{for(const x of alvo){const j=await chamar({acao:'desconectar',id:x.id});G.conexoes=j.conexoes||[]}pintar();toast('Google Ads desconectado','#10B981')}
+      catch(e){toast(e.message,'#EF4444')}
+    });
+  };
+  // volta do Google (dentro da janela que abriu)
+  function retorno(){
+    const ps=new URLSearchParams(location.search);const res=ps.get('gex_gads_oauth');if(!res)return;
+    const msg={type:'gex_gads_oauth_'+(res==='success'?'success':'error'),contas:ps.get('contas')||'',error:ps.get('error')||''};
+    ['gex_gads_oauth','contas','error'].forEach(k=>ps.delete(k));
+    history.replaceState(null,'',location.pathname+(ps.toString()?'?'+ps:'')+location.hash);
+    if(window.opener){try{window.opener.postMessage(msg,location.origin)}catch(e){}setTimeout(()=>window.close(),150);return}
+    receber(msg);
+  }
+  function receber(d){
+    if(d.type==='gex_gads_oauth_success'){toast('Google Ads conectado ✓ '+(d.contas?d.contas+' conta(s) encontradas':''),'#10B981');G.carregado=false;G.aberto=true;carregar()}
+    else if(d.type==='gex_gads_oauth_error')toast(d.error||'Não foi possível conectar o Google Ads','#EF4444');
+  }
+  window.addEventListener('message',ev=>{if(ev.origin!==location.origin)return;const d=ev.data||{};if(String(d.type||'').startsWith('gex_gads_oauth_'))receber(d)});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',retorno);else retorno();
+})();
+</script>
+<style>
+.gxg-lista{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto;margin:4px 0 10px;border:1px solid var(--border,#e5e7eb);border-radius:10px;padding:6px}
+.gxg-ct{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.gxg-ct:hover{background:rgba(124,58,237,.06)}
+.gxg-ct span{display:flex;flex-direction:column;min-width:0}
+.gxg-ct b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gxg-ct small{font-size:11px;color:var(--muted,#6b7280)}
+.gxg-vz{font-size:12px;color:var(--muted,#6b7280);padding:6px 8px}
+</style>
 </body>
 </html>
