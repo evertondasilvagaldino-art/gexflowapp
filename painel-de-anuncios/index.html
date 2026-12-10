@@ -455,6 +455,11 @@ html[data-theme="light"] body.sk .kpi.hero{box-shadow:0 18px 40px -24px rgba(124
 .skh-retry{border:1px solid var(--line-hi);background:var(--soft);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 12.5px Manrope,sans-serif;cursor:pointer}
 .skh-retry:hover{background:var(--hover)}
 
+.skh-tot small{display:block}
+.skh-atu{margin-top:8px;border:1px solid var(--line-hi);background:transparent;color:var(--ink2);border-radius:999px;padding:4px 12px;font:600 11.5px Manrope,sans-serif;cursor:pointer}
+.skh-atu:hover{background:var(--hover);color:var(--ink)}
+.skh-mais{display:flex;justify-content:center;margin:22px 0 8px}
+
 /* ═══ PAINEL EM PÁGINAS ═══ */
 body[data-paginas] .wrap>header{display:none}
 body[data-paginas] #app{display:none}
@@ -697,6 +702,13 @@ html[data-theme="dark"] .skh-art .mono{color:#C9B2FF}
 .cl-cri .cr-n{font-family:var(--sk-display);color:var(--ink)}
 .cl-cri .cr-k b{font-family:var(--sk-display);color:var(--ink)}
 @media(max-width:640px){.cm{grid-template-columns:64px minmax(0,1fr)}.cm-i{width:64px;height:64px}.tb .cn{max-width:180px}}
+
+.mdl-busca{display:flex;align-items:center;gap:10px;margin:0 0 12px;position:sticky;top:0;z-index:2;background:inherit;padding:2px 0 8px}
+.mdl-busca input,.skh-busca input{flex:1;min-width:0;height:40px;padding:0 14px 0 38px;border:1px solid var(--line-hi);border-radius:12px;background:var(--surface2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") no-repeat 13px center;color:var(--ink);font:500 14px Manrope,sans-serif;outline:none}
+.mdl-busca input:focus,.skh-busca input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+#mdl-qn{font-size:12px;color:var(--muted);white-space:nowrap}
+.skh-busca{display:flex;align-items:center;gap:10px;margin:0 0 18px}
+.skh-busca span{font-size:12px;color:var(--muted);white-space:nowrap}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap">
 </head>
@@ -728,6 +740,7 @@ html[data-theme="dark"] .skh-art .mono{color:#C9B2FF}
 </div>
 <div class="mdl" id="mdl" role="dialog" aria-modal="true" aria-labelledby="mdl-t"><div class="mdl-box">
   <div style="display:flex;align-items:flex-start;gap:10px"><div><h2 id="mdl-t" style="margin:0;font-size:16px">Links por cliente</h2><div class="hint" style="font-size:12px;color:var(--muted);margin:2px 0 10px">Cada link mostra <b>só a conta de anúncios daquele cliente</b>. "Gerar novo" invalida o link anterior.</div></div><button class="btn" id="mdl-x" style="margin-left:auto">Fechar</button></div>
+  <div class="mdl-busca"><input type="search" id="mdl-q" placeholder="Pesquisar conta pelo nome…" aria-label="Pesquisar conta" autocomplete="off"><span id="mdl-qn"></span></div>
   <div id="mdl-b"><div class="skel" style="width:60%"></div></div>
 </div></div>
 
@@ -860,13 +873,26 @@ html[data-theme="dark"] .skh-art .mono{color:#C9B2FF}
     try{
       if(contas.length<2){H.dados={contas:contas.map(c=>({id:c.id,nome:c.nome,atual:d.atual,anterior:d.anterior}))}}
       else{
-        // o servidor lê no máximo 30 contas por pedido e a Meta limita consultas seguidas:
-        // pede em lotes pequenos, mostra conforme chega e tenta de novo as que falharem
-        H.dados={contas:contas.map(c=>({id:c.id,nome:c.nome,erro:'Lendo…',lendo:true}))};
-        await lerLotes(contas,p,10);
-        const falhas=()=>H.dados.contas.filter(x=>x.erro).map(x=>({id:x.id,nome:x.nome}));
-        for(const espera of [2500,6000]){const f=falhas();if(!f.length)break;await new Promise(r=>setTimeout(r,espera));await lerLotes(f,p,5)}
-        if(H.dados.contas.every(x=>x.erro))throw new Error('falhou');
+        // 1º: guardado neste navegador há menos de 10 min → mostra na hora, sem consultar a Meta
+        const ck='gxbi_home_'+p.de+'_'+p.ate;let salvo=null;
+        try{salvo=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}
+        if(!H.forcar&&salvo&&Date.now()-salvo.at<600000&&salvo.contas&&salvo.contas.length){H.dados={contas:salvo.contas};H.em=salvo.at}
+        else{
+          // 2º: uma chamada só (o servidor lê todas as contas em lotes e guarda 10 min)
+          let ok=false;
+          try{
+            const r=await fetch(window.__gxBIurl('&de='+p.de+'&ate='+p.ate+'&acao=resumo_todas'+(H.forcar?'&fresh=1':'')),{cache:'no-store'});
+            if(r.ok){const j=await r.json();if(j&&Array.isArray(j.contas)){H.dados={contas:j.contas};H.em=Date.parse(j.geradoEm)||Date.now();ok=true}}
+          }catch(e){}
+          // 3º: servidor antigo → lotes de 10 como antes
+          if(!ok){
+            H.dados={contas:contas.map(c=>({id:c.id,nome:c.nome,erro:'Lendo…',lendo:true}))};
+            await lerLotes(contas,p,10);H.em=Date.now();
+          }
+          if(H.dados.contas.every(x=>x.erro))throw new Error('falhou');
+          try{localStorage.setItem(ck,JSON.stringify({at:H.em,contas:H.dados.contas}))}catch(e){}
+        }
+        H.forcar=false;
       }
       H.chave=chave;
     }catch(e){H.erro='Não consegui ler as contas agora. Clique em um período para tentar de novo.'}
@@ -892,6 +918,8 @@ html[data-theme="dark"] .skh-art .mono{color:#C9B2FF}
     H.carregando=true;H.dados.contas=H.dados.contas.map(x=>x.erro?Object.assign({},x,{erro:'Lendo…',lendo:true}):x);desenhar();
     lerLotes(f,p,5).finally(()=>{H.carregando=false;desenhar()});
   }
+  function semAc(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+  function quando(t){const m=Math.round((Date.now()-t)/60000);return m<1?'agora':m<60?'há '+m+' min':'há '+Math.round(m/60)+' h'}
   function iniciais(n){return String(n||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?'}
   function desenhar(){
     const d=window.__gxBI,p=periodoAtual();
@@ -904,14 +932,19 @@ html[data-theme="dark"] .skh-art .mono{color:#C9B2FF}
     if(!d||(!cs.length&&H.carregando)){home.innerHTML=h+'<div class="skh-vz">Lendo as contas de anúncios…</div>';ligar();return}
     if(H.erro&&!cs.length){home.innerHTML=h+'<div class="skh-vz">'+esc(H.erro)+'</div>';ligar();return}
     const ok=cs.filter(x=>!x.erro&&x.atual),tot=ok.reduce((s,x)=>{s.g+=x.atual.gasto||0;s.l+=x.atual.leads||0;s.c+=x.atual.cliques||0;s.f+=x.atual.faturamento||0;s.m+=x.atual.conversas||0;return s},{g:0,l:0,c:0,f:0,m:0});
-    h+='<div class="skh-tot"><div class="t">Investimento do período<small>'+ok.length+' de '+cs.length+' contas somadas'+(H.carregando?' · lendo as demais…':'')+'</small></div>'+
+    h+='<div class="skh-tot"><div class="t">Investimento do período<small>'+(H.carregando?ok.length+' de '+cs.length+' contas lidas…':int(ok.filter(x=>x.atual.gasto>0).length)+' com investimento · '+cs.length+' contas'+(H.em?' · atualizado '+quando(H.em):''))+'</small>'+(H.carregando?'':'<button type="button" class="skh-atu">Atualizar</button>')+'</div>'+
       '<div class="k hl"><span>Investido</span><b class="num">'+brl(tot.g)+'</b><small>Meta Ads</small></div>'+
       '<div class="k"><span>Leads</span><b class="num">'+int(tot.l)+'</b><small>'+(tot.m?int(tot.m)+' mensagens':'gerados pelos anúncios')+'</small></div>'+
       '<div class="k"><span>Custo por lead</span><b class="num">'+(tot.l?brl2(tot.g/tot.l):'—')+'</b><small>média das contas</small></div>'+
       '<div class="k"><span>'+(tot.f?'Faturamento':'Cliques')+'</span><b class="num">'+(tot.f?brl(tot.f):int(tot.c))+'</b><small>'+(tot.f?'ROAS '+(tot.f/(tot.g||1)).toLocaleString('pt-BR',{maximumFractionDigits:2})+'x':'nos anúncios')+'</small></div></div>';
     const nf=cs.filter(x=>x.erro&&!x.lendo).length;
     if(nf&&!H.carregando)h+='<div class="skh-aviso"><span>'+nf+' conta'+(nf===1?'':'s')+' sem leitura agora. A Meta limita quantas consultas fazemos de uma vez.</span><button type="button" class="skh-retry">Tentar de novo</button></div>';
-    const cards=cs.slice().sort((a,b)=>((b.atual&&b.atual.gasto)||0)-((a.atual&&a.atual.gasto)||0));
+    const todos=cs.slice().sort((a,b)=>((b.atual&&b.atual.gasto)||0)-((a.atual&&a.atual.gasto)||0));
+    const parados=todos.filter(c=>!c.erro&&!((c.atual&&c.atual.gasto)>0));
+    const qn=semAc(H.q||'').trim();
+    const cards=todos.filter(c=>(qn?semAc(c.nome).includes(qn):(H.verParados||c.erro||((c.atual&&c.atual.gasto)>0))));
+    h+='<div class="skh-busca"><input type="search" class="skh-q" placeholder="Pesquisar conta pelo nome…" aria-label="Pesquisar conta" value="'+esc(H.q||'')+'" autocomplete="off"><span>'+(qn?cards.length+' encontrada'+(cards.length===1?'':'s'):'')+'</span></div>';
+    const _cards=cs.slice().sort((a,b)=>((b.atual&&b.atual.gasto)||0)-((a.atual&&a.atual.gasto)||0));
     h+=cards.length?'<div class="skh-grid">'+cards.map(c=>{
       const a=c.atual||{},b=c.anterior||{};
       if(c.erro)return '<button type="button" class="skh-card" data-id="'+esc(c.id)+'"><div class="skh-art"><span class="chip2">'+(c.lendo?'Lendo…':'Sem leitura agora')+'</span><span class="mono">'+esc(iniciais(c.nome))+'</span></div><div class="skh-b"><div class="skh-n"><div><b>'+esc(c.nome)+'</b><small>'+esc(c.lendo?'Buscando os números na Meta':c.erro)+'</small></div><span class="go" aria-hidden="true">→</span></div></div></button>';
@@ -922,7 +955,8 @@ html[data-theme="dark"] .skh-art .mono{color:#C9B2FF}
         '<div class="skh-b"><div class="skh-n"><div><b>'+esc(c.nome)+'</b><small>'+(a.conversas?int(a.conversas)+' mensagens · ':'')+int(a.cliques)+' cliques</small></div><span class="go" aria-hidden="true">→</span></div>'+
         '<div class="skh-k"><div><span>Investimento</span><b class="num">'+brl(a.gasto)+'</b></div><div><span>Leads</span><b class="num">'+int(a.leads)+'</b></div><div><span>CPL</span><b class="num">'+(cpl?brl(cpl):'—')+'</b></div></div>'+
         '<div class="skh-cv"><div class="r"><span>'+(a.faturamento?'ROAS':'vs. período anterior')+'</span><b class="num">'+(a.faturamento?(a.gasto?(a.faturamento/a.gasto).toLocaleString('pt-BR',{maximumFractionDigits:2})+'x':'—'):dv==null?'novo':(dv>0?'+':'')+pc(dv))+'</b></div><div class="tr"><i style="width:'+Math.min(100,Math.max(2,(a.gasto||0)/Math.max(1,...cards.map(x=>(x.atual&&x.atual.gasto)||0))*100))+'%"></i></div></div></div>'+
-      '</button>'}).join('')+'</div>':'<div class="skh-vz">Nenhuma conta de anúncios encontrada.</div>';
+      '</button>'}).join('')+'</div>':'<div class="skh-vz">'+(qn?'Nenhuma conta com esse nome.':'Nenhuma conta com investimento neste período.')+'</div>';
+    if(parados.length&&!qn)h+='<div class="skh-mais"><button type="button" class="skh-retry skh-par">'+(H.verParados?'Esconder':'Mostrar')+' '+parados.length+' conta'+(parados.length===1?'':'s')+' sem investimento no período</button></div>';
     home.innerHTML=h;ligar();
   }
   function ligar(){
@@ -930,7 +964,10 @@ html[data-theme="dark"] .skh-art .mono{color:#C9B2FF}
     if(top&&br0)top.appendChild(br0.cloneNode(true));
     if(top){const t=document.createElement('button');t.type='button';t.className='sk-tema';t.style.marginLeft='auto';t.onclick=window.gxbiTrocarTema;top.appendChild(t);const tb=document.querySelector('.sk-sb .sk-tema');if(tb){t.innerHTML=tb.innerHTML;t.title=tb.title;t.setAttribute('aria-label',tb.title)}}
     home.querySelectorAll('.skh-seg [data-p]').forEach(b=>b.onclick=()=>{const o=document.querySelector('#presets [data-p="'+b.dataset.p+'"]');if(o)o.click();home.querySelectorAll('.skh-seg [data-p]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
-    const rt=home.querySelector('.skh-retry');if(rt)rt.onclick=tentarFalhas;
+    const rt=home.querySelector('.skh-aviso .skh-retry');if(rt)rt.onclick=tentarFalhas;
+    const qi=home.querySelector('.skh-q');if(qi){qi.oninput=()=>{H.q=qi.value;const pos=qi.selectionStart;desenhar();const n=home.querySelector('.skh-q');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}}
+    const pr=home.querySelector('.skh-par');if(pr)pr.onclick=()=>{H.verParados=!H.verParados;desenhar()};
+    const at=home.querySelector('.skh-atu');if(at)at.onclick=()=>{H.forcar=true;H.chave='';carregar()};
     home.querySelectorAll('.skh-card').forEach(c=>c.onclick=()=>escolher(c.dataset.id));
   }
   let tm;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(mostrar,40)}).observe($('app'),{childList:true});
@@ -1712,8 +1749,9 @@ async function apiAcao(q){
 }
 const L={links:[],funis:[]};
 async function abrirLinks(){
+  const q0=$('mdl-q');if(q0&&!q0.dataset.ok){q0.dataset.ok='1';q0.addEventListener('input',filtrarLinks)}
   $('mdl').classList.add('on');$('mdl-b').innerHTML='<div class="skel" style="width:60%"></div>';
-  try{const [j,fj]=await Promise.all([apiAcao('&acao=links'),apiAcao('&acao=funis').catch(()=>({funis:[]}))]);L.links=j.links||[];L.funis=fj.funis||[];desenharLinks()}
+  try{const [j,fj]=await Promise.all([apiAcao('&acao=links'),apiAcao('&acao=funis').catch(()=>({funis:[]}))]);L.links=j.links||[];L.funis=fj.funis||[];desenharLinks();filtrarLinks();setTimeout(()=>{const q=$('mdl-q');if(q&&matchMedia('(min-width:700px)').matches)q.focus()},50)}
   catch(e){$('mdl-b').innerHTML='<div class="state">Não consegui carregar os links.</div>'}
 }
 function linhaLink(f){
@@ -1722,6 +1760,14 @@ function linhaLink(f){
    '<div class="fv"><label>Funil do GexFlow (para somar o faturamento certo)</label><select class="fsel" aria-label="Funil do GexFlow de '+esc(f.nome)+'"><option value="">'+(f.grupo?'Sem funil (usa o de cada conta)':'Sem funil vinculado')+'</option>'+funis.map(fu=>'<option value="'+esc(fu.id)+'"'+(fu.id===f.funilId?' selected':'')+'>'+esc(fu.nome)+(fu.padrao?' (padrão)':'')+'</option>').join('')+'</select><span class="fok"></span></div></div>'+
    '<input readonly value="'+esc(urlDe(f.l))+'" aria-label="Link de '+esc(f.nome)+'">'+
    '<div class="ac"><button class="btn" data-a="cp">Copiar</button><button class="btn" data-a="nw">Gerar novo</button>'+(f.grupo?'<button class="btn" data-a="ed">Editar</button><button class="btn" data-a="rm">Excluir</button>':'')+'</div></div>';
+}
+function semAcento(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function filtrarLinks(){
+  const q=semAcento(($('mdl-q')||{}).value||'').trim();let n=0,t=0;
+  $('mdl-b').querySelectorAll('.lk').forEach(row=>{t++;const f=L.links.find(x=>x.id===row.dataset.id)||{};const ok=!q||semAcento(f.nome+' '+f.id).includes(q);row.style.display=ok?'':'none';if(ok)n++});
+  const vz=$('mdl-b').querySelector('.lk-vz');if(vz)vz.remove();
+  if(t&&!n)$('mdl-b').insertAdjacentHTML('beforeend','<div class="state lk-vz">Nenhuma conta com esse nome.</div>');
+  const qn=$('mdl-qn');if(qn)qn.textContent=q?n+' de '+t:t+' contas';
 }
 function desenharLinks(){
   const ls=L.links,cs=ls.filter(x=>!x.grupo);
