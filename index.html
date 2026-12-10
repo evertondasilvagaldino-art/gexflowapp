@@ -2324,7 +2324,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
     <div class="nav-sub-wrap closed" id="grp-wrap-gerar-leads">
       <div class="nav-sub" data-sub="gerar-leads-whatsapp" onclick="navigateSub('gerar-leads-whatsapp','gerar-leads')"><span class="nav-sub-ico">·</span>WhatsApp</div>
       <div class="nav-sub" data-sub="gerar-leads-formularios" onclick="navigateSub('gerar-leads-formularios','gerar-leads')"><span class="nav-sub-ico">·</span>Formulários</div>
-      <div class="nav-sub" data-sub="gerar-leads-meta" onclick="navigateSub('gerar-leads-meta','gerar-leads')"><span class="nav-sub-ico">·</span>Campanhas da Meta</div>
+      <div class="nav-sub" data-sub="gerar-leads-meta" onclick="navigateSub('gerar-leads-meta','gerar-leads')"><span class="nav-sub-ico">·</span>Campanhas</div>
       <div class="nav-sub" data-sub="gerar-leads-api" onclick="navigateSub('gerar-leads-api','gerar-leads')"><span class="nav-sub-ico">·</span>API</div>
     </div>
     <div class="nav-item" data-page="automacoes" onclick="navigate('automacoes')">
@@ -2424,7 +2424,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13v</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13w</span></div>
   </div>
 </aside>
 
@@ -3172,7 +3172,7 @@ const PERMISSION_SECTIONS = [
   {id:'gerar_leads', label:'Gerar Leads', color:'#0EA5E9', tabs:[
     {id:'gerar_leads_whatsapp', label:'WhatsApp', parent:'gerar_leads'},
     {id:'gerar_leads_formularios', label:'Formulários', parent:'gerar_leads'},
-    {id:'gerar_leads_meta', label:'Campanhas da Meta', parent:'gerar_leads'},
+    {id:'gerar_leads_meta', label:'Campanhas (Meta e Google)', parent:'gerar_leads'},
     {id:'gerar_leads_api', label:'API', parent:'gerar_leads'}
   ]},
   {id:'projetos', label:'Projetos', color:'#EC4899', tabs:[
@@ -19991,6 +19991,7 @@ function renderDealSidebar(){
       ${(()=>{const t=leadEntradaLabel(l);const hm=t&&t.includes(' ')?t.split(' ')[1]:'';return hm?`<div class="sb-field"><span class="sb-field-lbl">Hora de entrada</span><span class="sb-field-val">${hm}</span></div>`:''})()}
       <div class="sb-field"><span class="sb-field-lbl">Previsão fecha.</span><span class="sb-field-val">${l.dataFechamento||'—'}</span></div>
       <div class="sb-field"><span class="sb-field-lbl">Origem do lead</span><span class="sb-field-val">${escHtml(l.origem||'—')}</span></div>
+      ${(()=>{try{const o=typeof window.gxCampOrigemLead==='function'?window.gxCampOrigemLead(l):null;if(!o||!(o.campanha||o.plat!=='outro'))return '';const f=(a,b)=>b?`<div class="sb-field"><span class="sb-field-lbl">${a}</span><span class="sb-field-val" style="text-align:right;overflow-wrap:anywhere">${b}</span></div>`:'';return `<div class="gxcp-orig"><h4>Origem do anúncio</h4>${f('Plataforma',`<span class="pl">${o.logo}${escHtml(o.platNome)}</span>`)}${f('Campanha',escHtml(o.campanha||'—'))}${f('Conta',escHtml(o.conta))}${f('Anúncio',escHtml(o.anuncio))}${f('Palavra-chave',escHtml(o.termo))}${o.cpl!=null?f('Custo do lead (CPL)',fmtBRL(Math.round(o.cpl*100)/100)):''}</div>`}catch(e){return ''}})()}
       ${l.desc?`<div class="sb-field" style="flex-direction:column;align-items:flex-start;gap:4px"><span class="sb-field-lbl">Descrição</span><span style="font-size:12px;color:var(--muted);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere">${gxLinkify(escHtml(humanizeLegacyLeadDesc(l.desc,l.origem||'')))}</span></div>`:''}
     </div>
     <div class="sb-section">
@@ -22773,7 +22774,7 @@ window.gxiTrkFunnelChange=id=>{const f=mapFunnels().find(x=>String(x.id)===Strin
   window.gxlLogoUpload=function(input){const file=input.files&&input.files[0];if(!file)return;if(file.size>800*1024){toast('Escolha uma imagem menor que 800KB','#F59E0B');return}const reader=new FileReader();reader.onload=function(){document.getElementById('gl-logo-url').value=reader.result;const prev=document.getElementById('gl-logo-preview');if(prev){prev.src=reader.result;prev.style.display=''}const rem=document.getElementById('gl-logo-remove');if(rem)rem.style.display='';gxlPreview()};reader.readAsDataURL(file)};
   window.gxlLogoRemove=function(){document.getElementById('gl-logo-url').value='';const prev=document.getElementById('gl-logo-preview');if(prev){prev.src='';prev.style.display='none'}const rem=document.getElementById('gl-logo-remove');if(rem)rem.style.display='none';const fileInp=document.getElementById('gl-logo-file');if(fileInp)fileInp.value='';gxlPreview()};
   function coming(type){const data={whatsapp:['Links de WhatsApp','Crie links rastreáveis para campanhas, registre a origem e envie os contatos diretamente ao CRM.','Abrir Integrações'],meta:['Campanhas da Meta','Sincronize formulários instantâneos, campanhas e parâmetros de atribuição da Meta Ads.','Conectar Meta Ads'],api:['API de captação','Receba leads de sites, landing pages e ferramentas externas por um endpoint seguro.','Ver Webhook & API']}[type];return `${head(data[0],data[1])}<div class="gl-coming"><div class="gl-card"><div class="gl-coming-icon">↗</div><h3>${data[0]}</h3><p>${data[1]}</p><button class="gl-btn primary" onclick="${type==='api'?"navigateSub('config-webhook-api','configuracoes')":"navigate('integracoes')"}">${data[2]}</button></div><div class="gl-card"><div class="gl-coming-icon">◎</div><h3>Atribuição automática</h3><p>UTMs, campanha, conjunto e anúncio podem acompanhar o lead até a venda.</p><span class="gl-status">Preparado</span></div><div class="gl-card"><div class="gl-coming-icon">⚡</div><h3>Entrada no Pipeline</h3><p>Todo contato captado será associado ao funil, etapa e responsável configurados.</p><span class="gl-status on">CRM conectado</span></div></div>`}
-  window.renderGerarLeads=function(){const page=document.getElementById('page-gerar-leads');if(!page)return;const sub=activeSub();page.innerHTML=`<div class="gl-shell">${sub==='gerar-leads-formularios'?(glView==='editor'?editorHtml():listHtml()):sub==='gerar-leads-whatsapp'?(gxwView==='editor'?gxwEditorHtml():gxwListHtml()):sub==='gerar-leads-meta'?metaAdsDashboardHtml():coming('api')}</div>`;if(glView==='editor')setTimeout(window.gxlPreview,0);if(sub==='gerar-leads-meta')metaDashBoot()};
+  window.renderGerarLeads=function(){const page=document.getElementById('page-gerar-leads');if(!page)return;const sub=activeSub();page.innerHTML=`<div class="gl-shell">${sub==='gerar-leads-formularios'?(glView==='editor'?editorHtml():listHtml()):sub==='gerar-leads-whatsapp'?(gxwView==='editor'?gxwEditorHtml():gxwListHtml()):sub==='gerar-leads-meta'?((window.__gxCampLegacy||typeof window.gxCampHtml!=='function')?(typeof window.gxCampHtml==='function'?'<button class="gl-btn" style="margin-bottom:12px" onclick="window.__gxCampLegacy=false;renderGerarLeads()">← Voltar para Campanhas</button>':'')+metaAdsDashboardHtml():window.gxCampHtml()):coming('api')}</div>`;if(glView==='editor')setTimeout(window.gxlPreview,0);if(sub==='gerar-leads-meta'){if(window.__gxCampLegacy||typeof window.gxCampBoot!=='function')metaDashBoot();else window.gxCampBoot()}};
 
   // ===== Dashboard "Campanhas da Meta" (dentro de Gerar Leads) =====
   const metaEsc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -27716,6 +27717,7 @@ function build(){
 
   let html=(k.length?`<div class="gxb-sec">Resultado do período</div><div class="gxb-grid gxb-kpis">${k.join('')}</div>`:'')+(k2.length?`<div class="gxb-sec">Operação</div><div class="gxb-grid gxb-kpis">${k2.join('')}</div>`:'');
   if(cC&&typeof window.gxIniRitmoHtml==='function'){try{html+=window.gxIniRitmoHtml({baseAll,won,closeKey})}catch(e){console.warn('[Ritmo]',e)}}
+  if(cC&&typeof window.gxCampIniHtml==='function'){try{html+=window.gxCampIniHtml()}catch(e){console.warn('[Campanhas]',e)}}
 
   // Faturamento por mês
   let fat='';
@@ -36293,6 +36295,429 @@ html.gx-ja-animou .gxr-arc,html.gx-ja-animou .gxf2-s,html.gx-ja-animou .fx-bar i
 <script>
 (function(){var t;function marca(){clearTimeout(t);t=setTimeout(function(){document.documentElement.classList.add('gx-ja-animou')},2500)}
   if(document.readyState==='complete')marca();else window.addEventListener('load',marca);})();
+</script>
+<style id="gx-campanhas-css">
+#gxcp-root{--cp-p:#7C3AED;--cp-ps:#F1EAFF;--cp-ok:#047857;--cp-oks:#E7F8F1;--cp-wa:#B45309;--cp-was:#FEF4E3;--cp-er:#B91C1C;--cp-ers:#FDECEC;--cp-soft:#F6F4FB}
+html[data-theme="dark"] #gxcp-root{--cp-ps:rgba(124,58,237,.18);--cp-oks:rgba(16,185,129,.16);--cp-ok:#34D399;--cp-was:rgba(245,158,11,.16);--cp-wa:#FBBF24;--cp-ers:rgba(239,68,68,.16);--cp-er:#F87171;--cp-soft:rgba(255,255,255,.04)}
+#gxcp-root .gxcp-acts{display:flex;gap:8px;flex-wrap:wrap}
+#gxcp-root .gxcp-barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px;margin-bottom:14px}
+#gxcp-root .gxcp-seg{display:flex;background:var(--cp-soft);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+#gxcp-root .gxcp-seg button{border:0;background:transparent;font-family:inherit;font-weight:600;font-size:12.5px;color:var(--muted);padding:7px 11px;border-radius:8px;cursor:pointer}
+#gxcp-root .gxcp-seg button.on{background:var(--card);color:var(--cp-p);box-shadow:0 1px 3px rgba(40,20,90,.12)}
+#gxcp-root .gxcp-seg button:focus-visible{outline:2px solid var(--cp-p);outline-offset:1px}
+#gxcp-root .gxcp-sel{height:36px;min-width:160px}
+#gxcp-root .gxcp-datas{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+#gxcp-root .gxcp-datas input{height:34px;border:1px solid var(--border);border-radius:9px;padding:0 8px;background:var(--card);color:var(--txt);font-family:inherit}
+.gxcp-busca{height:36px;border:1px solid var(--border);border-radius:10px;padding:0 12px;font-family:inherit;font-weight:500;font-size:13px;background:var(--card);color:var(--txt);min-width:200px}
+#gxcp-root .gxcp-busca{margin-left:auto}
+#gxcp-root .gxcp-aviso{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--cp-ps);border:1px solid rgba(124,58,237,.25);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--txt)}
+#gxcp-root .gxcp-aviso .gl-btn{margin-left:auto}
+#gxcp-root .gxcp-erro{background:var(--cp-ers);color:var(--cp-er);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:12.5px;font-weight:600}
+#gxcp-root .gxcp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#gxcp-root .gxcp-k{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;min-width:0}
+#gxcp-root .gxcp-k span{font-size:12px;color:var(--muted);font-weight:700}
+#gxcp-root .gxcp-k b{display:block;font-size:23px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gxcp-root .gxcp-k small{color:var(--muted);font-weight:600;font-size:11.5px}
+#gxcp-root .gxcp-k.hero{background:linear-gradient(135deg,#6D35D8,#9B5CF6);border:0}
+#gxcp-root .gxcp-k.hero span,#gxcp-root .gxcp-k.hero small,#gxcp-root .gxcp-k.hero b{color:#fff}
+#gxcp-root .gxcp-k.hero span,#gxcp-root .gxcp-k.hero small{opacity:.85}
+#gxcp-root .gxcp-k.bom b{color:#10B981}
+#gxcp-root .gxcp-vt{font-family:inherit;font-weight:700;font-size:14px;border:1px solid var(--border);border-radius:9px;padding:4px 8px;background:var(--card);color:var(--txt);margin-top:4px}
+#gxcp-root .gxcp-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin-top:14px}
+#gxcp-root .gxcp-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px;min-width:0}
+#gxcp-root .gxcp-box h3{margin:0;font-size:15px;font-weight:800;color:var(--txt)}
+#gxcp-root .gxcp-box>p{margin:2px 0 12px;color:var(--muted);font-size:12px}
+#gxcp-root .gxcp-fun{display:flex;flex-direction:column;gap:9px}
+#gxcp-root .gxcp-fr{display:grid;grid-template-columns:92px minmax(0,1fr) 70px;align-items:center;gap:10px;font-size:13px;color:var(--txt);font-weight:600}
+#gxcp-root .gxcp-fb{height:30px;border-radius:9px;background:var(--cp-soft);position:relative;overflow:hidden}
+#gxcp-root .gxcp-fb i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(90deg,#7C3AED,#A855F7)}
+#gxcp-root .gxcp-fb em{position:absolute;left:10px;top:6px;font-style:normal;font-weight:800;color:#fff;font-size:12.5px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+#gxcp-root .gxcp-fp{font-weight:800;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px}
+#gxcp-root .gxcp-nota{font-size:11.5px;color:var(--muted);margin-top:10px}
+#gxcp-root .gxcp-nota a{color:var(--cp-p);font-weight:700}
+#gxcp-root .gxcp-sec{display:flex;align-items:center;gap:10px;margin:24px 0 12px}
+#gxcp-root .gxcp-sec h2{font-size:16px;font-weight:800;margin:0;color:var(--txt)}
+#gxcp-root .gxcp-sec small{color:var(--muted)}
+#gxcp-root .gxcp-sec .gxcp-seg{margin-left:auto}
+#gxcp-root .gxcp-tbl{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow-x:auto}
+#gxcp-root table{border-collapse:collapse;width:100%;min-width:860px;font-variant-numeric:tabular-nums}
+#gxcp-root th{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:right;padding:11px 8px;border-bottom:1px solid var(--border);font-weight:800;white-space:nowrap}
+#gxcp-root th:first-child,#gxcp-root td:first-child{text-align:left;padding-left:14px}#gxcp-root th:last-child,#gxcp-root td:last-child{padding-right:14px}
+#gxcp-root td{padding:11px 8px;border-bottom:1px solid var(--border);text-align:right;font-weight:600;white-space:nowrap;font-size:12.5px;color:var(--txt)}
+#gxcp-root tr:last-child td{border-bottom:0}
+#gxcp-root tr:hover td{background:var(--cp-soft)}
+#gxcp-root .gxcp-cp{display:flex;align-items:center;gap:9px;max-width:250px}
+#gxcp-root .gxcp-cp>div{min-width:0}
+#gxcp-root .gxcp-cp b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gxcp-root .gxcp-cp small,#gxcp-root .gxcp-ch small{color:var(--muted);font-weight:600;font-size:11px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gxcp-lg{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;background:#EEF4FF;color:var(--muted)}
+.gxcp-lg.google{background:#EEF7F0}.gxcp-lg.outro{background:var(--cp-soft,#F6F4FB)}
+#gxcp-root .gxcp-mini{display:inline-block;width:36px;height:6px;background:var(--cp-soft);border-radius:9px;vertical-align:middle;margin-right:8px;overflow:hidden}
+#gxcp-root .gxcp-mini i{display:block;height:100%;border-radius:9px;background:var(--cp-p)}
+#gxcp-root .gxcp-pill{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap}
+#gxcp-root .gxcp-pill.ok{background:var(--cp-oks);color:var(--cp-ok)}#gxcp-root .gxcp-pill.wa{background:var(--cp-was);color:var(--cp-wa)}#gxcp-root .gxcp-pill.er{background:var(--cp-ers);color:var(--cp-er)}#gxcp-root .gxcp-pill.nt{background:var(--cp-soft);color:var(--muted)}
+#gxcp-root .gxcp-up{color:#10B981!important;font-weight:800!important}#gxcp-root .gxcp-dn{color:#EF4444!important;font-weight:800!important}
+#gxcp-root .gxcp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#gxcp-root .gxcp-c{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+#gxcp-root .gxcp-c.best{border-color:rgba(16,185,129,.45)}
+#gxcp-root .gxcp-ch{display:flex;align-items:center;gap:10px}
+#gxcp-root .gxcp-ch>div{min-width:0;flex:1}
+#gxcp-root .gxcp-ch b{font-size:13.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt)}
+#gxcp-root .gxcp-g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px}
+#gxcp-root .gxcp-g4 div{background:var(--cp-soft);border-radius:10px;padding:7px 8px;min-width:0}
+#gxcp-root .gxcp-g4 span{font-size:10.5px;color:var(--muted);font-weight:700;display:block}
+#gxcp-root .gxcp-g4 b{font-size:14px;font-weight:800;color:var(--txt);white-space:nowrap}
+#gxcp-root .gxcp-dica{font-size:12px;color:var(--muted);background:var(--cp-soft);border-left:3px solid var(--cp-p);padding:8px 10px;border-radius:0 10px 10px 0}
+#gxcp-root .gxcp-vazio,.gxcp-modal .gxcp-vazio{padding:34px 16px;text-align:center;color:var(--muted);font-size:13px;background:var(--card);border:1px dashed var(--border);border-radius:14px}
+.gxcp-ov{position:fixed;inset:0;background:rgba(17,12,40,.45);z-index:9000;display:grid;place-items:center;padding:16px}
+.gxcp-modal{background:var(--card);color:var(--txt);border-radius:18px;width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;padding:18px;box-shadow:0 24px 70px rgba(28,18,66,.25)}
+.gxcp-mh{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.gxcp-mh h3{margin:0;font-size:16px}.gxcp-mh p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.gxcp-x{margin-left:auto;border:0;background:transparent;font-size:16px;cursor:pointer;color:var(--muted)}
+.gxcp-cl{overflow:auto;display:flex;flex-direction:column;gap:4px;min-height:80px}
+.gxcp-ci{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer}
+.gxcp-ci:hover{background:var(--bg)}
+.gxcp-ci input{width:16px;height:16px;accent-color:#7C3AED}
+.gxcp-ci span{min-width:0}.gxcp-ci b{display:block;font-size:13px}.gxcp-ci small{color:var(--muted);font-size:11px}
+.gxcp-mf{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.gxcp-cnt{margin-right:auto;font-size:12px;color:var(--muted);font-weight:700}
+.gxcp-ini{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin:14px 0}
+.gxcp-ini .t{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.gxcp-ini .t b{font-size:14px;color:var(--txt)}
+.gxcp-ini .t a{margin-left:auto;color:#7C3AED;font-weight:800;font-size:12.5px;text-decoration:none;cursor:pointer}
+.gxcp-ini .chip{font-size:11px;font-weight:800;color:#7C3AED;background:rgba(124,58,237,.1);padding:2px 8px;border-radius:99px}
+.gxcp-ini .g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.gxcp-ini .g div{background:rgba(124,58,237,.05);border-radius:12px;padding:9px 11px;min-width:0}
+.gxcp-ini .g span{font-size:11px;color:var(--muted);font-weight:700;display:block}
+.gxcp-ini .g b{font-size:17px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.gxcp-ini .g b.up{color:#10B981}
+.gxcp-ini .msg{font-size:12.5px;color:var(--muted)}
+.gxcp-orig{border:1px solid rgba(124,58,237,.25);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(124,58,237,.04)}
+.gxcp-orig h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.gxcp-orig .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.gxcp-orig .kv:last-child{border:0}.gxcp-orig .kv span{color:var(--muted);font-weight:600}.gxcp-orig .kv b{font-weight:700;color:var(--txt);text-align:right;word-break:break-word}
+.gxcp-orig .pl{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:1100px){#gxcp-root .gxcp-row{grid-template-columns:1fr}#gxcp-root .gxcp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.gxcp-ini .g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#gxcp-root .gxcp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#gxcp-root .gxcp-cards{grid-template-columns:1fr}#gxcp-root .gxcp-busca{margin-left:0;flex:1;min-width:0}.gxcp-ini .g{grid-template-columns:repeat(2,minmax(0,1fr))}#gxcp-root .gxcp-fr{grid-template-columns:80px minmax(0,1fr) 56px}}
+</style>
+<script id="gx-campanhas">
+// ── PAINEL CAMPANHAS (Gerar Leads › Campanhas) — 10/12/2026 ──
+// Junta o gasto das contas Meta e Google que o PRÓPRIO usuário conectou com os leads e vendas do GexFlow.
+// Liga lead → campanha pelo utm_campaign (id ou nome) ou pelo nome da campanha do formulário nativo do Meta.
+// Colaborador não vê investido, faturamento, CPL, CAC nem retorno (e o painel nem busca o gasto).
+(function(){
+  const E=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const BRL=n=>{try{return fmtBRL(Math.round((+n||0)*100)/100)}catch(e){return 'R$ '+(+n||0).toFixed(2)}};
+  const BRL0=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+  const N=n=>(+n||0).toLocaleString('pt-BR');
+  const PCT=(a,b)=>b>0?(Math.round(a/b*1000)/10).toLocaleString('pt-BR')+'%':'—';
+  const X=v=>(Math.round(v*10)/10).toLocaleString('pt-BR')+'x';
+  const dk=v=>{if(!v)return '';const t=String(v);if(/^\d{4}-\d{2}-\d{2}/.test(t))return t.slice(0,10);const m=t.match(/^(\d{2})\/(\d{2})\/(\d{4})/);if(m)return `${m[3]}-${m[2]}-${m[1]}`;const d=new Date(t);return isNaN(d)?'':d.toISOString().slice(0,10)};
+  const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+  const hoje=()=>iso(new Date());
+  const addD=(k,n)=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+  const role=()=>{try{return resolveRole(sessionUser?.permissao||sessionUser?.cargo||'')}catch(e){return ''}};
+  const dinheiro=()=>['Fundador','Adm Gerente','Gex Parceiro'].includes(role());
+  const uidU=()=>String(sessionUser?.supabaseId||sessionUser?.id||'anon');
+  const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+  const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+  const st={per:'30d',de:'',ate:'',plat:'todas',funil:'',q:'',vista:'tabela',ordem:'spend',
+    contas:null,metaContas:[],googleConns:[],contasOk:false,contasErro:'',
+    carregando:false,erros:[],relatorios:[],em:null,booted:false};
+  const prefK=()=>'gx_camp_pref_'+uidU();
+  function lerPref(){const p=lsGet(prefK(),{});st.contas=p.contas||null;st.valorTipo=p.valorTipo||'total';st.vista=p.vista||(window.innerWidth<760?'cards':'tabela');st.per=p.per||'30d';if(p.per==='custom'){st.de=p.de||'';st.ate=p.ate||''}}
+  function salvarPref(){lsSet(prefK(),{contas:st.contas,valorTipo:st.valorTipo,vista:st.vista,per:st.per,de:st.de,ate:st.ate})}
+
+  function periodo(){
+    const h=hoje();const d=new Date(h+'T12:00:00');
+    if(st.per==='7d')return [addD(h,-6),h];
+    if(st.per==='90d')return [addD(h,-89),h];
+    if(st.per==='mes')return [iso(new Date(d.getFullYear(),d.getMonth(),1)),h];
+    if(st.per==='mespassado'){const a=new Date(d.getFullYear(),d.getMonth()-1,1),b=new Date(d.getFullYear(),d.getMonth(),0);return [iso(a),iso(b)]}
+    if(st.per==='custom'&&st.de&&st.ate)return st.de<=st.ate?[st.de,st.ate]:[st.ate,st.de];
+    return [addD(h,-29),h];
+  }
+
+  // ── chamadas ao servidor ──
+  async function fn(nome,opt){
+    const token=await getGexSupabaseToken();
+    const r=await fetch(getSupabaseFunctionUrl(nome),{method:opt?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:opt?JSON.stringify(opt):undefined});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.error||j.ok===false)throw new Error(j.error||('Erro '+r.status));
+    return j;
+  }
+  async function carregarContas(){
+    const [m,g]=await Promise.allSettled([fn('meta-accounts'),fn('google-ads-manage',{acao:'status'})]);
+    st.metaContas=m.status==='fulfilled'?(m.value.adAccounts||[]).map(a=>({id:String(a.id).replace(/^act_/,''),nome:a.name||String(a.id)})):[];
+    st.googleConns=g.status==='fulfilled'?(g.value.conexoes||[]):[];
+    st.contasOk=true;
+  }
+  function todasContas(){
+    const out=st.metaContas.map(a=>({k:'m:'+a.id,plat:'meta',id:a.id,nome:a.nome}));
+    st.googleConns.forEach(c=>(c.contas||[]).filter(a=>a.ativo!==false).forEach(a=>out.push({k:'g:'+c.id+'|'+a.id,plat:'google',id:String(a.id),conn:c.id,nome:a.nome,sub:a.mcc||c.email||''})));
+    return out;
+  }
+  function contasEscolhidas(){const sel=new Set(st.contas||[]);return todasContas().filter(c=>sel.has(c.k))}
+  const cache=new Map();
+  async function relatorioConta(c,de,ate,forcar){
+    const ck=c.k+'|'+de+'|'+ate;const hit=cache.get(ck);
+    if(!forcar&&hit&&Date.now()-hit.t<10*6e4)return hit.v;
+    const ateOk=ate>hoje()?hoje():ate;let v;
+    if(c.plat==='meta'){
+      const j=await fn('meta-ads-report',{adAccountId:c.id,since:de,until:ateOk,leve:true,serie:true});
+      v={conta:c,camps:(j.campaigns||[]).map(x=>({plat:'meta',id:String(x.id),nome:x.name,status:x.status,spend:+x.spend||0,clicks:+x.clicks||0,impr:+x.impressions||0})),serie:j.serie||{}};
+    }else{
+      const j=await fn('google-ads-manage',{acao:'relatorio',id:c.conn,conta:c.id,de,ate:ateOk});
+      v={conta:c,camps:(j.campanhas||[]).map(x=>({plat:'google',id:String(x.id),nome:x.name,status:x.status,spend:+x.spend||0,clicks:+x.clicks||0,impr:+x.impressions||0})),serie:j.serie||{}};
+    }
+    cache.set(ck,{t:Date.now(),v});return v;
+  }
+  async function carregar(forcar){
+    if(st.carregando)return;st.carregando=true;st.erros=[];pintar();
+    try{
+      if(!dinheiro()){st.relatorios=[];st.em=new Date();return}
+      if(!st.contasOk||forcar){try{await carregarContas()}catch(e){st.contasErro=e.message}}
+      if(st.contas===null){ // primeira vez: se só há poucas contas, já marca todas
+        const t=todasContas();if(t.length&&t.length<=3){st.contas=t.map(c=>c.k);salvarPref()}
+      }
+      const [de,ate]=periodo();const lista=contasEscolhidas();const out=[];let i=0;
+      const worker=async()=>{while(i<lista.length){const c=lista[i++];try{out.push(await relatorioConta(c,de,ate,forcar))}catch(e){st.erros.push(`${c.nome}: ${e.message}`)}}};
+      await Promise.all([worker(),worker(),worker(),worker()]);
+      st.relatorios=out;st.em=new Date();
+    }finally{st.carregando=false;pintar()}
+  }
+
+  // ── leads → campanha ──
+  const META_SRC=/^(an|ig|fb|facebook|instagram|meta|metaads|meta_ads|msg|messenger|th|threads|audience_network)$/i;
+  const GOO_SRC=/google|adwords|gads|youtube|yt/i;
+  function bruto(l){let c=String(l.utm_campaign||'').trim();if(/\{\{|^\(not set\)$|^undefined$/i.test(c))c='';return c||String(l.metaCampaignName||'').trim()}
+  function platLead(l,raw){
+    if(l.metaLeadgenId||l.metaCampaignName||/meta ads/i.test(l.origem||''))return 'meta';
+    const s=String(l.utm_source||'').trim();
+    if(META_SRC.test(s))return 'meta';if(GOO_SRC.test(s)||l.gclid||l.formData?.gclid)return 'google';
+    if(/^\d{15,}$/.test(raw))return 'meta';if(/^\d{9,12}$/.test(raw))return 'google';
+    return raw?'outro':'';
+  }
+  function etapas(l){
+    try{const f=getFunnelForLead(l);const s=(f?.stages||[]).slice().sort((a,b)=>a.order-b.order);
+      const main=s.filter(x=>!x.isLost&&!(typeof GX_PARK_RE!=='undefined'&&GX_PARK_RE.test(x.name||'')&&!x.isWon));return main}catch(e){return []}
+  }
+  function qualificado(l){
+    if(ganho(l))return true;
+    const main=etapas(l);if(main.length<2)return false;
+    const pos=new Map();main.forEach((s,i)=>{pos.set('id:'+s.id,i);pos.set('n:'+String(s.name||'').trim().toLowerCase(),i)});
+    const at=x=>Math.max(pos.has('id:'+x.s)?pos.get('id:'+x.s):-1,pos.has('n:'+String(x.n||'').trim().toLowerCase())?pos.get('n:'+String(x.n||'').trim().toLowerCase()):-1);
+    let mx=at({s:l.stageId,n:l.estagio});
+    (Array.isArray(l.stageHistory)?l.stageHistory:[]).forEach(h=>{mx=Math.max(mx,at(h||{}))});
+    return mx>=1;
+  }
+  function ganho(l){try{return !!isWonOpportunity(l)}catch(e){return /ganh/i.test(String(l.dealStatus||l.status||''))}}
+  function fechouEm(l){return dk(l.dataFechamento||l.closedAt||l.wonAt||l._updatedAt||l.updatedAt)}
+  function nasceuEm(l){return dk(l.createdAt||l.dataInicio||l.data)}
+
+  function montar(o){
+    o=o||{};const [de,ate]=o.de?[o.de,o.ate]:periodo();const din=dinheiro();const rels=o.rels||st.relatorios;const fPlat=o.de?'todas':st.plat,fFunil=o.de?'':st.funil,fQ=o.de?'':st.q;
+    const camps=[];rels.forEach(r=>r.camps.forEach(c=>camps.push({...c,conta:r.conta.nome})));
+    const porId=new Map(),porNome=new Map();
+    camps.forEach(c=>{porId.set(c.id,c);const n=String(c.nome||'').trim().toLowerCase();if(n&&!porNome.has(n))porNome.set(n,c)});
+    const rows=new Map();
+    const row=(k,base)=>{if(!rows.has(k))rows.set(k,{k,plat:base.plat,nome:base.nome,conta:base.conta||'',status:base.status||'',id:base.id||'',spend:0,clicks:0,leads:0,qual:0,vendas:0,fat:0,semConta:!!base.semConta,semana:{}});return rows.get(k)};
+    camps.forEach(c=>{if(c.spend>0){const r=row(c.plat+':'+c.id,c);r.spend+=c.spend;r.clicks+=c.clicks}});
+    let leadsTodos=[];try{leadsTodos=excludePartnerFunnelLeads(DB.get('leads')||[])}catch(e){leadsTodos=DB.get('leads')||[]}
+    if(fFunil)leadsTodos=leadsTodos.filter(l=>String(l.funnelId||'')===fFunil);
+    let semCamp=0;
+    const chave=l=>{
+      const raw=bruto(l);const p=platLead(l,raw);if(!p)return null;
+      const c=raw?(porId.get(raw)||porNome.get(raw.toLowerCase())):null;
+      if(c)return row(c.plat+':'+c.id,c);
+      if(!raw)return row(p+':_',{plat:p,nome:(p==='meta'?'Meta':p==='google'?'Google':'Outros')+' · sem campanha identificada',semConta:true});
+      const nome=String(l.metaCampaignName||'').trim()||(/^\d+$/.test(raw)?'Campanha '+raw:raw);
+      return row('raw:'+raw.toLowerCase(),{plat:p,nome,id:/^\d+$/.test(raw)?raw:'',semConta:true});
+    };
+    const semanas=[];{let s=de;const d0=new Date(de+'T12:00:00');const back=(d0.getDay()+6)%7;s=addD(de,-back);while(s<=ate){semanas.push(s);s=addD(s,7)}}
+    const semDe=k=>{for(let i=semanas.length-1;i>=0;i--)if(k>=semanas[i])return semanas[i];return semanas[0]};
+    leadsTodos.forEach(l=>{
+      const n=nasceuEm(l);const w=ganho(l);const f=w?fechouEm(l):'';
+      const entra=n&&n>=de&&n<=ate,vende=w&&f&&f>=de&&f<=ate;
+      if(!entra&&!vende)return;
+      const r=chave(l);if(!r){if(entra)semCamp++;return}
+      if(entra){r.leads++;if(qualificado(l))r.qual++;const s=semDe(n);(r.semana[s]=r.semana[s]||{l:0,v:0,f:0}).l++}
+      if(vende){r.vendas++;const v=parseFloat(l.valor||l.value)||0;r.fat+=v;const s=semDe(f);const o=(r.semana[s]=r.semana[s]||{l:0,v:0,f:0});o.v++;o.f+=v}
+    });
+    let lista=[...rows.values()];
+    if(fPlat!=='todas')lista=lista.filter(r=>r.plat===fPlat);
+    if(fQ){const q=fQ.toLowerCase();lista=lista.filter(r=>(r.nome+' '+r.conta+' '+r.id).toLowerCase().includes(q))}
+    const ord=st.ordem;lista.sort((a,b)=>(din&&ord==='spend'?(b.spend-a.spend):0)||(b.vendas-a.vendas)||(b.leads-a.leads));
+    // gasto por semana (das contas da plataforma filtrada)
+    const gastoSem={};rels.forEach(r=>{if(fPlat!=='todas'&&r.conta.plat!==fPlat)return;Object.entries(r.serie||{}).forEach(([d,v])=>{if(d<de||d>ate)return;const s=semDe(d);gastoSem[s]=(gastoSem[s]||0)+(+v||0)})});
+    const T=lista.reduce((a,r)=>{a.spend+=r.spend;a.leads+=r.leads;a.qual+=r.qual;a.vendas+=r.vendas;a.fat+=r.fat;return a},{spend:0,leads:0,qual:0,vendas:0,fat:0});
+    // investido do topo = soma do gasto das contas (inclui campanhas sem lead); bate com a tabela
+    return {de,ate,lista,T,semanas,gastoSem,semCamp};
+  }
+
+  function leitura(r,din){
+    const mult=st.valorTipo==='mensal'?12:1;
+    if(din&&r.spend>0&&r.leads===0)return ['er','Gastando sem lead',`Gastou ${BRL(r.spend)} e nenhum lead chegou ao GexFlow. Confira o formulário, a UTM ou a conexão.`];
+    if(din&&r.spend>0&&r.vendas>0&&r.fat*mult/r.spend>=3)return ['ok','▲ Escalar',`Cada R$ 1 investido voltou R$ ${(Math.round(r.fat*mult/r.spend*10)/10).toLocaleString('pt-BR')}${mult>1?' em 12 meses':''}.`];
+    if(r.leads>=8&&r.qual/r.leads>=.6&&r.vendas===0)return ['wa','Leads bons, sem venda',`${PCT(r.qual,r.leads)} dos leads avançaram no funil, mas nenhum fechou. O gargalo está no comercial, não no anúncio.`];
+    if(r.leads>=8&&r.qual/r.leads<.3)return ['wa','Leads fracos',`Só ${PCT(r.qual,r.leads)} dos leads avançaram. Reveja o público ou a promessa do anúncio.`];
+    if(din&&r.spend===0&&r.vendas>0)return ['nt','Sem gasto no período','Vendas de leads que chegaram antes.'];
+    if(r.semConta&&din&&r.leads>0)return ['nt','Sem custo','Campanha de uma conta não escolhida (ou sem UTM). Escolha a conta para ver o investido.'];
+    return ['nt','Acompanhar',''];
+  }
+  const LOGO={meta:'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#0866FF" d="M6.9 5C4.1 5 2 8.6 2 12.5 2 15.3 3.3 17 5.3 17c1.6 0 2.8-.8 4.6-3.6l1.2-1.9 1.2 1.9c1.8 2.8 3 3.6 4.6 3.6 2 0 3.3-1.7 3.3-4.5C20.2 8.6 18.1 5 15.3 5c-1.6 0-2.9 1-4.2 3C9.8 6 8.5 5 6.9 5Zm0 2.2c.9 0 1.8.8 3 2.7l-1.4 2.2c-1.3 2-2.1 2.7-3 2.7-.8 0-1.3-.8-1.3-2.2 0-2.9 1.3-5.4 2.7-5.4Zm8.4 0c1.4 0 2.7 2.5 2.7 5.4 0 1.4-.5 2.2-1.3 2.2-.9 0-1.7-.7-3-2.7l-1.4-2.2c1.2-1.9 2.1-2.7 3-2.7Z"/></svg>',
+    google:'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#FBBC04" d="M3.3 16.6 9.5 5.9a3.3 3.3 0 1 1 5.7 3.3L9 19.9a3.3 3.3 0 1 1-5.7-3.3Z"/><path fill="#4285F4" d="M20.7 16.6 14.5 5.9a3.3 3.3 0 0 0-5.7 3.3l6.2 10.7a3.3 3.3 0 1 0 5.7-3.3Z"/><circle cx="6.2" cy="18.3" r="3.3" fill="#34A853"/></svg>',
+    outro:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'};
+  const PLAT={meta:'Meta Ads',google:'Google Ads',outro:'Outra origem'};
+
+  function html(){
+    const din=dinheiro();
+    const contas=todasContas(),escolhidas=contasEscolhidas();
+    const M=montar();const T=M.T;
+    const mult=st.valorTipo==='mensal'?12:1;
+    const seg=(nome,opts,cur,fnn)=>`<div class="gxcp-seg" role="group" aria-label="${nome}">${opts.map(([v,l])=>`<button type="button" class="${v===cur?'on':''}" onclick="${fnn}('${v}')">${l}</button>`).join('')}</div>`;
+    let funis=[];try{funis=(getCommercialFunnels()||[]).filter(f=>f&&!f.isArchived)}catch(e){}
+    const head=`<div class="gl-head"><div><h1>Campanhas</h1><p>Quanto cada campanha custou, quantos leads trouxe, quantos viraram venda${din?' e quanto voltou':''}.</p></div>
+      <div class="gxcp-acts">${din?`<button class="gl-btn" onclick="gxCampContas()">Contas de anúncio${escolhidas.length?` · ${escolhidas.length}`:''}</button>`:''}<button class="gl-btn" onclick="gxCampAtualizar()" ${st.carregando?'disabled':''}>${st.carregando?'Atualizando…':'Atualizar'}</button></div></div>`;
+    const barra=`<div class="gxcp-barra">
+      ${seg('Período',[['7d','7 dias'],['30d','30 dias'],['mes','Este mês'],['mespassado','Mês passado'],['90d','90 dias'],['custom','Personalizado']],st.per,'gxCampPer')}
+      ${st.per==='custom'?`<span class="gxcp-datas"><input type="date" value="${E(st.de)}" onchange="gxCampData('de',this.value)" aria-label="De"> até <input type="date" value="${E(st.ate)}" onchange="gxCampData('ate',this.value)" aria-label="Até"></span>`:''}
+      ${seg('Plataforma',[['todas','Todas'],['meta','Meta'],['google','Google']],st.plat,'gxCampPlat')}
+      <select class="gl-select gxcp-sel" style="width:auto;max-width:230px" onchange="gxCampFunil(this.value)" aria-label="Funil"><option value="">Todos os funis</option>${funis.map(f=>`<option value="${E(f.id)}" ${f.id===st.funil?'selected':''}>${E(f.name||f.nome||'Funil')}</option>`).join('')}</select>
+      <input class="gxcp-busca" type="search" placeholder="Buscar campanha…" value="${E(st.q)}" oninput="gxCampBusca(this.value)" aria-label="Buscar campanha">
+    </div>`;
+    let aviso='';
+    if(din&&st.contasOk&&!contas.length)aviso=`<div class="gxcp-aviso"><b>Nenhuma conta de anúncio conectada.</b> Conecte o Meta Ads ou o Google Ads em Integrações para ver o investido. Leads e vendas já aparecem abaixo.<button class="gl-btn sm" onclick="navigate('integracoes')">Abrir Integrações</button></div>`;
+    else if(din&&contas.length&&!escolhidas.length)aviso=`<div class="gxcp-aviso"><b>Escolha as contas de anúncio desta empresa.</b> Você tem ${contas.length} conta${contas.length>1?'s':''} conectada${contas.length>1?'s':''}; marque só as que trazem leads para este GexFlow.<button class="gl-btn sm primary" onclick="gxCampContas()">Escolher contas</button></div>`;
+    const erros=st.erros.length?`<div class="gxcp-erro">Não consegui ler ${st.erros.length} conta${st.erros.length>1?'s':''}: ${st.erros.slice(0,3).map(E).join(' · ')}${st.erros.length>3?' …':''}</div>`:'';
+    const k=(rot,val,sub,cls='')=>`<div class="gxcp-k ${cls}"><span>${rot}</span><b>${val}</b><small>${sub}</small></div>`;
+    const kpis=din?`<div class="gxcp-kpis">
+      ${k('Investido',st.carregando&&!st.relatorios.length?'…':BRL(T.spend),`${escolhidas.length} conta${escolhidas.length===1?'':'s'} · ${M.lista.filter(r=>r.spend>0).length} campanhas com gasto`,'hero')}
+      ${k('Leads',N(T.leads),T.leads&&T.spend?`CPL ${BRL(T.spend/T.leads)}`:'chegaram no período')}
+      ${k('Qualificação',PCT(T.qual,T.leads),`${N(T.qual)} avançaram no funil`)}
+      ${k('Vendas',N(T.vendas),`conversão ${PCT(T.vendas,T.leads)}${T.vendas?' · ticket '+BRL(T.fat/T.vendas):''}`)}
+      ${k('Faturamento',BRL(T.fat),'vendas fechadas no período')}
+      ${k('CAC',T.vendas&&T.spend?BRL(T.spend/T.vendas):'—','investido ÷ vendas')}
+      ${k('ROAS',T.spend?X(T.fat/T.spend):'—','faturamento ÷ investido')}
+      ${mult>1?k('Retorno em 12 meses',T.spend?X(T.fat*12/T.spend):'—',`${BRL(T.fat*12)} de mensalidades`,'bom'):k('Valor da venda',`<select class="gxcp-vt" onchange="gxCampValorTipo(this.value)" aria-label="Tipo do valor da venda"><option value="total" selected>Valor total</option><option value="mensal">Mensalidade</option></select>`,'mensalidade mostra o retorno em 12 meses')}
+    </div>`:`<div class="gxcp-kpis c4">
+      ${k('Leads',N(T.leads),'chegaram no período','hero')}
+      ${k('Qualificação',PCT(T.qual,T.leads),`${N(T.qual)} avançaram no funil`)}
+      ${k('Vendas',N(T.vendas),'fechadas no período')}
+      ${k('Conversão',PCT(T.vendas,T.leads),'vendas ÷ leads')}
+    </div>`;
+    const lbl=s=>{const d=new Date(s+'T12:00:00');return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+    const fatSem=M.semanas.map(s=>M.lista.reduce((a,r)=>a+((r.semana[s]||{}).f||0),0));
+    const leadSem=M.semanas.map(s=>M.lista.reduce((a,r)=>a+((r.semana[s]||{}).l||0),0));
+    const vendSem=M.semanas.map(s=>M.lista.reduce((a,r)=>a+((r.semana[s]||{}).v||0),0));
+    let graf='';
+    if(typeof gxGraficoLazy==='function'&&M.semanas.length>1){
+      graf=din?gxGraficoLazy({titulo:'gxcp-sem-'+M.semanas.length,altura:240,labels:M.semanas.map(lbl),labelsLongos:M.semanas.map(s=>'semana de '+lbl(s)),fmt:BRL0,
+        barras:[{nome:'Investido',cor:'#A78BFA',valores:M.semanas.map(s=>M.gastoSem[s]||0)}],linhas:[{nome:'Faturamento',cor:'#10B981',valores:fatSem,area:true}]})
+      :gxGraficoLazy({titulo:'gxcp-semc-'+M.semanas.length,altura:240,labels:M.semanas.map(lbl),labelsLongos:M.semanas.map(s=>'semana de '+lbl(s)),fmt:v=>N(Math.round(v)),
+        barras:[{nome:'Leads',cor:'#A78BFA',valores:leadSem}],linhas:[{nome:'Vendas',cor:'#10B981',valores:vendSem,area:true}]});
+    }
+    const fr=(rot,v,txt,pc,cor)=>`<div class="gxcp-fr"><span>${rot}</span><div class="gxcp-fb"><i style="width:${Math.max(4,Math.min(100,pc))}%${cor?';background:'+cor:''}"></i><em>${txt}</em></div><span class="gxcp-fp">${v}</span></div>`;
+    const base=Math.max(1,T.leads);
+    const funil=`<div class="gxcp-box"><h3>Do clique à venda</h3><p>${PLAT[st.plat]||'Todas as plataformas'} · ${lbl(M.de)} a ${lbl(M.ate)}</p><div class="gxcp-fun">
+      ${din?fr('Investido','—',BRL0(T.spend),100):''}
+      ${fr('Leads',din&&T.leads&&T.spend?BRL(T.spend/T.leads):'',N(T.leads),din?92:100)}
+      ${fr('Qualificados',PCT(T.qual,T.leads),N(T.qual),(din?92:100)*T.qual/base)}
+      ${fr('Vendas',PCT(T.vendas,T.qual),N(T.vendas),Math.max((din?92:100)*T.vendas/base,6),'linear-gradient(90deg,#10B981,#34D399)')}
+    </div><div class="gxcp-nota">Qualificado = passou da 1ª etapa do funil. Venda = fechou no período.</div></div>`;
+    const topo=`<div class="gxcp-row"><div class="gxcp-box"><h3>${din?'Investido x faturamento por semana':'Leads e vendas por semana'}</h3><p>${din?'Barras = quanto saiu em anúncio · linha = quanto voltou em vendas':'Barras = leads que chegaram · linha = vendas fechadas'}</p>${graf||'<div class="gxcp-vazio">Escolha um período maior que uma semana para ver o gráfico.</div>'}</div>${funil}</div>`;
+    // tabela / cards
+    const pill=l=>`<span class="gxcp-pill ${l[0]}">${E(l[1])}</span>`;
+    const logo=p=>`<span class="gxcp-lg ${p}" title="${PLAT[p]||''}">${LOGO[p]||LOGO.outro}</span>`;
+    const sub=r=>[PLAT[r.plat],r.conta,r.status?(/ACTIVE|ENABLED/.test(r.status)?'ativa':/PAUS/.test(r.status)?'pausada':String(r.status).toLowerCase()):''].filter(Boolean).join(' · ');
+    const mini=p=>`<span class="gxcp-mini"><i style="width:${Math.round(Math.min(100,p*100))}%"></i></span>`;
+    const linhas=M.lista.map(r=>{const l=leitura(r,din);return `<tr>
+      <td><div class="gxcp-cp">${logo(r.plat)}<div><b>${E(r.nome)}</b><small>${E(sub(r))}</small></div></div></td>
+      ${din?`<td>${r.spend?BRL(r.spend):'—'}</td>`:''}<td>${N(r.leads)}</td>${din?`<td>${r.leads&&r.spend?BRL(r.spend/r.leads):'—'}</td>`:''}
+      <td>${r.leads?mini(r.qual/r.leads)+PCT(r.qual,r.leads):'—'}</td><td>${N(r.vendas)}</td><td>${r.leads?PCT(r.vendas,r.leads):'—'}</td>
+      ${din?`<td>${r.vendas&&r.spend?BRL(r.spend/r.vendas):'—'}</td><td>${BRL(r.fat)}</td><td class="${r.spend&&r.fat*mult/r.spend>=1?'gxcp-up':r.spend?'gxcp-dn':''}">${r.spend?X(r.fat*mult/r.spend):'—'}</td>`:''}
+      <td>${pill(l)}</td></tr>`}).join('');
+    const th=`<tr><th>Campanha</th>${din?'<th>Investido</th>':''}<th>Leads</th>${din?'<th>CPL</th>':''}<th>Qualificação</th><th>Vendas</th><th>Conversão</th>${din?`<th>CAC</th><th>Faturamento</th><th>${mult>1?'Retorno 12m':'ROAS'}</th>`:''}<th>Leitura</th></tr>`;
+    const vazio=`<div class="gxcp-vazio">${st.carregando?'Carregando campanhas…':'Nenhuma campanha com gasto ou lead nesse período.'}</div>`;
+    const tabela=M.lista.length?`<div class="gxcp-tbl"><table>${th}${linhas}</table></div>`:vazio;
+    const cards=M.lista.length?`<div class="gxcp-cards">${M.lista.map(r=>{const l=leitura(r,din);return `<div class="gxcp-c ${l[0]==='ok'?'best':''}">
+      <div class="gxcp-ch">${logo(r.plat)}<div><b>${E(r.nome)}</b><small>${E(sub(r))}</small></div>${pill(l)}</div>
+      <div class="gxcp-g4">${din?`<div><span>Investido</span><b>${r.spend?BRL0(r.spend):'—'}</b></div>`:''}<div><span>Leads</span><b>${N(r.leads)}</b></div><div><span>Qualif.</span><b>${PCT(r.qual,r.leads)}</b></div><div><span>Vendas</span><b>${N(r.vendas)}</b></div>${din?`<div><span>CAC</span><b>${r.vendas&&r.spend?BRL0(r.spend/r.vendas):'—'}</b></div>`:''}</div>
+      ${l[2]?`<div class="gxcp-dica">${E(l[2])}</div>`:''}</div>`}).join('')}</div>`:vazio;
+    const rodape=`<div class="gxcp-nota" style="margin-top:12px">${M.semCamp?`${N(M.semCamp)} lead${M.semCamp>1?'s':''} do período sem origem de anúncio (orgânicos, indicação ou cadastro manual) não entram aqui. `:''}O lead é ligado à campanha pelo utm_campaign do link (id ou nome) ou pelo formulário nativo do Meta.${st.em?` · Atualizado às ${st.em.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:''}${din?` · <a href="#" onclick="gxCampLegado();return false">Criativos do Meta</a>`:''}</div>`;
+    return `${head}${barra}${aviso}${erros}${kpis}${topo}
+      <div class="gxcp-sec"><h2>Por campanha</h2><small>${M.lista.length} campanha${M.lista.length===1?'':'s'}</small>${seg('Visão',[['tabela','Tabela'],['cards','Cards']],st.vista,'gxCampVista')}</div>
+      ${st.vista==='cards'?cards:tabela}${rodape}`;
+  }
+  function pintar(){const root=document.getElementById('gxcp-root');if(!root)return;
+    const foco=document.activeElement&&document.activeElement.classList.contains('gxcp-busca');const pos=foco?document.activeElement.selectionStart:0;
+    root.innerHTML=html();
+    if(foco){const b=root.querySelector('.gxcp-busca');if(b){b.focus();try{b.setSelectionRange(pos,pos)}catch(e){}}}
+  }
+  window.gxCampHtml=function(){if(!st.booted){st.booted=true;lerPref()}return `<div id="gxcp-root">${html()}</div>`};
+  window.gxCampBoot=function(){if(!st.contasOk&&!st.carregando)carregar(false);else if(!st.carregando&&st.em&&Date.now()-st.em.getTime()>10*6e4)carregar(false)};
+  window.gxCampPer=v=>{st.per=v;if(v==='custom'&&(!st.de||!st.ate)){const [a,b]=periodo();st.de=a;st.ate=b}salvarPref();pintar();if(v!=='custom'||(st.de&&st.ate))carregar(false)};
+  window.gxCampData=(q,v)=>{st[q]=v;salvarPref();if(st.de&&st.ate)carregar(false);else pintar()};
+  window.gxCampPlat=v=>{st.plat=v;pintar()};
+  window.gxCampFunil=v=>{st.funil=v;pintar()};
+  let tb=null;window.gxCampBusca=v=>{st.q=v;clearTimeout(tb);tb=setTimeout(pintar,180)};
+  window.gxCampVista=v=>{st.vista=v;salvarPref();pintar()};
+  window.gxCampValorTipo=v=>{st.valorTipo=v==='mensal'?'mensal':'total';salvarPref();pintar()};
+  window.gxCampAtualizar=()=>carregar(true);
+  window.gxCampLegado=()=>{window.__gxCampLegacy=true;try{renderGerarLeads()}catch(e){}};
+  // seletor de contas
+  window.gxCampContas=function(){
+    const t=todasContas();const sel=new Set(st.contas||[]);
+    const ov=document.createElement('div');ov.className='gxcp-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Contas de anúncio');
+    const item=c=>`<label class="gxcp-ci" data-t="${E((c.nome+' '+c.id+' '+(c.sub||'')).toLowerCase())}"><input type="checkbox" value="${E(c.k)}" ${sel.has(c.k)?'checked':''}>${LOGO[c.plat]}<span><b>${E(c.nome)}</b><small>${c.plat==='meta'?'Meta':'Google'} · ${E(c.id)}${c.sub?' · '+E(c.sub):''}</small></span></label>`;
+    ov.innerHTML=`<div class="gxcp-modal"><div class="gxcp-mh"><div><h3>Contas de anúncio desta empresa</h3><p>Marque as contas que trazem leads para este GexFlow. Só você vê esta escolha.</p></div><button class="gxcp-x" aria-label="Fechar">✕</button></div>
+      ${t.length?`<input class="gxcp-busca" type="search" placeholder="Buscar conta pelo nome ou id…" aria-label="Buscar conta" style="width:100%;margin:0 0 10px">
+      <div class="gxcp-cl">${t.map(item).join('')}</div>`:`<div class="gxcp-vazio">Nenhuma conta conectada. Conecte o Meta Ads ou o Google Ads em Integrações.</div>`}
+      <div class="gxcp-mf"><span class="gxcp-cnt"></span><button class="gl-btn" data-a="nenhuma">Desmarcar todas</button><button class="gl-btn primary" data-a="ok">Salvar</button></div></div>`;
+    document.body.appendChild(ov);
+    const cnt=()=>{const n=ov.querySelectorAll('.gxcp-cl input:checked').length;ov.querySelector('.gxcp-cnt').textContent=n+' marcada'+(n===1?'':'s')};cnt();
+    const fechar=()=>{ov.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')fechar()};document.addEventListener('keydown',esc);
+    ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.gxcp-x'))fechar();const a=e.target.closest('[data-a]');if(!a)return;
+      if(a.dataset.a==='nenhuma'){ov.querySelectorAll('.gxcp-cl input').forEach(i=>i.checked=false);cnt();return}
+      st.contas=[...ov.querySelectorAll('.gxcp-cl input:checked')].map(i=>i.value);salvarPref();fechar();carregar(false)});
+    ov.addEventListener('change',cnt);
+    const b=ov.querySelector('.gxcp-busca');if(b){b.addEventListener('input',()=>{const q=b.value.trim().toLowerCase();ov.querySelectorAll('.gxcp-ci').forEach(el=>{el.style.display=!q||el.dataset.t.includes(q)?'':'none'})});setTimeout(()=>b.focus(),30)}
+  };
+  // para o Início e o card do lead
+  window.gxCampResumo=function(){if(!st.booted){st.booted=true;lerPref()}const M=montar();const best=M.lista.filter(r=>r.spend>0&&r.vendas>0).sort((a,b)=>(a.spend/a.vendas)-(b.spend/b.vendas))[0]||null;return {T:M.T,best,mult:st.valorTipo==='mensal'?12:1,temDados:st.relatorios.length>0,de:M.de,ate:M.ate}};
+  window.gxCampOrigemLead=function(l){const raw=bruto(l);const p=platLead(l,raw);if(!p&&!raw)return null;let c=null;st.relatorios.forEach(r=>r.camps.forEach(x=>{if(!c&&raw&&(x.id===raw||String(x.nome).toLowerCase()===raw.toLowerCase()))c={...x,conta:r.conta.nome}}));let cpl=null;if(c&&dinheiro()){try{const M=montar();const rr=M.lista.find(x=>x.k===c.plat+':'+c.id);if(rr&&rr.spend&&rr.leads)cpl=rr.spend/rr.leads}catch(e){}}return {cpl,plat:p||'outro',platNome:PLAT[p]||'Outra origem',campanha:c?c.nome:(String(l.metaCampaignName||'').trim()||raw||''),conta:c?c.conta:'',anuncio:String(l.metaAdName||l.utm_content||'').trim(),termo:String(l.utm_term||'').trim(),fonte:String(l.utm_source||'').trim(),camp:c,logo:LOGO[p]||LOGO.outro}};
+  // totais de um período qualquer (Início): usa o cache de 10 min por conta
+  window.gxCampTotais=async function(de,ate){if(!st.booted){st.booted=true;lerPref()}if(!dinheiro())return null;
+    if(!st.contasOk){try{await carregarContas()}catch(e){return null}}
+    const lista=contasEscolhidas();if(!lista.length)return {semContas:true,temConexao:todasContas().length>0};
+    const rels=[];for(const c of lista){try{rels.push(await relatorioConta(c,de,ate,false))}catch(e){}}
+    const M=montar({de,ate,rels});const best=M.lista.filter(r=>r.spend>0&&r.vendas>0).sort((a,b)=>(a.spend/a.vendas)-(b.spend/b.vendas))[0]||null;
+    return {T:M.T,best,mult:st.valorTipo==='mensal'?12:1};
+  };
+  // faixa no Início (mês ou ano do filtro do Início). Mostra o último resultado na hora e atualiza em segundo plano.
+  const iniCache=new Map();let iniSeq=0;
+  window.gxCampIniHtml=function(){
+    if(!dinheiro())return '';
+    let mes=0,ano=new Date().getFullYear();try{mes=+dashFilter.mes||0;ano=+dashFilter.ano||ano}catch(e){}
+    const de=mes?`${ano}-${String(mes).padStart(2,'0')}-01`:`${ano}-01-01`;
+    let ate=mes?iso(new Date(ano,mes,0)):`${ano}-12-31`;if(ate>hoje())ate=hoje();
+    if(de>hoje())return '';
+    const key=de+'|'+ate;const id='gxcp-ini-'+(++iniSeq);
+    const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    const rot=mes?MESES[mes-1]:'ano '+ano;
+    const corpo=r=>{
+      if(!r)return '<div class="msg">Carregando campanhas…</div>';
+      if(r.semContas)return `<div class="msg">${r.temConexao?'Escolha as contas de anúncio desta empresa em Gerar Leads › Campanhas para ver o investido aqui.':'Conecte o Meta Ads ou o Google Ads em Integrações para ver o investido aqui.'}</div>`;
+      const T=r.T;
+      return `<div class="g"><div><span>Investido</span><b>${BRL(T.spend)}</b></div><div><span>Leads</span><b>${N(T.leads)}</b></div><div><span>CAC</span><b>${T.vendas&&T.spend?BRL(T.spend/T.vendas):'—'}</b></div><div><span>${r.mult>1?'Retorno 12m':'ROAS'}</span><b class="${T.spend&&T.fat*r.mult>=T.spend?'up':''}">${T.spend?X(T.fat*r.mult/T.spend):'—'}</b></div><div><span>Melhor campanha</span><b title="${E(r.best?r.best.nome:'')}" style="font-size:13.5px">${r.best?E(r.best.nome):'—'}</b></div></div>`;
+    };
+    const prev=iniCache.get(key);
+    setTimeout(async()=>{let r=null;try{r=await window.gxCampTotais(de,ate)}catch(e){}if(!r)return;iniCache.set(key,r);const el=document.getElementById(id);if(el){const b=el.querySelector('.gxcp-ini-b');if(b)b.innerHTML=corpo(r)}},0);
+    return `<div class="gxcp-ini" id="${id}"><div class="t"><b>Campanhas · ${E(rot)}</b><span class="chip">Meta + Google</span><a onclick="navigateSub('gerar-leads-meta','gerar-leads')">Ver campanhas →</a></div><div class="gxcp-ini-b">${corpo(prev)}</div></div>`;
+  };
+  window.gxCampCarregarSilencioso=function(){if(!st.booted){st.booted=true;lerPref()}if(!dinheiro())return Promise.resolve();if(st.carregando||(st.em&&Date.now()-st.em.getTime()<10*6e4))return Promise.resolve();return carregar(false)};
+})();
 </script>
 </body>
 </html>
