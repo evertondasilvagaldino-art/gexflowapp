@@ -17,6 +17,47 @@
 <!-- Atualização: Sidebar inicia compacta + setores abrem apenas quando selecionados -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap">
 <!-- Supabase SDK -->
+<script>
+/* 11/12/2026: navegador com o armazenamento local cheio (erro "exceeded the quota" no login).
+   Quando uma gravação não cabe, apaga primeiro as CÓPIAS LOCAIS das listas (elas voltam do servidor ao entrar),
+   das maiores para as menores, e tenta de novo. A sessão, as marcas do sistema e as "lápides" não são apagadas. */
+(function(){
+  try{
+    var S=window.Storage&&Storage.prototype;if(!S||S.__gxQuota)return;S.__gxQuota=true;
+    var orig=S.setItem;
+    var MANTER=/^(gx2_session|gx2_memonly|gx2_cache_ws|gx2_seeded|gx2_tasks_seeded|gx2_cloud_backfilled_v\d|gx2_tombstone__.*|gxbi_chave|gxbi_tema|gex_sb_collapsed|gexPipelineView|sb-.*-auth-token)$/;
+    function cheio(e){return e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014||/quota/i.test(String(e.message||'')))}
+    function liberar(st,precisa,naoApagar){
+      var ks=[];for(var i=0;i<st.length;i++){var k=st.key(i);if(k&&k!==naoApagar&&!MANTER.test(k))ks.push([k,(st.getItem(k)||'').length])}
+      // primeiro os caches (gx2_*, gxbi_home_*, gx_wac*), depois o resto, sempre do maior para o menor
+      ks.sort(function(a,b){var ca=/^(gx2_|gxbi_home_|gx_wac)/.test(a[0])?0:1,cb=/^(gx2_|gxbi_home_|gx_wac)/.test(b[0])?0:1;return ca-cb||b[1]-a[1]});
+      // As listas do sistema (gx2_*) passam para a memória antes de sair do navegador: a tela continua igual
+      // e nada se perde (o servidor é a fonte oficial; na próxima abertura elas voltam de lá).
+      var mem=null;try{mem=(typeof _gxMem!=='undefined')?_gxMem:null}catch(e){}
+      var liberado=0;for(var j=0;j<ks.length;j++){var kk=ks[j][0];
+        if(/^gx2_/.test(kk)){
+          // lista do sistema: passa para a memória e fica marcada para voltar inteira do servidor na próxima abertura
+          var arr=null;try{arr=JSON.parse(st.getItem(kk)||'null')}catch(e){}if(!Array.isArray(arr))continue;
+          if(typeof window.gexMoverParaMemoria==='function'){if(window.gexMoverParaMemoria(kk.slice(4))){liberado+=ks[j][1]}}
+          else if(mem){mem[kk]=arr;try{st.removeItem(kk);liberado+=ks[j][1];st.removeItem('gx2_tmp_syncwm')}catch(e){}}
+          if(liberado>precisa*2+200000)break;continue}
+        try{st.removeItem(kk);liberado+=ks[j][1]}catch(e){}if(liberado>precisa*2+200000)break}
+      try{console.warn('[GexFlow] armazenamento local cheio: '+Math.round(liberado/1024)+' KB de cópias locais liberados (voltam do servidor).')}catch(e){}
+      return liberado;
+    }
+    S.setItem=function(k,v){
+      try{return orig.call(this,k,v)}
+      catch(e){
+        if(!cheio(e))throw e;
+        if(liberar(this,String(v).length,k)>0){try{return orig.call(this,k,v)}catch(e2){if(!cheio(e2))throw e2}}
+        // ainda não coube: listas grandes ficam só na memória (o sistema já trata isso); sessão e o resto não podem falhar em silêncio
+        if(/^gx2_/.test(k)&&k!=='gx2_session')return;
+        throw e;
+      }
+    };
+  }catch(e){}
+})();
+</script>
 
 <script>
 /* 05.12p — o squad "Solicitação de criativos" foi excluído sem querer e restaurado no banco; tira a "lápide" local para ele voltar já */
@@ -2383,7 +2424,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13s</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13u</span></div>
   </div>
 </aside>
 
@@ -4423,6 +4464,39 @@ const _gxMem={};
 // Ficam só em memória — liberam ~1,5 MB do armazenamento local (que tem limite de ~5 MB por site).
 // O motor de automações só roda depois da nuvem carregar (veja gexRunAutomationEngine), então não duplica nada.
 const GEX_MEM_ONLY_COLLECTIONS=['automacao_tasks','automacao_log'];
+// 11/12/2026 — ARMAZENAMENTO NUNCA ENCHE: o navegador guarda no máximo ~5 MB por site. Quando a cópia local passa
+// do limite de segurança, as maiores listas passam a ficar só na memória (como automacao_tasks), e a lista delas
+// fica gravada em gx2_memonly. Elas sempre voltam inteiras do servidor ao abrir (ver initGexCloudDataSync).
+try{JSON.parse(localStorage.getItem('gx2_memonly')||'[]').forEach(c=>{if(typeof c==='string'&&!GEX_MEM_ONLY_COLLECTIONS.includes(c))GEX_MEM_ONLY_COLLECTIONS.push(c)})}catch(e){}
+const GEX_LS_LIMITE=2200000,GEX_LS_ALVO=1400000; // caracteres (chave + valor)
+function gexUsoArmazenamento(){let t=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';t+=k.length+((localStorage.getItem(k)||'').length)}}catch(e){}return t}
+function gexMoverParaMemoria(collection){
+  try{
+    const key=gexCacheKey(collection);
+    if(!GEX_MEM_ONLY_COLLECTIONS.includes(collection))GEX_MEM_ONLY_COLLECTIONS.push(collection);
+    if(!_gxMem[key]){let v=[];try{v=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(v))v=[]}catch(e){}_gxMem[key]=v}
+    localStorage.removeItem(key);
+    const fixas=['automacao_tasks','automacao_log'];
+    localStorage.setItem('gx2_memonly',JSON.stringify(GEX_MEM_ONLY_COLLECTIONS.filter(c=>!fixas.includes(c))));
+    return true;
+  }catch(e){return false}
+}
+window.gexMoverParaMemoria=gexMoverParaMemoria;
+function gexVigiarArmazenamento(){
+  try{
+    let uso=gexUsoArmazenamento();if(uso<GEX_LS_LIMITE)return 0;
+    const NAO=/^gx2_(session|cache_ws|seeded|tasks_seeded|cloud_backfilled_v\d|memonly|tmp_syncwm|tombstone__.*)$/;
+    const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(/^gx2_/.test(k)&&!NAO.test(k))ks.push([k,(localStorage.getItem(k)||'').length])}
+    ks.sort((a,b)=>b[1]-a[1]);let n=0;
+    for(const [k] of ks){if(uso<GEX_LS_ALVO)break;let arr=null;try{arr=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
+      if(!Array.isArray(arr))continue;if(gexMoverParaMemoria(k.slice(4))){n++;uso=gexUsoArmazenamento()}}
+    if(n)console.info('[GexFlow] armazenamento local: '+n+' lista(s) passaram a ficar só na memória para o navegador não encher.');
+    return n;
+  }catch(e){return 0}
+}
+window.gexVigiarArmazenamento=gexVigiarArmazenamento;
+gexVigiarArmazenamento();
+setInterval(gexVigiarArmazenamento,120000);
 let _gxQuotaAvisado=false,_gxQuotaFalhou=false;
 function gexReadLocalCollection(collection){
   const key=gexCacheKey(collection);
@@ -5100,7 +5174,7 @@ async function initGexCloudDataSync(isRetry){
     }
 
     gexPurgeDemoSeedForCompany();
-    gexCloudReady=true;
+    gexCloudReady=true;try{gexVigiarArmazenamento()}catch(e){}
     try{
       if(!_gxQuotaFalhou&&!_parceiroBoot&&localStorage.getItem('gx2_cloud_backfilled_v2')==='1'){
         localStorage.setItem(_wmKey,JSON.stringify({u:sessionUser.id,ws:GEX_WORKSPACE_ID,cols:_colsSig,at:_maxAt||'1970-01-01T00:00:00Z',fullAt:_incremental?_wm.fullAt:new Date().toISOString()}));
