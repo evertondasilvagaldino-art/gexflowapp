@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13e</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13f</span></div>
   </div>
 </aside>
 
@@ -35762,16 +35762,19 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
   };
   window.gxGadsAbrir=id=>{G.aberto=G.aberto===id?'':id;pintar()};
   window.gxGadsConnect=async function(){
+    // A janela abre JÁ no clique (antes de falar com o servidor); senão o navegador bloqueia o popup.
+    let w=null;
+    try{w=window.open('about:blank','gex_gads_oauth','width=560,height=720,menubar=no,toolbar=no,location=yes,resizable=yes,scrollbars=yes')}catch(e){w=null}
+    try{if(w&&w.document){w.document.title='Conectando ao Google…';w.document.body.innerHTML='<p style="font:15px system-ui,sans-serif;color:#555;padding:24px">Abrindo o login do Google…</p>'}}catch(e){}
     try{
       const token=await getGexSupabaseToken();
       const returnTo=location.href.split('#')[0].split('?')[0];
       const r=await fetch(getSupabaseFunctionUrl('google-ads-oauth-start'),{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({returnTo})});
       const j=await r.json().catch(()=>({}));
       if(!r.ok||!j.url)throw new Error(j.error||'Não foi possível iniciar a conexão com o Google.');
-      const w=window.open(j.url,'gex_gads_oauth','width=560,height=720,menubar=no,toolbar=no,location=yes,resizable=yes,scrollbars=yes');
-      if(!w)throw new Error('O navegador bloqueou a janela. Libere os popups para conectar com o Google.');
-      toast('Finalize o login na janela do Google','#4285F4');
-    }catch(e){toast(e.message||'Erro ao conectar o Google Ads','#EF4444')}
+      if(w&&!w.closed){w.location.href=j.url;toast('Finalize o login na janela do Google','#4285F4')}
+      else{toast('Abrindo o login do Google…','#4285F4');location.href=j.url} // popup bloqueado: faz o login nesta mesma aba
+    }catch(e){try{w&&!w.closed&&w.close()}catch(_){}toast(e.message||'Erro ao conectar o Google Ads','#EF4444')}
   };
   window.gxGadsConta=async function(id,conta,ativo){
     try{const j=await chamar({acao:'conta',id,conta,ativo});G.conexoes=j.conexoes||[];pintar();toast(ativo?'Conta vai aparecer no BI ✓':'Conta escondida do BI','#10B981')}
@@ -35793,6 +35796,8 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     history.replaceState(null,'',location.pathname+(ps.toString()?'?'+ps:'')+location.hash);
     if(window.opener){try{window.opener.postMessage(msg,location.origin)}catch(e){}setTimeout(()=>window.close(),150);return}
     receber(msg);
+    // login feito nesta mesma aba: volta para a tela de Integrações quando o sistema terminar de abrir
+    let n=0;const ir=setInterval(()=>{n++;if(typeof navigate==='function'&&typeof sessionUser!=='undefined'&&sessionUser){clearInterval(ir);try{navigate('integracoes')}catch(e){}}if(n>40)clearInterval(ir)},500);
   }
   function receber(d){
     if(d.type==='gex_gads_oauth_success'){toast('Google Ads conectado ✓ '+(d.contas?d.contas+' conta(s) encontradas':''),'#10B981');G.carregado=false;carregar()}
