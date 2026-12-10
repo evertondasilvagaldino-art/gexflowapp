@@ -2371,7 +2371,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13m</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.13o</span></div>
   </div>
 </aside>
 
@@ -9884,11 +9884,9 @@ function renderInicio(){
     const maxV=Math.max(...vals,1);
     const receitaTotal=vals.reduce((a,v)=>a+v,0);
     document.getElementById('rev-total-lbl').textContent='Total '+dashFilter.ano+': '+fmtBRL(receitaTotal);
-    document.getElementById('rev-chart').innerHTML=MESES_SHORT.map((m,i)=>`
-      <div class="bar-wrap">
-        <div class="bar-fill bar-xl${dashFilter.mes===i+1?' curr':''}" style="height:${Math.max(2,Math.round(vals[i]/maxV*100))}%;opacity:${dashFilter.mes===i+1||dashFilter.mes===0?1:0.45}"></div>
-        <div class="bar-lbl-x">${m}</div>
-      </div>`).join('');
+    {const rc=document.getElementById('rev-chart');rc.className='gxc-host';rc.style.height='auto';
+      if(typeof gxGrafico==='function')gxGrafico(rc,{titulo:'Receita por mês',altura:230,labels:MESES_SHORT,labelsLongos:MESES_SHORT.map(m=>m+'/'+dashFilter.ano),destaque:dashFilter.mes?dashFilter.mes-1:null,dimOutros:!!dashFilter.mes,
+        barras:[{nome:'Receita',cor:'#7C3AED',valores:vals}]});}
   } else {
     if(revSection)revSection.style.display='none';
   }
@@ -12888,18 +12886,11 @@ function gxEspModalLista(){
 }
 function gxEspChart(serie,mensal){
   if(!serie||!serie.length)return '<div style="padding:18px;font-size:12px;color:var(--muted)">Sem movimentações no período.</div>';
-  const W=1000,H=150,n=serie.length;
-  const max=Math.max(1,...serie.map(s=>Math.max(s.ent,s.sai)));
-  const bw=W/n,gw=Math.max(1,bw*0.38);
   const lab=k=>mensal?k.slice(5)+'/'+k.slice(2,4):k.slice(8,10)+'/'+k.slice(5,7);
-  let bars='',lines='';
-  for(let g=0;g<=3;g++){const y=H*(g/3);lines+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="currentColor" stroke-opacity=".08" vector-effect="non-scaling-stroke"/>`}
-  serie.forEach((s,i)=>{
-    const x=i*bw+bw*0.1,hE=H*(s.ent/max),hS=H*(s.sai/max);
-    const tip=`${mensal?s.k:gxEspDate(s.k)} — Entradas ${gxEspBRL(s.ent)} · Saídas ${gxEspBRL(s.sai)} · Sobra ${gxEspBRL(s.ent-s.sai)}`;
-    bars+=`<g><title>${gxEspEsc(tip)}</title><rect x="${x.toFixed(1)}" y="${(H-hE).toFixed(1)}" width="${gw.toFixed(1)}" height="${hE.toFixed(1)}" fill="#059669"/><rect x="${(x+gw+1).toFixed(1)}" y="${(H-hS).toFixed(1)}" width="${gw.toFixed(1)}" height="${hS.toFixed(1)}" fill="#DC2626"/></g>`;
-  });
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:150px;display:block;color:var(--text,#111)" role="img" aria-label="Entradas e saídas por ${mensal?'mês':'dia'}">${lines}${bars}</svg><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px"><span>${lab(serie[0].k)}</span><span>${lab(serie[Math.floor((n-1)/2)].k)}</span><span>${lab(serie[n-1].k)}</span></div>`;
+  if(typeof gxGraficoLazy==='function')return gxGraficoLazy({titulo:'Entradas e saídas por '+(mensal?'mês':'dia'),altura:220,labels:serie.map(x=>lab(x.k)),labelsLongos:serie.map(x=>mensal?x.k:gxEspDate(x.k)),
+    barras:[{nome:'Entradas',cor:'#10B981',valores:serie.map(x=>x.ent)},{nome:'Saídas',cor:'#F87171',valores:serie.map(x=>x.sai)}],
+    linhas:[{nome:'Sobra',cor:'#7C3AED',valores:serie.map(x=>x.ent-x.sai),area:false}]});
+  return '';
 }
 function gxEspBreak(lista,total,cor){
   if(!lista||!lista.length)return '<div style="font-size:12px;color:var(--muted)">Sem movimentações.</div>';
@@ -27634,7 +27625,8 @@ function build(){
     const mx=Math.max(...vals,1),tot=vals.reduce((a,v)=>a+v,0);
     const body=tableView.fat
       ?`<div class="gxb-tw"><table class="gxb-tb"><thead><tr><th>Mês</th><th>Receita</th></tr></thead><tbody>${vals.map((v,i)=>`<tr><td>${M[i]}</td><td>${brl(v)}</td></tr>`).join('')}</tbody></table></div>`
-      :`<div class="gxb-bars">${vals.map((v,i)=>`<div class="gxb-bar${dashFilter.mes===i+1?' cur':''}${dashFilter.mes&&dashFilter.mes!==i+1?' dim':''}" title="${M[i]}: ${brl(v)}"><i style="height:${Math.max(1,Math.round(v/mx*100))}%"></i></div>`).join('')}</div><div class="gxb-xl">${M.map(m=>`<span>${m}</span>`).join('')}</div>`;
+      :(typeof gxGraficoLazy==='function'?gxGraficoLazy({titulo:'Faturamento por mês',altura:300,labels:M,labelsLongos:M.map(m=>m+'/'+dashFilter.ano),destaque:dashFilter.mes?dashFilter.mes-1:null,dimOutros:!!dashFilter.mes,barras:[{nome:'Faturamento',cor:'#7C3AED',valores:vals}]})
+        :`<div class="gxb-bars">${vals.map((v,i)=>`<div class="gxb-bar${dashFilter.mes===i+1?' cur':''}${dashFilter.mes&&dashFilter.mes!==i+1?' dim':''}" title="${M[i]}: ${brl(v)}"><i style="height:${Math.max(1,Math.round(v/mx*100))}%"></i></div>`).join('')}</div><div class="gxb-xl">${M.map(m=>`<span>${m}</span>`).join('')}</div>`);
     fat=`<div class="gxb-card"><div class="gxb-h"><div><div class="gxb-t">Faturamento por mês</div><div class="gxb-sub">Total ${dashFilter.ano}: ${brl(tot)}</div></div><button class="gxb-sw" onclick="gxIniSwitchFat()">${tableView.fat?'Ver gráfico':'Ver tabela'}</button></div>${body}</div>`;
   }
   // Funil (distribuição atual)
@@ -34121,7 +34113,15 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
 .gxc-tip span{font-variant-numeric:tabular-nums}
 .gxc svg{display:block;width:100%;overflow:visible}
 .gxc .hit{fill:transparent;cursor:crosshair}
-.gxc .hit:hover{fill:currentColor;fill-opacity:.04}
+.gxc .hit:hover{fill:transparent}
+.gxc .gxc-guia{opacity:0;transition:opacity .12s}.gxc svg.hov .gxc-guia{opacity:1}
+.gxc svg.hov .gxc-bar{opacity:.55;transition:opacity .12s}.gxc svg.hov .gxc-bar.on{opacity:1}
+.gxc .gxc-pt{transition:r .12s}.gxc .gxc-pt.on{r:4.5}
+.gxc .gxc-anim{transform-box:fill-box;transform-origin:50% 100%;animation:gxcSobe .55s cubic-bezier(.2,.8,.2,1) both}
+.gxc .gxc-linha{stroke-dasharray:1;stroke-dashoffset:1;animation:gxcRisca .9s .15s ease-out forwards}
+@keyframes gxcSobe{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes gxcRisca{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.gxc .gxc-anim,.gxc .gxc-linha{animation:none;stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.gxs-pop{animation:none}}
 </style>
 <script id="gx-ui-kit-js">
@@ -34259,38 +34259,76 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
   };
 
   // ── gráfico de barras + linha, do tamanho do espaço (altura fixa) ──
-  // cfg: {labels, barras:[{nome,cor,valores}], linhas:[{nome,cor,valores,tracejada}], altura, fmt, destaque}
-  const charts=new Set();
-  window.gxGrafico=function(el,cfg){if(!el)return;el.classList.add('gxc');el._gxc=cfg;charts.add(el);desenharGrafico(el)};
+  // cfg: {labels, labelsLongos, barras:[{nome,cor,valores}], linhas:[{nome,cor,valores,tracejada,area,corPonto}], altura, fmt, destaque, dimOutros}
+  // 10/12/2026: visual novo, no padrão do BI (grade tracejada, barras com gradiente e cantos
+  // arredondados, linha suave com área, valor no fim da linha, guia ao passar o mouse e animação).
+  const charts=new Set();let gxcSeq=0;
+  // Redesenha quando o espaço muda de largura (ex.: gráfico desenhado numa aba escondida e depois mostrado).
+  const roGx=typeof ResizeObserver==='function'?new ResizeObserver(es=>es.forEach(e=>{const el=e.target,w=Math.round(e.contentRect.width);if(w>0&&Math.abs(w-(el._gxcW||0))>8){el._gxcW=w;desenharGrafico(el)}})):null;
+  window.gxGrafico=function(el,cfg){if(!el)return;el.classList.add('gxc');el._gxc=cfg;el._gxcAnim=true;charts.add(el);el._gxcW=el.clientWidth;desenharGrafico(el);if(roGx){try{roGx.observe(el)}catch(e){}}};
+  // Para quem monta o HTML em texto: devolve um espaço e desenha assim que ele entrar na tela.
+  const filaLazy=new Map();
+  window.gxGraficoLazy=function(cfg){const id='gxcl'+(++gxcSeq);filaLazy.set(id,cfg);
+    let n=0;const tentar=()=>{const el=document.getElementById(id);if(el){filaLazy.delete(id);window.gxGrafico(el,cfg)}else if(++n<40)setTimeout(tentar,50);else filaLazy.delete(id)};setTimeout(tentar,0);
+    return `<div id="${id}" class="gxc" style="min-height:${cfg.altura||220}px"></div>`};
   function fmtEixo(v){const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(1).replace('.',',')+' mi':a>=1000?Math.round(v/1000)+' mil':String(Math.round(v))}
+  function fmtCurto(v){const a=Math.abs(v),s=v<0?'-':'';return a>=1e6?s+'R$ '+(a/1e6).toFixed(1).replace('.',',')+' mi':a>=1000?s+'R$ '+(a/1000).toFixed(a>=1e5?0:1).replace('.',',')+' mil':s+'R$ '+Math.round(a)}
+  function curva(pts){ // linha suave (monotônica): não passa do valor real entre os pontos
+    if(pts.length<3)return 'M'+pts.map(p=>p.join(',')).join(' L');
+    const n=pts.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((pts[i+1][1]-pts[i][1])/(pts[i+1][0]-pts[i][0]||1));
+    m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+    let s='M'+pts[0].join(',');for(let i=0;i<n-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],h=(x1-x0)/3;s+=` C${x0+h},${y0+m[i]*h} ${x1-h},${y1-m[i+1]*h} ${x1},${y1}`}return s}
   function desenharGrafico(el){
-    const c=el._gxc;if(!c||!el.isConnected){charts.delete(el);return}
-    const W=Math.max(320,el.clientWidth||700),H=c.altura||220,pl=52,pr=10,pt=10,pb=26,iw=W-pl-pr,ih=H-pt-pb,n=c.labels.length;
+    const c=el._gxc;if(!c||!el.isConnected){charts.delete(el);if(roGx)try{roGx.unobserve(el)}catch(e){}return}
+    const uid='g'+(++gxcSeq);const anim=el._gxcAnim;el._gxcAnim=false;
+    const n=c.labels.length,W=Math.max(300,el.clientWidth||700),H=c.altura||220;
     const todos=[...(c.barras||[]).flatMap(b=>b.valores),...(c.linhas||[]).flatMap(l=>l.valores)].filter(v=>v!=null&&isFinite(v));
     let max=Math.max(1,...todos),min=Math.min(0,...todos);
     const passo=(()=>{const bruto=(max-min)/4;const p=Math.pow(10,Math.floor(Math.log10(bruto||1)));const m=bruto/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p})();
     max=Math.ceil(max/passo)*passo;min=Math.floor(min/passo)*passo;
+    const ticks=[];for(let v=min;v<=max+1e-6;v+=passo)ticks.push(v);
+    const temLinha=(c.linhas||[]).some(l=>l.valores.some(v=>v!=null));
+    const pl=Math.max(...ticks.map(v=>fmtEixo(v).length))*6.4+14,pr=temLinha&&W>520?78:12,pt=14,pb=28,iw=W-pl-pr,ih=H-pt-pb;
     const y=v=>pt+ih-((v-min)/(max-min||1))*ih,cw=iw/n,x=i=>pl+cw*(i+.5);
-    const nb=(c.barras||[]).length,bw=Math.min(22,cw*.7/Math.max(1,nb)),gap=3;
-    let s='';
-    for(let v=min;v<=max+1e-6;v+=passo)s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity="${v===0?.3:.08}"/><text x="${pl-8}" y="${y(v)+3.5}" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".5">${fmtEixo(v)}</text>`;
-    if(c.destaque!=null&&c.destaque>=0&&c.destaque<n)s+=`<rect x="${pl+cw*c.destaque+2}" y="${pt}" width="${cw-4}" height="${ih}" rx="6" fill="#7C3AED" fill-opacity=".06"/>`;
-    (c.barras||[]).forEach((b,k)=>b.valores.forEach((v,i)=>{if(!v)return;const x0=x(i)-(nb*bw+(nb-1)*gap)/2+k*(bw+gap);const y0=y(Math.max(0,v)),y1=y(Math.min(0,v));const h=Math.max(1,y1-y0);
-      s+=`<path d="M${x0},${y0+h} v${-(h-4)} q0,-4 4,-4 h${bw-8} q4,0 4,4 v${h-4} z" fill="${b.cor}" fill-opacity="${b.opacidade||.9}"/>`}));
-    (c.linhas||[]).forEach(l=>{const pts=l.valores.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);if(!pts.length)return;
-      if(l.area)s+=`<path d="M${pts[0][0]},${y(0)} ${pts.map(p=>'L'+p[0]+','+p[1]).join(' ')} L${pts[pts.length-1][0]},${y(0)} Z" fill="${l.cor}" fill-opacity=".08"/>`;
-      s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${l.cor}" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" ${l.tracejada?'stroke-dasharray="5 4"':''}/>`;
-      l.valores.forEach((v,i)=>{if(v==null)return;s+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${(l.corPonto&&l.corPonto(v))||l.cor}" stroke="var(--g-card,#fff)" stroke-width="1.5"/>`})});
-    c.labels.forEach((t,i)=>{s+=`<text x="${x(i)}" y="${H-7}" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity="${i===c.destaque?.95:.55}" font-weight="${i===c.destaque?700:400}">${E(t)}</text><rect class="hit" data-i="${i}" x="${pl+cw*i}" y="${pt}" width="${cw}" height="${ih}"/>`});
-    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${E(c.titulo||'Gráfico')}">${s}</svg>`;
+    const nb=(c.barras||[]).length,bw=Math.max(3,Math.min(26,cw*.62/Math.max(1,nb))),gap=nb>1?Math.min(4,bw*.18):0;
+    let defs='',s='';
+    ticks.forEach(v=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity="${v===0?.22:.09}" ${v===0?'':'stroke-dasharray="3 4"'}/><text x="${pl-10}" y="${y(v)+3.5}" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".45">${fmtEixo(v)}</text>`});
+    if(c.destaque!=null&&c.destaque>=0&&c.destaque<n)s+=`<rect x="${pl+cw*c.destaque+2}" y="${pt-4}" width="${cw-4}" height="${ih+4}" rx="8" fill="#7C3AED" fill-opacity=".07"/>`;
+    (c.barras||[]).forEach((b,k)=>{
+      defs+=`<linearGradient id="${uid}b${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.cor}"/><stop offset="1" stop-color="${b.cor}" stop-opacity=".55"/></linearGradient>`;
+      b.valores.forEach((v,i)=>{if(!v)return;const x0=x(i)-(nb*bw+(nb-1)*gap)/2+k*(bw+gap);const y0=y(Math.max(0,v)),y1=y(Math.min(0,v));const h=Math.max(2,y1-y0),r=Math.min(5,bw/2,h/2);
+        const dim=c.dimOutros&&c.destaque!=null&&c.destaque!==i;
+        const dpath=v>=0?`M${x0},${y0+h} V${y0+r} Q${x0},${y0} ${x0+r},${y0} H${x0+bw-r} Q${x0+bw},${y0} ${x0+bw},${y0+r} V${y0+h} Z`:`M${x0},${y0} V${y0+h-r} Q${x0},${y0+h} ${x0+r},${y0+h} H${x0+bw-r} Q${x0+bw},${y0+h} ${x0+bw},${y0+h-r} V${y0} Z`;
+        s+=`<path class="gxc-bar${anim?' gxc-anim':''}" data-i="${i}" style="animation-delay:${i*28}ms" d="${dpath}" fill="url(#${uid}b${k})" fill-opacity="${dim?.4:(b.opacidade||1)}"/>`})});
+    const fins=[];
+    (c.linhas||[]).forEach((l,k)=>{const pts=l.valores.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);if(!pts.length)return;
+      const area=l.area!=null?l.area:!nb;
+      if(area&&pts.length>1){defs+=`<linearGradient id="${uid}a${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l.cor}" stop-opacity=".22"/><stop offset="1" stop-color="${l.cor}" stop-opacity="0"/></linearGradient>`;
+        s+=`<path d="${curva(pts)} L${pts[pts.length-1][0]},${y(Math.max(min,0))} L${pts[0][0]},${y(Math.max(min,0))} Z" fill="url(#${uid}a${k})"/>`}
+      s+=`<path class="${anim&&!l.tracejada?'gxc-linha':''}" d="${curva(pts)}" pathLength="1" fill="none" stroke="${l.cor}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" ${l.tracejada?'stroke-dasharray="5 5" stroke-opacity=".8"':''}/>`;
+      l.valores.forEach((v,i)=>{if(v==null)return;const cor=(l.corPonto&&l.corPonto(v))||l.cor;s+=`<circle class="gxc-pt" data-i="${i}" cx="${x(i)}" cy="${y(v)}" r="${i===c.destaque?4:2.6}" fill="${cor}" stroke="var(--card,#fff)" stroke-width="1.6"/>`});
+      let li=-1;l.valores.forEach((v,i)=>{if(v!=null)li=i});if(li>=0&&pr>40)fins.push({y:y(l.valores[li]),x:x(li),cor:l.cor,t:(c.fmtCurto||fmtCurto)(l.valores[li])});
+    });
+    fins.sort((a,b)=>a.y-b.y);for(let i=1;i<fins.length;i++)if(fins[i].y-fins[i-1].y<20)fins[i].y=fins[i-1].y+20;
+    fins.forEach(f=>{const tw=f.t.length*6.3+14;s+=`<g class="gxc-fim"><rect x="${W-pr+8}" y="${f.y-10}" width="${tw}" height="20" rx="10" fill="${f.cor}"/><text x="${W-pr+8+tw/2}" y="${f.y+4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">${E(f.t)}</text></g>`});
+    const larg=Math.max(...c.labels.map(t=>String(t).length))*6.4+12;const passoL=Math.max(1,Math.ceil(n*larg/Math.max(1,iw)));
+    const temD=c.destaque!=null&&c.destaque>=0&&c.destaque<n;
+    c.labels.forEach((t,i)=>{let mostra=i%passoL===0||i===c.destaque||(passoL>1&&i===n-1&&(n-1)%passoL>=passoL/2);if(mostra&&passoL>1&&temD&&i!==c.destaque&&Math.abs(i-c.destaque)<passoL)mostra=false;
+      if(mostra)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity="${i===c.destaque?.95:.5}" font-weight="${i===c.destaque?700:500}">${E(t)}</text>`;
+      s+=`<rect class="hit" data-i="${i}" x="${pl+cw*i}" y="${pt}" width="${cw}" height="${ih}"/>`});
+    s+=`<line class="gxc-guia" x1="0" x2="0" y1="${pt}" y2="${pt+ih}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/>`;
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${E(c.titulo||'Gráfico')}"><defs>${defs}</defs>${s}</svg>`;
     let tip=document.getElementById('gxc-tip');if(!tip){tip=document.createElement('div');tip.id='gxc-tip';tip.className='gxc-tip';document.body.appendChild(tip)}
     const fmt=c.fmt||(v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}));
+    const svg=el.querySelector('svg'),guia=el.querySelector('.gxc-guia');
     el.querySelectorAll('.hit').forEach(r=>{
       r.addEventListener('mousemove',e=>{const i=+r.dataset.i;
+        guia.setAttribute('x1',x(i));guia.setAttribute('x2',x(i));svg.classList.add('hov');
+        el.querySelectorAll('.gxc-bar,.gxc-pt').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
         const linhas=[...(c.barras||[]).map(b=>[b.nome,b.cor,b.valores[i]]),...(c.linhas||[]).map(l=>[l.nome,l.cor,l.valores[i]])].filter(z=>z[2]!=null);
         tip.innerHTML=`<b>${E(c.labelsLongos?c.labelsLongos[i]:c.labels[i])}</b>${linhas.map(([nm,cor,v])=>`<div><i style="background:${cor}"></i>${E(nm)}: <span>${E(fmt(v))}</span></div>`).join('')}`;
         tip.classList.add('on');const tw=tip.offsetWidth,th=tip.offsetHeight;let lx=e.clientX+14,ly=e.clientY-th-10;if(lx+tw>innerWidth-8)lx=e.clientX-tw-14;if(ly<8)ly=e.clientY+16;tip.style.left=lx+'px';tip.style.top=ly+'px'});
-      r.addEventListener('mouseleave',()=>tip.classList.remove('on'));
+      r.addEventListener('mouseleave',()=>{tip.classList.remove('on');svg.classList.remove('hov');el.querySelectorAll('.on').forEach(b=>b.classList.remove('on'))});
     });
   }
   let rz=null;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>charts.forEach(desenharGrafico),120)});
@@ -35929,6 +35967,19 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
 .gxi-lg-conn.on{background:#F7F6FB;border:1px solid var(--border);border-radius:12px;padding:10px 12px}
 .gxi-lg-pg{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--txt);margin-right:auto}
 .gxi-lg-dot{width:8px;height:8px;border-radius:50%;background:#10B981;box-shadow:0 0 0 3px #D1FAE5}
+</style>
+
+<style id="gx-graficos-v2">
+/* Gráficos v2 (10/12/2026): barras horizontais com gradiente e animação, no padrão do BI */
+.fx-bar i{background:linear-gradient(90deg,var(--pl-p,#7C3AED),#A78BFA);opacity:1;height:9px;animation:gxBarH .6s cubic-bezier(.2,.8,.2,1) both;transform-origin:left center}
+.fx-bar i.out{background:linear-gradient(90deg,#EF4444,#FCA5A5)}
+.fx-bar i.in{background:linear-gradient(90deg,#10B981,#6EE7B7)}
+.op-bar>i{background:linear-gradient(90deg,#7C3AED,#A78BFA);border-radius:5px}
+.wg-bar i{background:linear-gradient(90deg,#10B981,#6EE7B7)}
+.mt-fill{background:linear-gradient(90deg,var(--mt-ac,#7C3AED),#A78BFA)}
+@keyframes gxBarH{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.fx-bar i{animation:none}}
+#rev-chart.gxc-host{display:block;height:auto}
 </style>
 </body>
 </html>
