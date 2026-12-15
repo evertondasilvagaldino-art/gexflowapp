@@ -465,6 +465,15 @@ html[data-theme="light"] .sk-sb{box-shadow:0 10px 30px -20px rgba(40,20,90,.25)}
 html[data-theme="light"] body.sk .card{box-shadow:0 1px 2px rgba(30,20,60,.04)}
 html[data-theme="light"] body.sk .kpi.hero{box-shadow:0 18px 40px -24px rgba(124,58,237,.7)}
 
+.skh-aviso{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink2);font-size:13px}
+.skh-retry{border:1px solid var(--line-hi);background:var(--soft);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 12.5px Manrope,sans-serif;cursor:pointer}
+.skh-retry:hover{background:var(--hover)}
+
+.skh-tot small{display:block}
+.skh-atu{margin-top:8px;border:1px solid var(--line-hi);background:transparent;color:var(--ink2);border-radius:999px;padding:4px 12px;font:600 11.5px Manrope,sans-serif;cursor:pointer}
+.skh-atu:hover{background:var(--hover);color:var(--ink)}
+.skh-mais{display:flex;justify-content:center;margin:22px 0 8px}
+
 /* ═══ PAINEL EM PÁGINAS ═══ */
 body[data-paginas] .wrap>header{display:none}
 body[data-paginas] #app{display:none}
@@ -558,6 +567,10 @@ body[data-paginas] .sk-nav a.on{background:linear-gradient(135deg,#8B5CF6,#6D28D
 .fg-s b{font:800 19px var(--sk-display)}
 .fg-s.g{background:linear-gradient(180deg,#F7C47E,#F5B04C);color:#2B1A05}
 .fg-s.z{background:var(--soft);color:var(--muted)}
+.fg-s.p{background:linear-gradient(180deg,#F87171,#DC2626);color:#fff;clip-path:none;border-radius:12px}
+.fg-s.p.z{background:var(--soft);color:var(--muted)}
+.fg-perd{margin-top:10px;padding-top:12px;border-top:1px dashed var(--line,rgba(127,127,127,.25))}
+.fg-pn{color:var(--crit,#DC2626)}
 .fg-k{font-size:12px;color:var(--muted);line-height:1.5}
 .fg-k b{color:var(--ink);font:800 15px var(--sk-display)}
 .fg-k div{margin:3px 0}
@@ -1073,9 +1086,15 @@ body[data-paginas] .sk-nav a.on{background:linear-gradient(135deg,#8B5CF6,#6D28D
         '<div class="fg-k"><b class="num">'+(tx==null?'—':pc(tx))+'</b> <span>da etapa anterior</span><div>'+(tx==null?'':tx>=50?chip('b','boa passagem'):tx>=25?chip('a','atenção'):chip('m','perde muito'))+'</div>'+(e.valor?'<span>'+brl(e.valor)+'</span>':'')+'</div>';
       h+='<div class="fg-r"><div class="fg-t"><div class="fg-s'+cl+'" style="width:'+w+'%;--k:'+(i/(Math.max(1,n-1)))+'"><small>'+esc(e.nome)+'</small><b class="num">'+(e.qtd?int(e.qtd):'—')+'</b></div></div>'+lado+'</div>';
     });
+    // perdidos (15/12/2026): aparecem abaixo do funil, em vermelho, com quanto representam dos leads e o valor que ficou para trás
+    const pl=f.etapas.filter(e=>e.perdido);
+    if(pl.length){const tl=f.leads||et.reduce((a,e)=>a+e.qtd,0)+perd||1;const pv=pl.reduce((a,e)=>a+(e.valor||0),0);
+      pl.forEach(e=>{h+='<div class="fg-r fg-perd"><div class="fg-t"><div class="fg-s p'+(e.qtd?'':' z')+'" style="width:44%"><small>'+esc(e.nome||'Perdido')+'</small><b class="num">'+(e.qtd?int(e.qtd):'—')+'</b></div></div>'+
+        '<div class="fg-k"><b class="num">'+pc(e.qtd/tl*100)+'</b> <span>dos leads foram perdidos</span><div>'+(e.qtd/tl>=.5?chip('m','perde muito'):e.qtd/tl>=.25?chip('a','atenção'):chip('b','dentro do normal'))+'</div>'+(e.valor?'<span>'+brl(e.valor)+' que ficaram para trás</span>':'')+'</div></div>'});
+    }
     h+='</div>';
     const ganhos=et.filter(e=>e.ganho).reduce((a,e)=>a+e.qtd,0),valor=et.filter(e=>e.ganho).reduce((a,e)=>a+(e.valor||0),0);
-    h+='<div class="fg-ban">'+ico('raio')+'<span><b>'+int(f.leads||et[0].qtd)+' leads</b> viraram <b>'+int(ganhos)+' vendas</b>'+(valor?' · <b>'+brl(valor)+'</b> em faturamento':'')+(perd?' · '+int(perd)+' perdidos':'')+'.</span></div>';
+    h+='<div class="fg-ban">'+ico('raio')+'<span><b>'+int(f.leads||et[0].qtd)+' leads</b> viraram <b>'+int(ganhos)+' vendas</b>'+(valor?' · <b>'+brl(valor)+'</b> em faturamento':'')+(perd?' · <b class="fg-pn">'+int(perd)+' perdidos</b>':'')+'.</span></div>';
     return h;
   }
 
