@@ -164,6 +164,21 @@
       try{window.fbq('init',pixelId);window.fbq('track','PageView')}catch(e){}
     }
 
+    // Google Ads (16/12/2026): carrega a tag AW- e dispara a conversão no envio.
+    function injectGoogleAds(awId){
+      if(!/^AW-\d{6,15}$/.test(awId||'')||window._gxGadsLoaded)return;
+      window._gxGadsLoaded=true;
+      const t=document.createElement('script');t.async=true;t.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(awId);document.head.appendChild(t);
+      window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};
+      window.gtag('js',new Date());window.gtag('config',awId);
+    }
+    // FormStart: uma vez só, quando a pessoa começa a preencher.
+    let _formStartOk=false;
+    function dispararFormStart(){
+      if(_formStartOk||!currentForm||!currentForm.metaPixelId||!currentForm.metaFormStart)return;
+      _formStartOk=true;try{window.fbq&&window.fbq('trackCustom','FormStart')}catch(e){}
+    }
+
     // Confere um campo (ou uma etapa). Devolve a mensagem de erro ou ''.
     function erroDe(container){
       for(const box of container.querySelectorAll('[data-field]')){
@@ -248,8 +263,10 @@
           if(!$('quiz-next').classList.contains('hidden')){e.preventDefault();avancar()}
         });
       }
-      wrap.addEventListener('input',()=>mostrarErro(''));
+      wrap.addEventListener('input',()=>{mostrarErro('');dispararFormStart()});
+      wrap.addEventListener('change',dispararFormStart);
       if(form.metaPixelId)injectMetaPixel(form.metaPixelId);
+      if(form.googleAdsId)injectGoogleAds(form.googleAdsId);
     }
 
     async function loadForm(){
@@ -295,13 +312,16 @@
         const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug,website,answers,utm})}),result=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||'Não foi possível enviar.');
         $('progress-bar').style.width='100%';
-        if(currentForm&&currentForm.metaPixelId){try{window.fbq&&window.fbq('track','Lead')}catch(e){}}
+        if(currentForm&&currentForm.metaPixelId){try{window.fbq&&window.fbq('track',currentForm.metaEvent||'Lead')}catch(e){}}
+        if(currentForm&&currentForm.googleAdsId&&currentForm.googleAdsLabel){try{window.gtag&&window.gtag('event','conversion',{send_to:currentForm.googleAdsId+'/'+currentForm.googleAdsLabel})}catch(e){}}
         // Agendamento dentro do formulário: lead qualificado escolhe o horário aqui mesmo.
         if(result.agenda&&result.agendaToken&&result.leadId){abrirAgenda(result);return}
         if(currentForm&&currentForm.redirectUrl){
-          const dest=currentForm.redirectUrl;
-          if(window.top!==window){try{window.top.location.href=dest}catch(e){}setTimeout(()=>{location.href=dest},600)}
-          else location.href=dest;
+          const dest=currentForm.redirectUrl,espera=(currentForm.metaPixelId||currentForm.googleAdsId)?500:0; // dá tempo do pixel/tag enviar
+          setTimeout(()=>{
+            if(window.top!==window){try{window.top.location.href=dest}catch(e){}setTimeout(()=>{location.href=dest},600)}
+            else location.href=dest;
+          },espera);
           return;
         }
         $('form-area').classList.add('hidden');
