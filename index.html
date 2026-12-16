@@ -2422,7 +2422,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14n</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.15a</span></div>
   </div>
 </aside>
 
@@ -37757,6 +37757,146 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
 .gmf-vazio{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 .gmf-vazio b{display:block;font-size:14px}.gmf-vazio span{font-size:12.5px;color:var(--muted)}
 @media(max-width:760px){.gmf-b{grid-template-columns:minmax(0,1fr)}.gmf-side{border-left:0;border-top:1px solid var(--border,#E8E8EE)}.gmf-novo{grid-template-columns:1fr}}
+</style>
+
+<script id="gx-forms-v2">
+/* ═══ Formulários v2 (05.15a · 16/12/2026) — lista e editor no padrão BRForms.
+   Só reorganiza a tela: a lista é redesenhada e o editor ganha cabeçalho e abas (Campos, Configurações,
+   CRM e qualificação, Tracking, Prévia). Os campos, o salvar, a qualificação e a agenda continuam os mesmos. */
+(function(){
+  'use strict';
+  const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let aba='campos';
+  const naTela=()=>{try{return document.getElementById('page-gerar-leads')?.classList.contains('active')&&(typeof currentSubPage==='undefined'||!currentSubPage||currentSubPage==='gerar-leads-formularios')}catch(e){return false}};
+  function meusForms(){
+    const all=(DB.get('lead_forms')||[]).filter(Boolean);
+    try{if(typeof isSalesManagerView==='function'&&isSalesManagerView())return all}catch(e){return all}
+    const me=String(sessionUser?.id||'');return all.filter(f=>String(f.createdBy||'')===me);
+  }
+  const envios=()=>DB.get('lead_form_submissions')||[];
+  const quando=d=>{if(!d)return '';const t=new Date(d);if(isNaN(t))return '';const dias=Math.floor((Date.now()-t)/864e5);return dias<=0?'hoje':dias===1?'ontem':'há '+dias+' dias'};
+
+  // ── lista ──
+  function lista(){
+    const sh=document.querySelector('#page-gerar-leads .gl-shell');if(!sh||sh.querySelector('.gl-editor'))return;
+    const fs=meusForms().slice().sort((a,b)=>String(b.updatedAt||b.createdAt||'').localeCompare(String(a.updatedAt||a.createdAt||'')));
+    const ss=envios(),ini=new Date();ini.setDate(1);ini.setHours(0,0,0,0);
+    const doMes=ss.filter(s=>new Date(s.createdAt||s.created_at||0)>=ini&&fs.some(f=>f.id===s.formId)).length;
+    const pub=fs.filter(f=>f.active).length;
+    const linha=f=>{const sf=ss.filter(s=>s.formId===f.id);const ult=sf.map(s=>s.createdAt||s.created_at).filter(Boolean).sort().pop();
+      return `<div class="gf-row"><div class="gf-ti"><div class="gf-nm"><button type="button" class="gf-name" onclick="gxlEdit('${E(f.id)}')">${E(f.name||'Formulário')}</button><button type="button" class="gf-ic" title="Renomear" aria-label="Renomear formulário" onclick="gxfRenomear('${E(f.id)}')">✎</button></div>
+        <div class="gf-sl"><button type="button" onclick="gxlOpen('${E(f.id)}')" title="Abrir formulário">/${E(f.slug||'')} <span aria-hidden="true">↗</span></button></div></div>
+        <div class="gf-meta"><span><b>${sf.length}</b> resposta${sf.length===1?'':'s'}</span>${ult?`<span>última ${E(quando(ult))}</span>`:''}<span class="gf-pill ${f.active?'on':''}">${f.active?'Publicado':'Rascunho'}</span><button type="button" class="gf-dots gl-dotbtn" aria-label="Mais opções" onclick="gxlMenu(event,'${E(f.id)}')">⋮</button></div></div>`};
+    sh.innerHTML=`<div class="gf-wrap"><div class="gf-hd"><div><h1>Formulários</h1><small>${fs.length} formulário${fs.length===1?'':'s'} · ${pub} publicado${pub===1?'':'s'} · ${doMes} resposta${doMes===1?'':'s'} este mês</small></div>
+      <div class="gf-acts">${fs.length?'<button type="button" class="gf-b" onclick="gxfClonar(event)">⧉ Clonar formulário</button>':''}<button type="button" class="gf-b p" onclick="gxlNewForm()">+ Novo formulário</button></div></div>
+      ${fs.length?fs.map(linha).join(''):`<div class="gf-vazio"><b>Nenhum formulário ainda</b><span>Crie o primeiro e os leads entram direto no seu funil.</span><button type="button" class="gf-b p" onclick="gxlNewForm()">+ Criar formulário</button></div>`}</div>`;
+  }
+  window.gxfRenomear=function(id){
+    const f=meusForms().find(x=>x.id===id);if(!f)return;
+    const go=v=>{v=String(v||'').trim();if(!v)return;DB.update('lead_forms',id,{name:v,updatedAt:new Date().toISOString()});renderGerarLeads();try{toast('Formulário renomeado','#10B981')}catch(e){}};
+    if(typeof gxPrompt==='function')Promise.resolve(gxPrompt({title:'Renomear formulário',message:'Nome do formulário',valor:f.name||''})).then(v=>{if(v!=null&&v!==false)go(v)});else go(prompt('Nome do formulário',f.name||''));
+  };
+  window.gxfClonar=function(ev){
+    ev.stopPropagation();document.getElementById('gl-action-menu')?.remove();
+    const fs=meusForms();if(!fs.length)return;
+    const m=document.createElement('div');m.id='gl-action-menu';m.className='gl-popmenu';
+    m.innerHTML='<div class="gf-pm-t">Clonar qual formulário?</div>'+fs.map(f=>`<button onclick="gxlDuplicate('${E(f.id)}');gxlCloseMenu()">${E(f.name||'Formulário')}</button>`).join('');
+    document.body.appendChild(m);const r=ev.currentTarget.getBoundingClientRect(),w=230;
+    m.style.minWidth=w+'px';m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+5)+'px';
+  };
+
+  // ── editor em abas ──
+  const ABAS=[['campos','Campos'],['config','Configurações'],['crm','CRM e qualificação'],['track','Tracking'],['previa','Prévia']];
+  function abas(){
+    const ed=document.querySelector('#page-gerar-leads .gl-editor');if(!ed)return;
+    const col=ed.children[0];if(!col)return;
+    if(!col.dataset.gxqOrg)return setTimeout(abas,40); // espera a organização dos blocos
+    if(!ed.dataset.gfTabs){
+      ed.dataset.gfTabs='1';
+      const ps=[...col.children];
+      const ttl=el=>(el.querySelector('h3')?.textContent||'').trim();
+      const marca=(fn,k)=>ps.filter(fn).forEach(el=>el.dataset.gfAba=k);
+      marca(el=>/^Perguntas|Campos do formul/.test(ttl(el)),'campos');
+      marca(el=>/^Identifica|^Apar|^Depois do envio|^Publica/.test(ttl(el)),'config');
+      marca(el=>/^Destino/.test(ttl(el))||el.id==='gxq-wrap'||/Qualifica|Agendamento/.test(ttl(el)),'crm');
+      // Tracking: o Pixel sai de "Aparência e rastreamento" para uma aba própria
+      const ap=ps.find(el=>/^Apar/.test(ttl(el)));
+      const tr=document.createElement('div');tr.className='gl-panel';tr.dataset.gfAba='track';
+      tr.innerHTML='<h3>Pixel da Meta</h3><p>O formulário carrega o pixel sozinho e dispara o evento Lead quando alguém envia os dados.</p><div class="gl-grid"></div>';
+      const px=document.getElementById('gl-pixel')?.closest('.gl-field');if(px){px.classList.add('full');tr.querySelector('.gl-grid').appendChild(px)}
+      const dica=ap?.querySelector(':scope > small');if(dica)tr.appendChild(dica);
+      if(ap){const h=ap.querySelector('h3'),p=ap.querySelector(':scope > p');if(h)h.textContent='Aparência';if(p)p.textContent='Texto e cor do botão de envio. O logo fica em Identificação.'}
+      const ft=col.querySelector(':scope > .gl-footer');
+      col.insertBefore(tr,ft||null);
+      // cabeçalho no padrão BRForms
+      const nome=document.getElementById('gl-name')?.value||'Novo formulário',slug=document.getElementById('gl-slug')?.value||'';
+      const id=(meusForms().find(f=>f.slug===slug&&slug)||{}).id||'';
+      const ativo=document.getElementById('gl-active');
+      const head=document.querySelector('#page-gerar-leads .gl-shell > :first-child');
+      const hd=document.createElement('div');hd.className='gf-edh';
+      hd.innerHTML=`<button type="button" class="gf-back" onclick="gxlCancel()">‹ Formulários</button>
+        <div class="gf-edt"><div><h1 id="gf-nome">${E(nome)}</h1><small>${slug?'/'+E(slug):'link criado ao salvar'}${id?'':' · não salvo'}</small></div>
+        <div class="gf-acts">${id?`<button type="button" class="gf-b" onclick="gxlCopy('${E(id)}')">⧉ Copiar link</button><button type="button" class="gf-b" onclick="gxlOpen('${E(id)}')">◉ Abrir</button>`:''}<button type="button" class="gf-b ${ativo&&ativo.checked?'ok':''}" id="gf-pub" onclick="gxfPub()">${ativo&&ativo.checked?'✓ Publicado':'○ Rascunho'}</button><button type="button" class="gf-b p" onclick="gxlSave()">Salvar</button></div></div>
+        <div class="gf-tabs" role="tablist">${ABAS.map(([k,t])=>`<button type="button" role="tab" data-k="${k}" onclick="gxfAba('${k}')">${t}</button>`).join('')}</div>`;
+      if(head&&head!==ed)head.replaceWith(hd);else ed.parentElement.insertBefore(hd,ed);
+      document.getElementById('gl-name')?.addEventListener('input',e=>{const h=document.getElementById('gf-nome');if(h)h.textContent=e.target.value||'Novo formulário'});
+    }
+    pinta();
+  }
+  function pinta(){
+    const ed=document.querySelector('#page-gerar-leads .gl-editor');if(!ed)return;
+    ed.classList.toggle('gf-so-previa',aba==='previa');
+    [...ed.children[0].children].forEach(el=>{const k=el.dataset.gfAba;if(k)el.style.display=k===aba?'':'none'});
+    const as=ed.querySelector('.gl-preview-wrap');if(as)as.style.display=(aba==='previa'||aba==='campos')?'':'none';
+    document.querySelectorAll('.gf-tabs button').forEach(b=>{const on=b.dataset.k===aba;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+    if(aba==='previa'||aba==='campos'){try{gxlPreview()}catch(e){}}
+  }
+  window.gxfAba=k=>{aba=k;pinta()};
+  window.gxfPub=function(){const a=document.getElementById('gl-active');if(!a)return;a.checked=!a.checked;const b=document.getElementById('gf-pub');if(b){b.textContent=a.checked?'✓ Publicado':'○ Rascunho';b.classList.toggle('ok',a.checked)}try{toast(a.checked?'Vai ficar publicado ao salvar':'Vai virar rascunho ao salvar','#7C3AED')}catch(e){}};
+  // novo/editar começam na aba Campos
+  ['gxlNewForm','gxlEdit'].forEach(n=>{const o=window[n];if(typeof o==='function')window[n]=function(...a){aba='campos';return o.apply(this,a)}});
+  const _r=window.renderGerarLeads;
+  window.renderGerarLeads=function(...a){const r=_r.apply(this,a);try{if(naTela()){if(document.querySelector('#page-gerar-leads .gl-editor'))setTimeout(abas,40);else lista()}}catch(e){console.warn('[forms v2]',e)}return r};
+})();
+</script>
+<style id="gx-forms-v2-css">
+.gf-wrap{max-width:884px;margin:8px auto 0}
+.gf-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.gf-hd h1,.gf-edt h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.gf-hd small,.gf-edt small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.gf-acts{display:flex;gap:8px;flex-wrap:wrap}
+.gf-b{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--card,#fff);color:var(--txt,inherit);border-radius:8px;height:36px;padding:0 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.gf-b:hover{border-color:#C4B5FD}
+.gf-b.p{background:#7C3AED;border-color:#7C3AED;color:#fff}.gf-b.p:hover{background:#6D28D9}
+.gf-b.ok{background:#ECFDF5;border-color:#A7F3D0;color:#047857}
+.gf-row{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--card,#fff);border:1px solid var(--border);border-radius:12px;padding:15px 18px;margin-bottom:10px}
+.gf-row:hover{border-color:#DDD0FB}
+.gf-ti{min-width:0}
+.gf-nm{display:flex;align-items:center;gap:6px}
+.gf-name{border:0;background:none;padding:0;font:inherit;font-size:14.5px;font-weight:600;color:var(--txt,inherit);cursor:pointer;text-align:left}
+.gf-name:hover{color:#7C3AED}
+.gf-ic{border:0;background:none;color:#B5B5C3;cursor:pointer;font-size:13px;padding:2px 4px;border-radius:6px}.gf-ic:hover{color:#7C3AED;background:#F3EEFF}
+.gf-sl button{border:0;background:none;padding:0;margin-top:3px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer}
+.gf-sl button:hover{color:#7C3AED}
+.gf-meta{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.gf-meta b{color:var(--txt,inherit);font-weight:600}
+.gf-pill{background:#F1F5F9;color:#64748B;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 10px}
+.gf-pill.on{background:#EDE5FF;color:#6D28D9}
+.gf-dots{border:0;background:none;width:30px;height:30px;border-radius:8px;color:var(--muted);font-size:18px;cursor:pointer}.gf-dots:hover{background:#F4F4F7}
+.gf-vazio{background:var(--card,#fff);border:1px dashed var(--border);border-radius:12px;padding:34px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.gf-vazio span{color:var(--muted);font-size:13px;margin-bottom:6px}
+.gf-pm-t{font-size:11px;font-weight:700;color:var(--muted);padding:6px 10px;text-transform:uppercase;letter-spacing:.05em}
+.gf-edh{max-width:1320px;margin:0 0 14px}
+.gf-back{border:0;background:none;padding:0;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;margin-bottom:6px}.gf-back:hover{color:#7C3AED}
+.gf-edt{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.gf-tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-top:14px;overflow-x:auto}
+.gf-tabs button{border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);padding:10px 14px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.gf-tabs button.on{color:#7C3AED;border-bottom-color:#7C3AED}
+.gf-tabs button:hover{color:var(--txt,inherit)}
+.gl-editor.gf-so-previa{grid-template-columns:minmax(0,1fr)!important}
+.gl-editor.gf-so-previa > div:first-child{display:none!important}
+.gl-editor.gf-so-previa .gl-preview-wrap{width:100%;max-width:560px;margin:0 auto}
+@media(max-width:720px){.gf-row{flex-direction:column;align-items:flex-start}.gf-meta{flex-wrap:wrap}}
 </style>
 
 </body>
