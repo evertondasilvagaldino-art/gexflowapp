@@ -2422,7 +2422,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.15a</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.15d</span></div>
   </div>
 </aside>
 
@@ -37785,10 +37785,10 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
     const pub=fs.filter(f=>f.active).length;
     const linha=f=>{const sf=ss.filter(s=>s.formId===f.id);const ult=sf.map(s=>s.createdAt||s.created_at).filter(Boolean).sort().pop();
       return `<div class="gf-row"><div class="gf-ti"><div class="gf-nm"><button type="button" class="gf-name" onclick="gxlEdit('${E(f.id)}')">${E(f.name||'Formulário')}</button><button type="button" class="gf-ic" title="Renomear" aria-label="Renomear formulário" onclick="gxfRenomear('${E(f.id)}')">✎</button></div>
-        <div class="gf-sl"><button type="button" onclick="gxlOpen('${E(f.id)}')" title="Abrir formulário">/${E(f.slug||'')} <span aria-hidden="true">↗</span></button></div></div>
+        <div class="gf-sl"><button type="button" onclick="gxlOpen('${E(f.id)}')" title="Abrir formulário">/${E(f.slug||'')} <span aria-hidden="true">↗</span></button><button type="button" class="gf-cp" onclick="gxlCopy('${E(f.id)}')" title="Copiar link">⧉ Copiar link</button></div></div>
         <div class="gf-meta"><span><b>${sf.length}</b> resposta${sf.length===1?'':'s'}</span>${ult?`<span>última ${E(quando(ult))}</span>`:''}<span class="gf-pill ${f.active?'on':''}">${f.active?'Publicado':'Rascunho'}</span><button type="button" class="gf-dots gl-dotbtn" aria-label="Mais opções" onclick="gxlMenu(event,'${E(f.id)}')">⋮</button></div></div>`};
     sh.innerHTML=`<div class="gf-wrap"><div class="gf-hd"><div><h1>Formulários</h1><small>${fs.length} formulário${fs.length===1?'':'s'} · ${pub} publicado${pub===1?'':'s'} · ${doMes} resposta${doMes===1?'':'s'} este mês</small></div>
-      <div class="gf-acts">${fs.length?'<button type="button" class="gf-b" onclick="gxfClonar(event)">⧉ Clonar formulário</button>':''}<button type="button" class="gf-b p" onclick="gxlNewForm()">+ Novo formulário</button></div></div>
+      <div class="gf-acts"><button type="button" class="gf-b p" onclick="gxlNewForm()">+ Novo formulário</button></div></div>
       ${fs.length?fs.map(linha).join(''):`<div class="gf-vazio"><b>Nenhum formulário ainda</b><span>Crie o primeiro e os leads entram direto no seu funil.</span><button type="button" class="gf-b p" onclick="gxlNewForm()">+ Criar formulário</button></div>`}</div>`;
   }
   window.gxfRenomear=function(id){
@@ -37853,6 +37853,23 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
   }
   window.gxfAba=k=>{aba=k;pinta()};
   window.gxfPub=function(){const a=document.getElementById('gl-active');if(!a)return;a.checked=!a.checked;const b=document.getElementById('gf-pub');if(b){b.textContent=a.checked?'✓ Publicado':'○ Rascunho';b.classList.toggle('ok',a.checked)}try{toast(a.checked?'Vai ficar publicado ao salvar':'Vai virar rascunho ao salvar','#7C3AED')}catch(e){}};
+  // "Copiado" animado em verde ao copiar o link (05.15d)
+  let _ultBtn=null;document.addEventListener('pointerdown',e=>{_ultBtn=e.target.closest('button')},true);
+  const _cp=window.gxlCopy;
+  if(typeof _cp==='function')window.gxlCopy=function(id){
+    const b=_ultBtn;const r=_cp.apply(this,arguments);
+    try{
+      if(b&&document.body.contains(b)&&!b.closest('#gl-action-menu')){
+        if(!b.dataset.gfTxt)b.dataset.gfTxt=b.innerHTML;b.classList.add('gf-copiado');b.innerHTML='✓ Copiado';
+        clearTimeout(b._gfT);b._gfT=setTimeout(()=>{b.classList.remove('gf-copiado');b.innerHTML=b.dataset.gfTxt;delete b.dataset.gfTxt},1600);
+      }else{
+        document.getElementById('gf-copiado-pop')?.remove();
+        const t=document.createElement('div');t.id='gf-copiado-pop';t.className='gf-copiado-pop';t.textContent='✓ Link copiado';document.body.appendChild(t);
+        setTimeout(()=>t.remove(),1700);
+      }
+    }catch(e){}
+    return r;
+  };
   // novo/editar começam na aba Campos
   ['gxlNewForm','gxlEdit'].forEach(n=>{const o=window[n];if(typeof o==='function')window[n]=function(...a){aba='campos';return o.apply(this,a)}});
   const _r=window.renderGerarLeads;
@@ -37860,6 +37877,11 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
 })();
 </script>
 <style id="gx-forms-v2-css">
+.gf-copiado{background:#16A34A!important;border-color:#16A34A!important;color:#fff!important;animation:gfPop .35s ease}
+@keyframes gfPop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.gf-copiado-pop{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#16A34A;color:#fff;font-weight:700;font-size:14px;padding:11px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(22,163,74,.35);z-index:3000;animation:gfSobe 1.7s ease forwards}
+@keyframes gfSobe{0%{opacity:0;transform:translate(-50%,14px) scale(.9)}15%{opacity:1;transform:translate(-50%,0) scale(1.04)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px)}}
+@media (prefers-reduced-motion:reduce){.gf-copiado,.gf-copiado-pop{animation:none}}
 .gf-wrap{max-width:884px;margin:8px auto 0}
 .gf-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:20px;flex-wrap:wrap}
 .gf-hd h1,.gf-edt h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
@@ -37878,10 +37900,11 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
 .gf-ic{border:0;background:none;color:#B5B5C3;cursor:pointer;font-size:13px;padding:2px 4px;border-radius:6px}.gf-ic:hover{color:#7C3AED;background:#F3EEFF}
 .gf-sl button{border:0;background:none;padding:0;margin-top:3px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer}
 .gf-sl button:hover{color:#7C3AED}
+.gf-sl{display:flex;align-items:center;gap:10px}.gf-sl .gf-cp{border:1px solid var(--border);border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:600;margin-top:3px;transition:background .2s,color .2s}
 .gf-meta{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12.5px;white-space:nowrap}
 .gf-meta b{color:var(--txt,inherit);font-weight:600}
 .gf-pill{background:#F1F5F9;color:#64748B;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 10px}
-.gf-pill.on{background:#EDE5FF;color:#6D28D9}
+.gf-pill.on{background:#DCFCE7;color:#15803D}
 .gf-dots{border:0;background:none;width:30px;height:30px;border-radius:8px;color:var(--muted);font-size:18px;cursor:pointer}.gf-dots:hover{background:#F4F4F7}
 .gf-vazio{background:var(--card,#fff);border:1px dashed var(--border);border-radius:12px;padding:34px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .gf-vazio span{color:var(--muted);font-size:13px;margin-bottom:6px}
