@@ -2422,7 +2422,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14j</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14l</span></div>
   </div>
 </aside>
 
@@ -4399,6 +4399,21 @@ function gexPurgeDemoSeedForCompany(){
   }catch(e){ console.warn('[GexFlow] limpeza de demo:',e); }
 }
 const GEX_CLOUD_TABLE = 'gex_records';
+// 05.14l: metas são privadas — cada pessoa só lê as próprias; Fundador e Adm Gerente leem todas; o parceiro (dono) lê as da equipe dele.
+// O banco aplica a mesma regra (política gex_records_metas_privado). Aqui só alinha o cache local.
+const GX_METAS_PRIV=['metas','metas_regras','metas_anuais','metas_funil'];
+function gxMetaPrivOk(col,x){
+  try{
+    if(!x)return false;
+    const r=resolveRole(sessionUser?.permissao||sessionUser?.cargo||'');
+    if(r==='Fundador'||r==='Adm Gerente'||r==='Gex Parceiro')return true;
+    const ids=[sessionUser?.id,sessionUser?.supabaseId].filter(Boolean).map(String);
+    if(col==='metas')return ids.includes(String(x.userId||''));
+    if(col==='metas_regras')return !x.userId||ids.includes(String(x.userId));
+    if(col==='metas_funil')return ids.includes(String(x.uid||''))||x.tipo==='cfg'||x.tipo==='mes';
+    return false;
+  }catch(e){return true}
+}
 const GEX_DB_COLLECTIONS = [
   'clientes','projetos','leads','transacoes','squads','membros','conteudos',
   'fornecedores','creators','onboarding','atividades','followups','tarefas_cli','contratos',
@@ -5118,6 +5133,8 @@ async function initGexCloudDataSync(isRetry){
         const recente=Date.now()-10*60*1000;
         local=local.filter(x=>x&&(idsNuvem.has(String(x.id))||(Date.parse(x._updatedAt||x.updatedAt||x.createdAt||0)||0)>recente));
       }
+      // PRIVACIDADE DAS METAS (05.14l): quem não é Fundador/Adm Gerente/dono (parceiro) não guarda metas de outras pessoas no navegador.
+      if(GX_METAS_PRIV.includes(collection))local=local.filter(x=>gxMetaPrivOk(collection,x));
       if(_apagados[collection]&&_apagados[collection].size){const del=_apagados[collection];local=local.filter(x=>!(x&&del.has(String(x.id))))}
       if(collection==='commercial_funnels'&&gexDeletedFunnelIds.size){
         local=local.filter(f=>!(f&&gexDeletedFunnelIds.has(String(f.id))));
@@ -30877,9 +30894,25 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     return +v||0;
   }
   function squadsDoCliente(c){try{return typeof clienteSquads==='function'?clienteSquads(c):[c.squad].filter(Boolean)}catch(e){return [c.squad].filter(Boolean)}}
-  function carteira(squads,m){
+  // 05.14k: a carteira da comissão é a do RESPONSÁVEL da meta (clientes em que a pessoa está como responsável),
+  // não mais por squad — assim cada pessoa tem a própria base e pode ter um % individual (regra da pessoa).
+  function idsClientesDe(userIdM,userNome,userEmail){
+    return memo('cliresp_'+userIdM,()=>{
+      const u=pessoa(userIdM)||{id:userIdM,nome:userNome,email:userEmail};
+      const keys=[...chavesDe(u),norm(userIdM),norm(userEmail),norm(userNome)].filter(Boolean);
+      const ids=new Set();
+      try{(DB.get('op_tarefas')||[]).forEach(t=>{if(t&&t.clienteId&&!t.arquivada&&respBate(t,keys))ids.add(String(t.clienteId))})}catch(e){}
+      try{(DB.get('clientes')||[]).forEach(c=>{if(c&&(c.contaResponsaveis||[]).length&&respBate({resp:c.contaResponsaveis},keys))ids.add(String(c.id))})}catch(e){}
+      return ids;
+    });
+  }
+  function carteiraPessoa(m){
+    if(!m||!m.userId)return {total:0,clientes:[]};
+    return carteira(null,m,idsClientesDe(m.userId,m.userNome,m.userEmail));
+  }
+  function carteira(squads,m,ids){
     const fim=m?periodo(m).fim:fimMes(mesAtual());
-    const key='cart_'+(squads||[]).slice().sort().join('|')+'_'+fim;
+    const key='cart_'+(ids?'u'+(m&&m.userId):(squads||[]).slice().sort().join('|'))+'_'+fim;
     return memo(key,()=>{
       const filtro=(squads||[]).map(norm).filter(Boolean);
       const lista=(DB.get('clientes')||[]).filter(c=>{
@@ -30890,6 +30923,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
         else if((st==='Inativo'||st==='Pediu para sair')&&/^\d{4}-\d{2}-\d{2}/.test(String(c.saidaEm||'')))naCarteira=String(c.saidaEm).slice(0,10)>fim;
         else if(st==='Pediu para sair')naCarteira=true; // ainda pagando, sem data de saída
         if(!naCarteira)return false;
+        if(ids)return ids.has(String(c.id));
         if(!filtro.length)return true;
         return squadsDoCliente(c).map(norm).some(x=>filtro.includes(x));
       }).map(c=>({id:c.id,nome:c.nome||'Cliente',valor:valorMensal(c),squads:squadsDoCliente(c),saindo:c.status==='Pediu para sair'}));
@@ -30900,7 +30934,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
   function comissao(r,realizado,pct,un,m,vendas){
     if(!r)return {valor:0,txt:'Sem regra de comissão'};
     if(r.tipo==='carteira'){
-      const cart=carteira(r.squads,m);
+      const cart=carteiraPessoa(m);
       const fs=(r.cfaixas||[]).filter(f=>+f.min>0).slice().sort((a,b)=>b.min-a.min);
       const f=fs.find(f=>pct>=+f.min);
       const nCli=cart.clientes.length,cli=`${nCli} cliente${nCli!==1?'s':''}`;
@@ -31027,20 +31061,20 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
       </div>
       <div class="mt-bar">
         <div class="mt-seg" role="tablist">
-          <button class="${!S.area?'on':''}" onclick="mtArea('')">${g?'Todas':'Ranking geral'}</button>
+          <button class="${!S.area?'on':''}" onclick="mtArea('')">${g?'Todas':'Minhas metas'}</button>
           ${Object.entries(AREAS).filter(([k])=>areasVisiveis().includes(k)).map(([k,a])=>`<button class="${S.area===k?'on':''}" onclick="mtArea('${k}')"><span class="dot" style="background:${a.cor}"></span>${escHtml(a.nome)}</button>`).join('')}
         </div>
         ${g&&!metas().some(m=>m.mes===S.mes)?`<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${metas().some(m=>m.mes===mesShift(S.mes,-1))?`<button class="mt-btn sm" onclick="mtCopiar(-1)">Copiar metas de ${E(mesLabel(mesShift(S.mes,-1)).split(' ')[0])}</button>`:''}${metas().some(m=>m.mes===mesShift(S.mes,1))?`<button class="mt-btn sm" onclick="mtCopiar(1)">Copiar metas de ${E(mesLabel(mesShift(S.mes,1)).split(' ')[0])}</button>`:''}</span>`:''}
       </div>
       ${S.area==='comercial'&&typeof window.gxMfComercialHtml==='function'?window.gxMfComercialHtml(S.mes):kpis(cs,rk,g)+(cs.length?(()=>{try{return mtPainelExtra(cs,g)}catch(e){console.warn(e);return ''}})():'')}
-      <div class="mt-grid">
+      <div class="mt-grid"${g?'':' style="grid-template-columns:minmax(0,1fr)"'}>
         <div class="mt-card">
           <div class="mt-card-h"><h3>${g?'Metas da equipe':'Minhas metas'}</h3><small>${cs.length} meta${cs.length!==1?'s':''}</small></div>
           ${cs.length?`<div class="mt-tbl-wrap"><table class="mt-tbl"><thead><tr><th>Indicador</th>${g?'<th>Responsável</th>':''}<th>Progresso da meta</th><th class="num">Comissão</th><th>Eficiência</th><th>Status</th></tr></thead><tbody>
             ${cs.sort((a,b)=>String(a.m.userNome).localeCompare(String(b.m.userNome))||b.c.pct-a.c.pct).map(({m,c})=>linha(m,c,g)).join('')}
           </tbody></table></div>`:`<div class="mt-empty"><b>${g?'Nenhuma meta neste mês':'Você ainda não tem meta neste mês'}</b>${g?'Crie as metas da equipe em “+ Nova meta”. Você pode criar a mesma meta para várias pessoas de uma vez.':'Quando o gestor lançar sua meta, ela aparece aqui com a barra de progresso e a comissão.'}</div>`}
         </div>
-        ${rankHtml(rk)}
+        ${g?rankHtml(rk):''}
       </div>
     </div>`;
   });
@@ -31083,7 +31117,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     return `<div class="gx-kpis">
       <div class="gx-kpi hero"><div class="gx-kpi-l">${ic('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>')}Minha meta</div><div class="gx-kpi-v">${Math.round(pct)}%</div><div class="gx-kpi-s">Esperado até hoje: ${Math.round(ritmoEsperado(S.mes))}%</div></div>
       <div class="gx-kpi"><div class="gx-kpi-l">${ic('<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>')}Minha comissão</div><div class="gx-kpi-v" style="color:#047857">${BRL(tot)}</div><div class="gx-kpi-s">Atualiza conforme você produz</div></div>
-      <div class="gx-kpi"><div class="gx-kpi-l">${ic('<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/>')}Minha posição</div><div class="gx-kpi-v">${pos?pos+'º':'—'}</div><div class="gx-kpi-s">de ${rk.length} no ranking</div></div>
+      <div class="gx-kpi"><div class="gx-kpi-l">${ic('<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/>')}Metas batidas</div><div class="gx-kpi-v">${meus.filter(x=>x.c.pct>=100).length} de ${meus.length}</div><div class="gx-kpi-s">${E(mesLabel(S.mes))}</div></div>
       <div class="gx-kpi"><div class="gx-kpi-l">${ic('<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>')}Eficiência</div><div class="gx-kpi-v">${ef}</div><div class="gx-kpi-s"><span class="mt-selo ${selo(ef).k}">${selo(ef).i} ${selo(ef).n}</span></div></div>
     </div>`;
   }
@@ -31164,9 +31198,9 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
         <td class="c">${p.val?(pode&&!fech?`<button type="button" class="trf-v ok" data-k="val-${cli.id}" onclick="mtTrfVal('${m.id}','${cli.id}',false)" title="Clique para desfazer e editar">Validado</button>`:'<span class="trf-v ok">Validado</span>'):(pode&&!fech?`<button type="button" class="trf-v pri" data-k="val-${cli.id}" onclick="mtTrfVal('${m.id}','${cli.id}',true)">Validar</button>`:'<span class="trf-v">Pendente</span>')}</td></tr>`}).join('');
     const pend=cs.filter(cli=>!pontosCli(m,cli).val).length;
     const sqsTrf=(DB.get('squads')||[]).filter(q=>q&&(q.tipo==='trafego'||/tr[aá]fego/i.test(q.nome||''))).map(q=>q.nome);
-    const regra=regraDe(m),cart=carteira(regra&&regra.tipo==='carteira'&&(regra.squads||[]).length?regra.squads:sqsTrf,m);
+    const regra=regraDe(m),cart=carteiraPessoa(m);
     const fatMes=cs.reduce((a,cli)=>{const p=pontosCli(m,cli);return a+(p.fm||0)},0),comFat=cs.filter(cli=>pontosCli(m,cli).fm!=null).length;
-    return `<div class="trf-res">${g?`<div><span>Carteira do squad de Tráfego</span><b>${moedaFmt(cart.total)}<small>/mês</small></b><small>${cart.clientes.length} cliente${cart.clientes.length!==1?'s':''} ativo${cart.clientes.length!==1?'s':''} no squad · visível só para Fundador e Adm</small></div>`:''}
+    return `<div class="trf-res">${g?`<div><span>Carteira do responsável</span><b>${moedaFmt(cart.total)}<small>/mês</small></b><small>${cart.clientes.length} cliente${cart.clientes.length!==1?'s':''} ativo${cart.clientes.length!==1?'s':''} na carteira da pessoa · visível só para Fundador e Adm</small></div>`:''}
         <div><span>Faturamento dos clientes no mês</span><b>${moedaFmt(fatMes)}</b><small>${comFat?`lançado em ${comFat} de ${cs.length}`:'nenhum lançado ainda (opcional)'}</small></div></div>
       <div class="mt-sec"><h4>Carteira do mês (${cs.length} cliente${cs.length!==1?'s':''} · meta ${cs.length*2} pontos)</h4>
       <div class="trf-w"><table class="trf"><thead><tr><th>Cliente</th><th>Vendeu?</th><th>Fatur. anterior <span class="trf-op">opcional</span></th><th>Fatur. do mês <span class="trf-op">opcional</span></th><th>Cresceu?</th><th>Relacion.</th><th>Pontos</th><th>Validação</th></tr></thead><tbody>${linhas}</tbody></table></div>
@@ -31342,10 +31376,10 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
   };
   function carteiraDetalhe(m,c){
     const r=regras().find(x=>x.id===c.regraId);
-    const cart=c.fechado?null:carteira(r?.squads,m);
+    const cart=c.fechado?null:carteiraPessoa(m);
     const lista=cart?cart.clientes:[];
     return `<div class="mt-sec"><h4>Carteira — base da comissão</h4><div class="mt-chk">
-      <div class="mt-chk-h"><span>${BRL(c.carteiraBase||0)}/mês · ${c.carteiraN||0} cliente${(c.carteiraN||0)!==1?'s':''}${r?.squads?.length?` · ${E(r.squads.join(', '))}`:' · todas as squads'}</span><span style="font-weight:600;color:var(--mt-mu)">${c.fechado?'congelado no fechamento':'atualiza quando entra/sai cliente'}</span></div>
+      <div class="mt-chk-h"><span>${BRL(c.carteiraBase||0)}/mês · ${c.carteiraN||0} cliente${(c.carteiraN||0)!==1?'s':''}${' · clientes de '+E(m.userNome||'responsável')}</span><span style="font-weight:600;color:var(--mt-mu)">${c.fechado?'congelado no fechamento':'atualiza quando entra/sai cliente'}</span></div>
       ${lista.slice(0,300).map((cl,ix)=>(ix===8?`<details class="mt-more"><summary>Ver todos os ${lista.length}</summary>`:'')+`<div class="mt-it"><span class="t">${E(cl.nome)}${cl.saindo?' <span class="by" style="color:#B45309">· pediu para sair</span>':''}${cl.squads.length?` <span class="by">· ${E(cl.squads.join(', '))}</span>`:''}</span><span class="q">${BRL(cl.valor)}</span></div>`).join('')+(lista.length>8?'</details>':'')}
     </div></div>`;
   }
@@ -31544,12 +31578,11 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     const tipos=[...(r.area!=='comercial'?[['carteira','% da carteira (MRR)']]:[]),['faixas','Por faixa de meta'],['percentual','% sobre o valor'],['unidade','Valor por unidade']];
     let corpo='';
     if(r.tipo==='carteira'){
-      const todas=(DB.get('squads')||[]).map(q=>q.nome).filter(Boolean);
-      const sel=r.squads||[];
-      const cart=carteira(sel,null);
+      const _pu=r.userId?pessoa(r.userId):null;
+      const cart=_pu?carteiraPessoa({userId:r.userId,userNome:_pu.nome,userEmail:_pu.email,mes:S.mes}):null;
       corpo=`<div class="mt-fld"><span>Carteira considerada</span>
-          <div class="mt-people">${[`<label class="${!sel.length?'on':''}"><input type="checkbox" ${!sel.length?'checked':''} onchange="mtRg('${r.id}','squadsTodas')">Todas as squads</label>`].concat(todas.map((q,qi)=>`<label class="${sel.includes(q)?'on':''}"><input type="checkbox" ${sel.includes(q)?'checked':''} onchange="mtRg('${r.id}','squad',${qi})">${E(q)}</label>`)).join('')}</div>
-          <small>Hoje: <b style="color:#047857">${BRL(cart.total)}/mês</b> em ${cart.clientes.length} cliente${cart.clientes.length!==1?'s':''} ativo${cart.clientes.length!==1?'s':''}. Valor mensal = contratos vigentes do cliente (o mesmo MRR do setor de Contratos); sem contrato, LTV ÷ período. Cliente que sai deixa de contar na hora.</small></div>
+          <div class="mt-note" style="margin:0">Só os clientes em que ${_pu?'<b>'+E(_pu.nome)+'</b>':'a pessoa da meta'} está como <b>responsável</b> (Gestão de entregas). Não usa squad.${r.userId?'':' Para um percentual diferente para alguém, use “Regra diferente para uma pessoa” abaixo.'}</div>
+          <small>${cart?`Hoje: <b style="color:#047857">${BRL(cart.total)}/mês</b> em ${cart.clientes.length} cliente${cart.clientes.length!==1?'s':''} ativo${cart.clientes.length!==1?'s':''}. `:'A base muda para cada pessoa. '}Valor mensal = contratos vigentes do cliente (o mesmo MRR do setor de Contratos); sem contrato, LTV ÷ período. Cliente que sai deixa de contar na hora.</small></div>
         <div class="mt-tiers">${(r.cfaixas||[]).map((f,i)=>`<div class="mt-tier" style="grid-template-columns:auto 84px auto 90px auto 30px"><span>Bateu</span><input class="mt-in" type="number" min="0" step="1" value="${E(f.min)}" oninput="mtRgIn('${r.id}','cfaixa',${i},'min',this.value)" aria-label="% da meta"><span>% da meta → ganha</span><input class="mt-in" type="number" min="0" step="0.01" value="${E(f.pct)}" oninput="mtRgIn('${r.id}','cfaixa',${i},'pct',this.value)" aria-label="% da carteira"><span>% da carteira</span><button style="border:0;background:none;cursor:pointer;color:var(--mt-mu)" onclick="mtRg('${r.id}','cfaixaDel',${i})" aria-label="Remover faixa">✕</button></div>`).join('')}
         <button class="mt-btn sm" style="align-self:flex-start" onclick="mtRg('${r.id}','cfaixaAdd')">+ Faixa</button></div>
         <label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;cursor:pointer;margin-top:4px"><input type="checkbox" ${r.proporcional!==false?'checked':''} onchange="mtRgIn('${r.id}','proporcional',0,0,this.checked)" style="width:17px;height:17px;margin-top:1px;accent-color:#7C3AED"><span><b style="display:block">Comissão cresce conforme a entrega</b><span style="color:var(--mt-mu)">Ligado: com 50% da meta já mostra metade da comissão, e chega ao valor cheio ao bater a faixa. Desligado: só ganha ao bater a faixa.</span></span></label>
