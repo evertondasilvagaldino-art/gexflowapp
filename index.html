@@ -2422,7 +2422,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.15e</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.15f</span></div>
   </div>
 </aside>
 
@@ -37810,6 +37810,7 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
   const ABAS=[['campos','Campos'],['config','Configurações'],['crm','CRM e qualificação'],['track','Tracking'],['previa','Prévia']];
   function abas(){
     const ed=document.querySelector('#page-gerar-leads .gl-editor');if(!ed)return;
+    ed.closest('.gl-shell')?.classList.add('gf-ed');
     const col=ed.children[0];if(!col)return;
     if(!col.dataset.gxqOrg)return setTimeout(abas,40); // espera a organização dos blocos
     if(!ed.dataset.gfTabs){
@@ -37847,6 +37848,7 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
   function pinta(){
     const ed=document.querySelector('#page-gerar-leads .gl-editor');if(!ed)return;
     ed.classList.toggle('gf-so-previa',aba==='previa');
+    ed.classList.toggle('gf-uma',aba!=='previa'&&aba!=='campos');
     [...ed.children[0].children].forEach(el=>{const k=el.dataset.gfAba;if(k)el.style.display=k===aba?'':'none'});
     const as=ed.querySelector('.gl-preview-wrap');if(as)as.style.display=(aba==='previa'||aba==='campos')?'':'none';
     document.querySelectorAll('.gf-tabs button').forEach(b=>{const on=b.dataset.k===aba;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
@@ -37878,6 +37880,30 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
 })();
 </script>
 <style id="gx-forms-v2-css">
+/* 05.15f: editor de formulários polido */
+.gf-ed,.gf-ed *{letter-spacing:normal}
+.gf-ed .gl-editor{max-width:1180px;gap:20px}
+.gf-ed .gl-editor > div:first-child{display:flex;flex-direction:column;gap:14px}
+.gf-ed .gl-panel{margin:0!important;border:1px solid var(--border);border-radius:14px;padding:22px 24px!important;box-shadow:none}
+.gf-ed .gl-panel h3{font-size:16px!important;font-weight:700!important;margin:0 0 4px!important;color:var(--txt)}
+.gf-ed .gl-panel > p,.gf-ed .gl-builder-head p{font-size:13px!important;line-height:1.5;color:var(--muted)!important;margin:0 0 18px!important;max-width:70ch}
+.gf-ed .gl-grid{gap:16px 18px!important}
+.gf-ed .gl-field > span,.gf-ed label > span:first-child{font-size:13px!important;font-weight:600!important;color:var(--txt)!important;margin-bottom:6px!important;text-transform:none!important}
+.gf-ed .gl-input,.gf-ed .gl-select,.gf-ed input.gl-input,.gf-ed select{height:42px!important;border-radius:9px!important;font-size:14px!important;padding:0 12px!important;border:1px solid var(--border)!important;background:var(--card,#fff)!important;box-shadow:none!important}
+.gf-ed .gl-textarea,.gf-ed textarea{min-height:96px;border-radius:9px!important;font-size:14px!important;padding:10px 12px!important;border:1px solid var(--border)!important;font-family:inherit!important;line-height:1.5}
+.gf-ed .gl-input:focus,.gf-ed .gl-select:focus,.gf-ed textarea:focus,.gf-ed select:focus{border-color:#7C3AED!important;box-shadow:0 0 0 3px rgba(124,58,237,.14)!important;outline:none}
+.gf-ed .gl-toggle-line{padding:14px 0!important;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.gf-ed .gl-toggle-line > span{font-size:14px!important;font-weight:600!important;color:var(--txt)}
+.gf-ed small{font-size:12px!important;line-height:1.5;color:var(--muted)!important}
+.gf-ed .gl-btn{height:38px;border-radius:9px;font-size:13px;font-weight:600}
+.gf-ed .gl-footer{position:sticky;bottom:0;z-index:6;margin:4px 0 0!important;padding:12px 0!important;display:flex;justify-content:flex-end;gap:10px;background:linear-gradient(to top,var(--bg,#F5F5F8) 70%,rgba(245,245,248,0));border:0}
+.gf-ed .gl-footer .gl-btn{height:42px;padding:0 20px;margin:0}
+.gf-ed .gl-preview-label{font-size:11px;letter-spacing:.08em!important}
+.gf-ed .gl-fields{gap:10px}
+.gf-ed .gf-edh{max-width:1180px}
+.gf-ed .gl-editor.gf-uma{grid-template-columns:minmax(0,860px)!important}
+.gf-ed .gl-switch input:checked + i{background:#7C3AED!important}
+.gf-ed .gl-editor > div:first-child{padding-bottom:4px}
 .gf-copiado{background:#16A34A!important;border-color:#16A34A!important;color:#fff!important;animation:gfPop .35s ease}
 @keyframes gfPop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 .gf-copiado-pop{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#16A34A;color:#fff;font-weight:700;font-size:14px;padding:11px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(22,163,74,.35);z-index:3000;animation:gfSobe 1.7s ease forwards}
@@ -37923,5 +37949,15 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
 @media(max-width:720px){.gf-row{flex-direction:column;align-items:flex-start}.gf-meta{flex-wrap:wrap}}
 </style>
 
+<script id="gx-ann-inicio">
+/* 05.15f: a faixa "Próximos feriados" aparece só no Início */
+(function(){
+  function sync(){const bar=document.getElementById('ann-bar');if(!bar)return;const a=document.querySelector('.page.active')?.id||'page-inicio';bar.classList.toggle('gx-ann-off',a!=='page-inicio')}
+  const st=document.createElement('style');st.textContent='.ann-bar.gx-ann-off{display:none!important}';document.head.appendChild(st);
+  const mo=new MutationObserver(()=>sync());
+  function liga(){document.querySelectorAll('.page').forEach(pg=>mo.observe(pg,{attributes:true,attributeFilter:['class']}));sync()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga();
+})();
+</script>
 </body>
 </html>
