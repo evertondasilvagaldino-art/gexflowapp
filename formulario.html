@@ -2,59 +2,97 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
   <title>Formulário | GEX Flow</title>
   <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:42px 16px;background:linear-gradient(145deg,#eef2ff,#f8fafc);font-family:Inter,Arial,sans-serif;color:#0f172a}.card{--cor:#4f46e5;width:100%;max-width:620px;margin:auto;padding:32px;background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 24px 70px #1e293b1f}.brand{text-align:center;color:#4f46e5;font-size:12px;font-weight:900;letter-spacing:.12em;margin-bottom:22px}.logo-img{display:block;max-height:52px;max-width:220px;margin:0 auto 20px}h1{text-align:center;font-size:28px;margin:0}.description{text-align:center;color:#64748b;font-size:14px;line-height:1.55;margin:9px 0 26px}.field{display:block;margin-bottom:15px}.field span{display:block;margin-bottom:6px;color:#475569;font-size:12px;font-weight:800}input,select,textarea{width:100%;height:46px;padding:0 13px;border:1px solid #dbe2ea;border-radius:10px;outline:none;background:#f8fafc;color:#0f172a;font-size:14px}textarea{height:90px;padding-top:12px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:#6366f1;background:#fff;box-shadow:0 0 0 3px #6366f119}button{width:100%;height:48px;border:0;border-radius:11px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-size:14px;font-weight:900;cursor:pointer}button:disabled{opacity:.65;cursor:wait}.hidden{display:none!important}.hp{position:absolute;left:-10000px;opacity:0}.state{text-align:center;padding:30px 10px}.state-icon{width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;background:#eef2ff;color:#4f46e5;font-size:27px;font-weight:900}.state.error .state-icon{background:#fee2e2;color:#dc2626}.state.success .state-icon{background:#dcfce7;color:#059669}.state h2{margin:0 0 8px}.state p{margin:0;color:#64748b;line-height:1.55}.loader{width:34px;height:34px;margin:0 auto 15px;border:3px solid #e2e8f0;border-top-color:#4f46e5;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:600px){body{padding:18px 10px}.card{padding:24px 18px}h1{font-size:23px}}
-    /* Modo Quiz: barra de progresso (sem números) + uma pergunta por vez */
-    .progress{height:8px;background:#eef2ff;border-radius:99px;overflow:hidden;margin-bottom:8px}
-    .progress-bar{height:100%;width:0%;background:var(--cor);border-radius:99px;transition:width .45s cubic-bezier(.22,1,.36,1)}
-    .quiz-msg{min-height:18px;margin-bottom:18px;text-align:center;font-size:13px;font-weight:800;color:var(--cor);opacity:0;transform:translateY(-3px);transition:opacity .3s,transform .3s}
-    .quiz-msg.on{opacity:1;transform:none}
-    .quiz-step{display:none;flex-direction:column}
+    /* Página pública do formulário — padrão BRForms (16/12/2026): coluna de 632 px, uma pergunta por tela,
+       pergunta 24 px, resposta sobre linha, opções em caixas de 8 px, botões Anterior / Próximo embaixo. */
+    :root{--cor:#4f46e5;--ink:#1a202c;--mu:#4a5568;--linha:#cbd5e0;--suave:#e2e8f0}
+    *{box-sizing:border-box}
+    html,body{margin:0;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+    .card{width:100%;max-width:664px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:28px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+    .brand{text-align:center;color:var(--cor);font-size:13px;font-weight:800;letter-spacing:.12em;margin:0 0 22px}
+    .logo-img{display:block;max-height:64px;max-width:240px;margin:0 auto 24px;object-fit:contain}
+    .hidden{display:none!important}
+    .hp{position:absolute;left:-10000px;opacity:0}
+    /* estados */
+    .state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 10px}
+    .state-icon{width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--cor) 12%,#fff);color:var(--cor);font-size:27px;font-weight:800}
+    .state.error .state-icon{background:#fee2e2;color:#dc2626}
+    .state.success .state-icon{background:#dcfce7;color:#059669}
+    .state h2{margin:0 0 8px;font-size:24px;font-weight:600}
+    .state p{margin:0;color:var(--mu);font-size:16px;max-width:52ch}
+    .loader{width:34px;height:34px;margin:0 auto 15px;border:3px solid var(--suave);border-top-color:var(--cor);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    /* área do formulário */
+    #form-area{flex:1;display:flex;flex-direction:column}
+    #lead-form{flex:1;display:flex;flex-direction:column}
+    .progress{height:6px;background:var(--suave);border-radius:3px;overflow:hidden;margin-bottom:28px}
+    .progress-bar{height:100%;width:0%;background:var(--cor);border-radius:3px;transition:width .3s}
+    .intro{margin-bottom:26px}
+    .intro h1{margin:0 0 8px;font-size:26px;line-height:1.25;font-weight:700;text-wrap:balance}
+    .intro .description{margin:0;color:var(--mu);font-size:16px;white-space:pre-line}
+    #fields{display:flex;flex-direction:column;gap:22px}
+    .field{display:block}
+    .field-label{display:block;font-weight:600;font-size:17px;margin-bottom:8px}
+    .field-label .req{color:#e53e3e}
+    input,select,textarea{width:100%;font:inherit;color:var(--ink);outline:none}
+    input,select,textarea{height:46px;padding:0 13px;border:1.5px solid var(--linha);border-radius:8px;background:#fff;font-size:16px}
+    textarea{height:110px;padding:12px 13px;resize:vertical}
+    input:focus,select:focus,textarea:focus{border-color:var(--cor);box-shadow:0 0 0 3px color-mix(in srgb,var(--cor) 18%,transparent)}
+    /* opções (lista de opções) em caixas */
+    .opts{display:flex;flex-direction:column;gap:10px}
+    .opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--linha);border-radius:8px;padding:12px 14px;cursor:pointer;font-size:16px;transition:border-color .15s,background .15s}
+    .opt input{width:18px;height:18px;flex:none;margin:0;padding:0;accent-color:var(--cor);box-shadow:none}
+    .opt:hover{border-color:color-mix(in srgb,var(--cor) 55%,var(--linha))}
+    .opt:has(input:checked){border-color:var(--cor);background:color-mix(in srgb,var(--cor) 7%,#fff)}
+    .opt:has(input:focus-visible){outline:2px solid var(--cor);outline-offset:2px}
+    /* modo uma pergunta por tela */
+    .quiz #fields{flex:1;display:flex;flex-direction:column;gap:0}
+    .quiz-step{display:none;flex:1;flex-direction:column;justify-content:center;padding-bottom:8vh;animation:entra .25s ease}
     .quiz-step.active{display:flex}
-    .quiz-nav{display:flex;gap:10px;margin-top:2px;margin-bottom:15px}
-    .quiz-nav button{margin:0}
-    #quiz-back{flex:0 0 auto;background:#f1f5f9;color:#475569;width:auto;padding:0 18px;box-shadow:none}
-    #quiz-next{flex:1}
-    .send-error{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fee2e2;color:#b91c1c;font-size:13px;font-weight:600;text-align:center}
-    @media (prefers-reduced-motion:reduce){.progress-bar,.quiz-msg{transition:none}}
-    /* Mobile: textos e campos maiores, fáceis de ler e de tocar (16px+ nos campos evita o zoom automático do iPhone) */
-    @media(max-width:600px){
-      body{padding:14px 12px 28px}
-      .card{padding:26px 20px;border-radius:20px}
-      .logo-img{max-height:60px;max-width:240px;margin-bottom:22px}
-      .brand{font-size:14px}
-      .progress{height:9px;margin-bottom:10px}
-      .quiz-msg{font-size:15px;margin-bottom:22px}
-      h1{font-size:28px;line-height:1.2;text-wrap:balance}
-      .description{font-size:16.5px;line-height:1.5;margin:12px 0 28px}
-      .field{margin-bottom:20px}
-      .field span{font-size:18px;line-height:1.35;font-weight:700;color:#1e293b;margin-bottom:12px}
-      input,select,textarea{height:56px;font-size:17px;padding:0 16px;border-radius:12px;-webkit-appearance:none;appearance:none}
-      select,select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:42px}
-      textarea{height:120px;padding-top:14px}
-      button{height:58px;font-size:17px;border-radius:13px;touch-action:manipulation}
-      .quiz-nav{gap:12px;margin-bottom:18px}
-      #quiz-back{padding:0 22px}
-      .state h2{font-size:24px}.state p{font-size:16.5px}
-    }
-    /* Agendamento dentro do formulário (02/12/2026) */
-    .ag h2{margin:0 0 6px;font-size:21px}.ag .sub{margin:0 0 16px;color:#475569;font-size:14px}
+    @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .quiz .field-label{font-size:24px;line-height:30px;margin-bottom:14px}
+    .quiz input:not([type=radio]),.quiz textarea{border:0;border-bottom:1.25px solid rgba(26,32,44,.28);border-radius:0;padding:10px 2px;font-size:20px;height:auto;background:transparent;box-shadow:none}
+    .quiz input:not([type=radio]):focus,.quiz textarea:focus{border-bottom-color:var(--cor);box-shadow:0 1px 0 0 var(--cor)}
+    .quiz textarea{min-height:90px}
+    .quiz .intro{margin-bottom:22px}
+    /* botões */
+    .nav{display:flex;gap:10px;margin-top:24px}
+    .btn{height:48px;border:0;border-radius:8px;padding:0 18px;font:inherit;font-size:16.8px;font-weight:700;cursor:pointer}
+    .btn-back{background:var(--suave);color:#2d3748;flex:0 0 auto}
+    .btn-main{flex:1;background:var(--cor);color:#fff}
+    .btn:disabled{opacity:.65;cursor:wait}
+    .btn:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
+    .send-error{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:#fee2e2;color:#b91c1c;font-size:14px;font-weight:600;text-align:center}
+    .step-error{margin:10px 0 0;color:#c53030;font-size:14px}
+    .powered{text-align:center;color:#a0aec0;font-size:11.5px;margin-top:14px}
+    /* agenda (02/12/2026) */
+    .ag{flex:1;display:flex;flex-direction:column;justify-content:center}
+    .ag h2{margin:0 0 6px;font-size:24px;font-weight:600}.ag .sub{margin:0 0 18px;color:var(--mu);font-size:15px}
     .ag-dias{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:thin}
-    .ag-dia{flex:0 0 auto;width:auto!important;height:auto!important;min-width:74px;margin:0!important;padding:9px 10px;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;cursor:pointer;text-align:center;font:inherit;color:#0f172a}
-    .ag-dia small{display:block;font-size:11px;color:#64748b;text-transform:capitalize}.ag-dia b{font-size:15px}
-    .ag-dia.on{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 10%,#fff)}
+    .ag-dia{flex:0 0 auto;min-width:74px;padding:9px 10px;border:1.5px solid var(--linha);border-radius:8px;background:#fff;cursor:pointer;text-align:center;font:inherit;color:var(--ink)}
+    .ag-dia small{display:block;font-size:11px;color:var(--mu);text-transform:capitalize}.ag-dia b{font-size:15px}
+    .ag-dia.on{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 8%,#fff)}
     .ag-horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-bottom:16px}
-    .ag-hora{width:100%!important;height:auto!important;margin:0!important;padding:10px 6px;border:1.5px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer;font:600 14px Inter,Arial,sans-serif;color:#0f172a}
+    .ag-hora{width:100%;padding:10px 6px;border:1.5px solid var(--linha);border-radius:8px;background:#fff;cursor:pointer;font-family:inherit;font-weight:600;font-size:15px;color:var(--ink)}
     .ag-hora.on{border-color:var(--cor);background:var(--cor);color:#fff}
     .ag-hora:focus-visible,.ag-dia:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
-    .ag-ok{width:100%;height:48px;border:0;border-radius:12px;background:var(--cor);color:#fff;font:700 15px Inter,Arial,sans-serif;cursor:pointer}
+    .ag-ok{width:100%;height:48px;border:0;border-radius:8px;background:var(--cor);color:#fff;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}
     .ag-ok:disabled{opacity:.45;cursor:not-allowed}
-    .ag-pular{display:block;margin:12px auto 0;background:none;border:0;color:#64748b;font:13px Inter,Arial,sans-serif;text-decoration:underline;cursor:pointer}
-    .ag-msg{margin:10px 0 0;font-size:13.5px;color:#b91c1c}.ag-vazio{color:#475569;font-size:14px}
-    .ag-meet{display:inline-block;margin-top:12px;padding:10px 16px;border-radius:10px;background:var(--cor);color:#fff;text-decoration:none;font-weight:700}
+    .ag-pular{display:block;margin:14px auto 0;background:none;border:0;color:var(--mu);font-family:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+    .ag-msg{margin:10px 0 0;font-size:14px;color:#b91c1c}
+    .ag-meet{display:inline-block;margin-top:14px;padding:11px 18px;border-radius:8px;background:var(--cor);color:#fff;text-decoration:none;font-weight:700}
+    @media(max-width:600px){
+      .card{padding-top:20px}
+      .intro h1{font-size:24px}
+      .quiz .field-label{font-size:22px;line-height:28px}
+      .quiz input:not([type=radio]),.quiz textarea{font-size:19px}
+      input,select,textarea{font-size:17px}
+      .btn{height:52px;touch-action:manipulation}
+    }
+    @media (prefers-reduced-motion:reduce){.progress-bar,.opt{transition:none}.quiz-step{animation:none}}
   </style>
 </head>
 <body>
@@ -74,45 +112,49 @@
     </section>
     <section id="form-area" class="hidden">
       <div id="progress" class="progress hidden" role="progressbar" aria-label="Progresso do formulário" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-bar" class="progress-bar"></div></div>
-      <div id="quiz-msg" class="quiz-msg hidden" aria-live="polite"></div>
-      <h1 id="form-title"></h1>
-      <div id="form-description" class="description"></div>
-      <form id="lead-form">
+      <form id="lead-form" novalidate>
         <label class="hp">Não preencha<input name="website" tabindex="-1" autocomplete="off"></label>
+        <div id="intro" class="intro"><h1 id="form-title"></h1><p id="form-description" class="description"></p></div>
         <div id="fields"></div>
-        <div id="quiz-nav" class="quiz-nav hidden">
-          <button type="button" id="quiz-back" class="hidden">← Voltar</button>
-          <button type="button" id="quiz-next" class="hidden">Próxima →</button>
+        <p id="step-error" class="step-error hidden" role="alert"></p>
+        <div class="nav">
+          <button type="button" id="quiz-back" class="btn btn-back hidden">Anterior</button>
+          <button type="button" id="quiz-next" class="btn btn-main hidden">Próximo</button>
+          <button id="submit-button" type="submit" class="btn btn-main">Enviar</button>
         </div>
-        <button id="submit-button" type="submit">Enviar informações</button>
         <p id="send-error" class="send-error hidden" role="alert"></p>
       </form>
     </section>
+    <div class="powered">GexFlow</div>
   </main>
   <script>
     const API_URL='https://kghgmraezxcssipccodn.supabase.co/functions/v1/public-lead-form';
-    const query=new URLSearchParams(location.search),slug=query.get('slug')||'';
+    const query=new URLSearchParams(location.search);
+    // Link curto /f/<slug> (vercel.json) ou o antigo formulario.html?slug=<slug>
+    const slug=(query.get('slug')||(location.pathname.match(/^\/f\/([a-z0-9][a-z0-9-]{0,79})\/?$/)||[])[1]||'').trim();
     const $=id=>document.getElementById(id);
     const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    let currentForm=null;
-    let quizStep=0;
+    let currentForm=null,quizStep=0,isQuiz=false;
 
     function showError(message){$('loading').classList.add('hidden');$('form-area').classList.add('hidden');$('error-message').textContent=message;$('error').classList.remove('hidden')}
 
-    // isQuiz: quando true, o campo NÃO leva o atributo "required" direto (pra não
-    // travar o submit do navegador com campo obrigatório escondido em outra etapa) —
-    // fica marcado em data-required e é ligado/desligado dinamicamente conforme o
-    // visitante avança (ver setActiveQuizStep).
-    function renderField(field,isQuiz){
-      const req=(!isQuiz&&field.required)?'required':'',dataReq=field.required?'data-required="1"':'',name=esc(field.name||'campo'),ph=esc(field.placeholder||''),label=`${esc(field.label||'Campo')}${field.required?' *':''}`;
-      let control=`<input name="${name}" type="text" ${req} ${dataReq} placeholder="${ph}">`;
-      if(field.type==='email')control=`<input name="${name}" type="email" ${req} ${dataReq} placeholder="${ph}">`;
-      if(field.type==='phone')control=`<input name="${name}" type="tel" ${req} ${dataReq} placeholder="${ph}">`;
-      if(field.type==='number')control=`<input name="${name}" type="number" ${req} ${dataReq} placeholder="${ph}">`;
-      if(field.type==='date')control=`<input name="${name}" type="date" ${req} ${dataReq}>`;
-      if(field.type==='textarea')control=`<textarea name="${name}" ${req} ${dataReq} placeholder="${ph}"></textarea>`;
-      if(field.type==='select')control=`<select name="${name}" ${req} ${dataReq}><option value="">Selecione</option>${(field.options||[]).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`;
-      return `<label class="field">${label?`<span>${label}</span>`:''}${control}</label>`;
+    // O campo obrigatório fica marcado em data-required; a checagem é feita por etapa (modo uma pergunta por tela)
+    // ou no envio (formulário inteiro). Lista de opções vira caixas de escolha, como no BRForms.
+    function renderField(field){
+      const name=esc(field.name||'campo'),ph=esc(field.placeholder||''),dr=field.required?'data-required="1"':'';
+      const label=`<span class="field-label">${esc(field.label||'Campo')}${field.required?' <span class="req">*</span>':''}</span>`;
+      let control=`<input name="${name}" type="text" ${dr} placeholder="${ph}" autocomplete="on">`;
+      if(field.type==='email')control=`<input name="${name}" type="email" ${dr} placeholder="${ph||'seuemail@exemplo.com'}" autocomplete="email" inputmode="email">`;
+      if(field.type==='phone')control=`<input name="${name}" type="tel" ${dr} placeholder="${ph||'(11) 99999-9999'}" autocomplete="tel" inputmode="tel">`;
+      if(field.type==='number')control=`<input name="${name}" type="number" ${dr} placeholder="${ph}" inputmode="decimal">`;
+      if(field.type==='date')control=`<input name="${name}" type="date" ${dr}>`;
+      if(field.type==='textarea')control=`<textarea name="${name}" ${dr} placeholder="${ph}"></textarea>`;
+      if(field.type==='select'){
+        const ops=(field.options||[]).filter(o=>String(o).trim()!=='');
+        control=`<div class="opts" role="radiogroup" aria-label="${esc(field.label||'Opções')}" ${dr} data-radio="${name}">${ops.map(o=>`<label class="opt"><input type="radio" name="${name}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>`;
+        return `<div class="field" data-field>${label}${control}</div>`;
+      }
+      return `<label class="field" data-field>${label}${control}</label>`;
     }
 
     function injectMetaPixel(pixelId){
@@ -122,14 +164,24 @@
       try{window.fbq('init',pixelId);window.fbq('track','PageView')}catch(e){}
     }
 
-    // Barra sem números: já começa um pouco preenchida e anda mais rápido no início,
-    // pra dar a sensação de que está acabando. Vai até ~92% na última pergunta e
-    // completa 100% quando o lead envia.
+    // Confere um campo (ou uma etapa). Devolve a mensagem de erro ou ''.
+    function erroDe(container){
+      for(const box of container.querySelectorAll('[data-field]')){
+        const rg=box.querySelector('[data-radio]');
+        if(rg){if(rg.dataset.required==='1'&&!box.querySelector('input[type=radio]:checked'))return 'Escolha uma opção para continuar.';continue}
+        const el=box.querySelector('input,textarea');if(!el)continue;
+        const v=String(el.value||'').trim();
+        if(el.dataset.required==='1'&&!v)return 'Preencha este campo para continuar.';
+        if(v&&el.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))return 'Digite um e-mail válido.';
+        if(v&&el.type==='tel'&&v.replace(/\D/g,'').length<10)return 'Digite o telefone com DDD.';
+      }
+      return '';
+    }
+    function mostrarErro(msg,alvo){const p=$('step-error');p.textContent=msg;p.classList.toggle('hidden',!msg);if(msg&&alvo){const f=alvo.querySelector('input:not([type=radio]),textarea')||alvo.querySelector('input');try{f&&f.focus()}catch(e){}}}
+
     function atualizarProgresso(n,total){
-      const fr=total?n/total:0,pct=Math.round(12+80*Math.pow(fr,0.75));
+      const pct=Math.round(8+84*Math.pow(total?n/total:0,0.8));
       $('progress-bar').style.width=pct+'%';$('progress').setAttribute('aria-valuenow',String(pct));
-      const msg=n===total?'Última pergunta!':(total>=3&&n>=total-1)?'Falta só mais uma!':fr>=0.6?'Quase lá!':(fr>=0.35&&total>=4)?'Você está indo bem!':'';
-      const el=$('quiz-msg');el.textContent=msg;el.classList.toggle('on',!!msg);
     }
 
     function setActiveQuizStep(n){
@@ -139,66 +191,64 @@
       quizStep=Math.max(0,Math.min(steps.length-1,n));
       steps[quizStep].classList.add('active');
       atualizarProgresso(quizStep+1,steps.length);
+      $('intro').classList.toggle('hidden',quizStep!==0||(!$('form-title').textContent&&!$('form-description').textContent));
       $('quiz-back').classList.toggle('hidden',quizStep===0);
       const isLast=quizStep===steps.length-1;
       $('quiz-next').classList.toggle('hidden',isLast);
       $('submit-button').classList.toggle('hidden',!isLast);
-      // Só o campo da etapa atual fica "required" de verdade — evita o navegador
-      // bloquear o envio por causa de um campo obrigatório que está escondido
-      // numa etapa anterior/posterior.
-      document.querySelectorAll('#fields input,#fields select,#fields textarea').forEach((el,i)=>{
-        el.required=(i===quizStep)&&el.dataset.required==='1';
-      });
-      const focusEl=steps[quizStep].querySelector('input,select,textarea');
-      if(focusEl)setTimeout(()=>{try{focusEl.focus()}catch(e){}},50);
+      mostrarErro('');
+      const focusEl=steps[quizStep].querySelector('input:not([type=radio]),textarea');
+      if(focusEl&&matchMedia('(pointer:fine)').matches)setTimeout(()=>{try{focusEl.focus()}catch(e){}},60);
+    }
+    function avancar(){
+      const step=document.querySelector('#fields .quiz-step.active');if(!step)return;
+      const e=erroDe(step);if(e){mostrarErro(e,step);return}
+      setActiveQuizStep(quizStep+1);
     }
 
     function renderFormArea(form){
       currentForm=form;
-      const isQuiz=!!form.quizMode;
+      isQuiz=!!form.quizMode;
       const fields=form.fields||[];
-      const submitText=String(form.submitButtonText||'').trim()||'Enviar informações';
+      const submitText=String(form.submitButtonText||'').trim()||'Enviar';
       if(form.logoUrl){
         const img=document.createElement('img');
         img.id='form-brand';img.className='logo-img';img.src=form.logoUrl;img.alt=form.name||'';
         $('form-brand').replaceWith(img);
       }
-      $('form-title').textContent=form.title||form.name||'Formulário';
+      if(form.title||form.name)document.title=(form.title||form.name);
+      $('form-title').textContent=form.title||form.name||'';
       $('form-description').textContent=form.description||'';
       $('submit-button').textContent=submitText;
-      const btnColor=String(form.buttonColor||'').trim();
-      if(btnColor){$('submit-button').style.background=btnColor;$('quiz-next').style.background=btnColor;$('card').style.setProperty('--cor',btnColor)}
-      const fieldsWrap=$('fields');
+      const cor=String(form.buttonColor||'').trim();
+      if(/^#[0-9a-f]{3,8}$/i.test(cor))document.documentElement.style.setProperty('--cor',cor);
+      const wrap=$('fields');
       if(!isQuiz||!fields.length){
+        $('form-area').classList.remove('quiz');
         $('progress').classList.add('hidden');
-        $('quiz-msg').classList.add('hidden');
-        $('quiz-nav').classList.add('hidden');
+        $('quiz-back').classList.add('hidden');$('quiz-next').classList.add('hidden');
         $('submit-button').classList.remove('hidden');
-        fieldsWrap.innerHTML=fields.map(f=>renderField(f,false)).join('');
+        wrap.innerHTML=fields.map(f=>renderField(f)).join('');
       }else{
+        $('form-area').classList.add('quiz');
         $('progress').classList.remove('hidden');
-        $('quiz-msg').classList.remove('hidden');
-        $('quiz-nav').classList.remove('hidden');
-        fieldsWrap.innerHTML=fields.map((f,i)=>`<div class="quiz-step" data-step="${i}">${renderField(f,true)}</div>`).join('');
+        wrap.innerHTML=fields.map((f,i)=>`<div class="quiz-step" data-step="${i}">${renderField(f)}</div>`).join('');
         quizStep=0;
         setActiveQuizStep(0);
         $('quiz-back').addEventListener('click',()=>setActiveQuizStep(quizStep-1));
-        $('quiz-next').addEventListener('click',()=>{
-          const activeStep=fieldsWrap.querySelector('.quiz-step.active');
-          const input=activeStep&&activeStep.querySelector('input,select,textarea');
-          if(input&&input.required&&!String(input.value||'').trim()){
-            input.reportValidity?input.reportValidity():input.focus();
-            return;
-          }
-          setActiveQuizStep(quizStep+1);
+        $('quiz-next').addEventListener('click',avancar);
+        // escolher uma opção já avança (como no BRForms)
+        wrap.addEventListener('change',e=>{
+          if(e.target.type!=='radio')return;
+          const last=quizStep===wrap.querySelectorAll('.quiz-step').length-1;
+          if(!last)setTimeout(avancar,260);
         });
-        fieldsWrap.addEventListener('keydown',e=>{
-          if(e.key!=='Enter')return;
-          const activeStep=fieldsWrap.querySelector('.quiz-step.active');
-          if(activeStep&&activeStep.querySelector('textarea'))return;
-          if(!$('quiz-next').classList.contains('hidden')){e.preventDefault();$('quiz-next').click()}
+        wrap.addEventListener('keydown',e=>{
+          if(e.key!=='Enter'||e.target.tagName==='TEXTAREA')return;
+          if(!$('quiz-next').classList.contains('hidden')){e.preventDefault();avancar()}
         });
       }
+      wrap.addEventListener('input',()=>mostrarErro(''));
       if(form.metaPixelId)injectMetaPixel(form.metaPixelId);
     }
 
@@ -232,6 +282,10 @@
 
     $('lead-form').addEventListener('submit',async event=>{
       event.preventDefault();
+      const alvo=isQuiz?document.querySelector('#fields .quiz-step.active'):$('fields');
+      const erro=alvo?erroDe(alvo):'';
+      if(erro){mostrarErro(erro,alvo);return}
+      if(!isQuiz){const tudo=erroDe($('fields'));if(tudo){mostrarErro(tudo,$('fields'));return}}
       const button=$('submit-button'),originalText=button.textContent,data=new FormData(event.currentTarget),website=String(data.get('website')||''),answers={};
       data.delete('website');
       for(const [key,value] of data.entries())answers[key]=String(value);
@@ -240,14 +294,12 @@
       try{
         const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug,website,answers,utm})}),result=await response.json();
         if(!response.ok||!result.ok)throw new Error(result.error||'Não foi possível enviar.');
-        $('progress-bar').style.width='100%';$('quiz-msg').classList.remove('on');
+        $('progress-bar').style.width='100%';
         if(currentForm&&currentForm.metaPixelId){try{window.fbq&&window.fbq('track','Lead')}catch(e){}}
         // Agendamento dentro do formulário: lead qualificado escolhe o horário aqui mesmo.
         if(result.agenda&&result.agendaToken&&result.leadId){abrirAgenda(result);return}
         if(currentForm&&currentForm.redirectUrl){
           const dest=currentForm.redirectUrl;
-          // Dentro de um iframe (formulário embutido no site), tenta levar a página INTEIRA
-          // pro destino; se o navegador bloquear, cai pro redirecionamento dentro do iframe.
           if(window.top!==window){try{window.top.location.href=dest}catch(e){}setTimeout(()=>{location.href=dest},600)}
           else location.href=dest;
           return;
