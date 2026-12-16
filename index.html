@@ -2422,7 +2422,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.15f</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.15g</span></div>
   </div>
 </aside>
 
@@ -37768,6 +37768,8 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
   'use strict';
   const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let aba='campos';
+  let trk=null,pubNovo=false; // Tracking e "publicado" do formulário aberto (sobrevivem a re-render do editor)
+  const EVENTOS=[['Lead','Lead (padrão)'],['CompleteRegistration','Cadastro concluído (CompleteRegistration)'],['Contact','Contato (Contact)'],['SubmitApplication','Inscrição enviada (SubmitApplication)'],['Schedule','Agendamento (Schedule)'],['Subscribe','Assinatura (Subscribe)']];
   const naTela=()=>{try{return document.getElementById('page-gerar-leads')?.classList.contains('active')&&(typeof currentSubPage==='undefined'||!currentSubPage||currentSubPage==='gerar-leads-formularios')}catch(e){return false}};
   function meusForms(){
     const all=(DB.get('lead_forms')||[]).filter(Boolean);
@@ -37787,7 +37789,7 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
     const linha=f=>{const sf=ss.filter(s=>s.formId===f.id);const ult=sf.map(s=>s.createdAt||s.created_at).filter(Boolean).sort().pop();
       return `<div class="gf-row"><div class="gf-ti"><div class="gf-nm"><button type="button" class="gf-name" onclick="gxlEdit('${E(f.id)}')">${E(f.name||'Formulário')}</button><button type="button" class="gf-ic" title="Renomear" aria-label="Renomear formulário" onclick="gxfRenomear('${E(f.id)}')">✎</button></div>
         <div class="gf-sl"><button type="button" onclick="gxlOpen('${E(f.id)}')" title="Abrir formulário">/${E(f.slug||'')} <span aria-hidden="true">↗</span></button><button type="button" class="gf-cp" onclick="gxlCopy('${E(f.id)}')" title="Copiar link">⧉ Copiar link</button></div></div>
-        <div class="gf-meta"><span><b>${sf.length}</b> resposta${sf.length===1?'':'s'}</span>${ult?`<span>última ${E(quando(ult))}</span>`:''}<span class="gf-pill ${f.active?'on':''}">${f.active?'Publicado':'Rascunho'}</span><button type="button" class="gf-dots gl-dotbtn" aria-label="Mais opções" onclick="gxlMenu(event,'${E(f.id)}')">⋮</button></div></div>`};
+        <div class="gf-meta"><span><b>${sf.length}</b> resposta${sf.length===1?'':'s'}</span>${sf.length?`<button type="button" class="gf-dl" title="Baixar respostas (CSV)" aria-label="Baixar respostas" onclick="gxfBaixar('${E(f.id)}')">⤓</button>`:''}${ult?`<span>última ${E(quando(ult))}</span>`:''}<span class="gf-pill ${f.active?'on':''}">${f.active?'Publicado':'Rascunho'}</span><button type="button" class="gf-dots gl-dotbtn" aria-label="Mais opções" onclick="gxlMenu(event,'${E(f.id)}')">⋮</button></div></div>`};
     sh.innerHTML=`<div class="gf-wrap"><div class="gf-hd"><div><h1>Formulários</h1><small>${fs.length} formulário${fs.length===1?'':'s'} · ${pub} publicado${pub===1?'':'s'} · ${doMes} resposta${doMes===1?'':'s'} este mês</small></div>
       <div class="gf-acts"><button type="button" class="gf-b p" onclick="gxlNewForm()">+ Novo formulário</button></div></div>
       ${fs.length?fs.map(linha).join(''):`<div class="gf-vazio"><b>Nenhum formulário ainda</b><span>Crie o primeiro e os leads entram direto no seu funil.</span><button type="button" class="gf-b p" onclick="gxlNewForm()">+ Criar formulário</button></div>`}</div>`;
@@ -37823,17 +37825,34 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
       marca(el=>/^Destino/.test(ttl(el))||el.id==='gxq-wrap'||/Qualifica|Agendamento/.test(ttl(el)),'crm');
       // Tracking: o Pixel sai de "Aparência e rastreamento" para uma aba própria
       const ap=ps.find(el=>/^Apar/.test(ttl(el)));
+      const slug0=document.getElementById('gl-slug')?.value||'';
+      const fAtual=meusForms().find(f=>f.slug===slug0&&slug0)||null;
+      if(!trk)trk={metaEvent:fAtual?.metaEvent||'Lead',metaFormStart:fAtual?.metaFormStart===true,googleAdsId:fAtual?.googleAdsId||'',googleAdsLabel:fAtual?.googleAdsLabel||''};
       const tr=document.createElement('div');tr.className='gl-panel';tr.dataset.gfAba='track';
-      tr.innerHTML='<h3>Pixel da Meta</h3><p>O formulário carrega o pixel sozinho e dispara o evento Lead quando alguém envia os dados.</p><div class="gl-grid"></div>';
-      const px=document.getElementById('gl-pixel')?.closest('.gl-field');if(px){px.classList.add('full');tr.querySelector('.gl-grid').appendChild(px)}
-      const dica=ap?.querySelector(':scope > small');if(dica)tr.appendChild(dica);
+      tr.innerHTML=`<h3>Pixel Meta Ads</h3><p>O formulário carrega o pixel sozinho e dispara o evento escolhido quando alguém envia os dados.</p><div class="gl-grid"></div>
+        <div class="gl-grid" style="margin-top:16px"><label class="gl-field full"><span>Evento de envio</span><select class="gl-select" id="gf-meta-event">${EVENTOS.map(([v,t])=>`<option value="${v}" ${trk.metaEvent===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
+        <label class="gf-chk"><input type="checkbox" id="gf-meta-start" ${trk.metaFormStart?'checked':''}><span>Disparar evento de início de formulário (FormStart)<small>Avisa o Meta quando a pessoa começa a preencher — ajuda a ver quem abandonou no meio.</small></span></label>`;
+      const px=document.getElementById('gl-pixel')?.closest('.gl-field');if(px){px.classList.add('full');const sp=px.querySelector('span');if(sp)sp.textContent='Pixel ID';tr.querySelector('.gl-grid').appendChild(px)}
+      ap?.querySelector(':scope > small')?.remove();
+      const ga=document.createElement('div');ga.className='gl-panel';ga.dataset.gfAba='track';
+      ga.innerHTML=`<h3>Pixel Google Ads</h3><p>Carrega a tag do Google Ads e registra uma conversão a cada envio.</p>
+        <div class="gl-grid"><label class="gl-field full"><span>ID Tag Google Ads</span><input class="gl-input" id="gf-gads-id" value="${E(trk.googleAdsId)}" placeholder="AW-123456789"></label>
+        <label class="gl-field full"><span>Rótulo de conversão</span><input class="gl-input" id="gf-gads-label" value="${E(trk.googleAdsLabel)}" placeholder="Ex.: AbC-D_efG-h12_34-567"></label></div>
+        <small>No Google Ads: Metas → Conversões → sua ação → Configuração da tag. O ID começa com AW- e o rótulo vem depois da barra em <i>send_to</i>.</small>`;
+      const rs=document.createElement('div');rs.className='gl-panel';rs.dataset.gfAba='track';
+      const nResp=fAtual?envios().filter(x=>x.formId===fAtual.id).length:0;
+      rs.innerHTML=`<h3>Baixar leads</h3><p>Planilha com todas as respostas deste formulário (abre no Excel e no Google Sheets).</p>
+        ${fAtual?`<button type="button" class="gf-b" onclick="gxfBaixar('${E(fAtual.id)}')" ${nResp?'':'disabled'}>⤓ Baixar respostas (${nResp})</button>`:'<small>Salve o formulário para baixar as respostas.</small>'}`;
+      const sync=()=>{trk={metaEvent:document.getElementById('gf-meta-event')?.value||'Lead',metaFormStart:!!document.getElementById('gf-meta-start')?.checked,googleAdsId:(document.getElementById('gf-gads-id')?.value||'').trim().toUpperCase(),googleAdsLabel:(document.getElementById('gf-gads-label')?.value||'').trim()}};
+      [tr,ga].forEach(el=>{el.addEventListener('input',sync);el.addEventListener('change',sync)});
       if(ap){const h=ap.querySelector('h3'),p=ap.querySelector(':scope > p');if(h)h.textContent='Aparência';if(p)p.textContent='Texto e cor do botão de envio. O logo fica em Identificação.'}
       const ft=col.querySelector(':scope > .gl-footer');
-      col.insertBefore(tr,ft||null);
+      col.insertBefore(tr,ft||null);col.insertBefore(ga,ft||null);col.insertBefore(rs,ft||null);
       // cabeçalho no padrão BRForms
       const nome=document.getElementById('gl-name')?.value||'Novo formulário',slug=document.getElementById('gl-slug')?.value||'';
       const id=(meusForms().find(f=>f.slug===slug&&slug)||{}).id||'';
       const ativo=document.getElementById('gl-active');
+      if(!id&&ativo)ativo.checked=pubNovo; // novo formulário: rascunho até a pessoa publicar
       const head=document.querySelector('#page-gerar-leads .gl-shell > :first-child');
       const hd=document.createElement('div');hd.className='gf-edh';
       hd.innerHTML=`<button type="button" class="gf-back" onclick="gxlCancel()">‹ Formulários</button>
@@ -37855,7 +37874,7 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
     if(aba==='previa'||aba==='campos'){try{gxlPreview()}catch(e){}}
   }
   window.gxfAba=k=>{aba=k;pinta()};
-  window.gxfPub=function(){const a=document.getElementById('gl-active');if(!a)return;a.checked=!a.checked;const b=document.getElementById('gf-pub');if(b){b.textContent=a.checked?'✓ Publicado':'○ Rascunho';b.classList.toggle('ok',a.checked)}try{toast(a.checked?'Vai ficar publicado ao salvar':'Vai virar rascunho ao salvar','#7C3AED')}catch(e){}};
+  window.gxfPub=function(){const a=document.getElementById('gl-active');if(!a)return;a.checked=!a.checked;pubNovo=a.checked;const b=document.getElementById('gf-pub');if(b){b.textContent=a.checked?'✓ Publicado':'○ Rascunho';b.classList.toggle('ok',a.checked)}try{toast(a.checked?'Vai ficar publicado ao salvar':'Vai virar rascunho ao salvar','#7C3AED')}catch(e){}};
   // "Copiado" animado em verde ao copiar o link (05.15d)
   let _ultBtn=null;document.addEventListener('pointerdown',e=>{_ultBtn=e.target.closest('button')},true);
   const _cp=window.gxlCopy;
@@ -37874,7 +37893,38 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
     return r;
   };
   // novo/editar começam na aba Campos
-  ['gxlNewForm','gxlEdit'].forEach(n=>{const o=window[n];if(typeof o==='function')window[n]=function(...a){aba='campos';return o.apply(this,a)}});
+  ['gxlNewForm','gxlEdit'].forEach(n=>{const o=window[n];if(typeof o==='function')window[n]=function(...a){aba='campos';trk=null;pubNovo=false;return o.apply(this,a)}});
+  // Salvar: junta os campos de Tracking ao formulário (mesmo padrão da qualificação)
+  const _sv=window.gxlSave;
+  if(typeof _sv==='function')window.gxlSave=function(...a){
+    const t=trk;
+    if(t&&t.googleAdsId&&!/^AW-\d{6,15}$/.test(t.googleAdsId)){try{toast('ID da tag Google Ads inválido — use o formato AW-123456789','#EF4444')}catch(e){}try{gxfAba('track')}catch(e){}return}
+    if(t&&t.googleAdsLabel&&!/^[A-Za-z0-9_-]{4,40}$/.test(t.googleAdsLabel)){try{toast('Rótulo de conversão inválido (só letras, números, - e _)','#EF4444')}catch(e){}try{gxfAba('track')}catch(e){}return}
+    if(!t)return _sv.apply(this,a);
+    const extra={metaEvent:t.metaEvent||'Lead',metaFormStart:!!t.metaFormStart,googleAdsId:t.googleAdsId||'',googleAdsLabel:t.googleAdsLabel||''};
+    const p=DB.push,u=DB.update;
+    DB.push=function(k,item){return p.call(DB,k,k==='lead_forms'?{...item,...extra}:item)};
+    DB.update=function(k,id,data){return u.call(DB,k,id,k==='lead_forms'&&data&&data.name!==undefined?{...data,...extra}:data)};
+    try{return _sv.apply(this,a)}finally{DB.push=p;DB.update=u}
+  };
+  // Baixar respostas em CSV (Excel/Sheets)
+  window.gxfBaixar=function(id){
+    const f=(DB.get('lead_forms')||[]).find(x=>x&&x.id===id);if(!f)return;
+    const ss=envios().filter(x=>x.formId===id).sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+    if(!ss.length){try{toast('Este formulário ainda não tem respostas','#64748B')}catch(e){}return}
+    const campos=(f.fields||[]).filter(x=>x&&x.name).map(x=>[x.name,x.label||x.name]);
+    const extras=[];ss.forEach(x=>Object.keys(x.data||{}).forEach(k=>{if(!campos.some(c=>c[0]===k)&&!extras.includes(k))extras.push(k)}));
+    const UT=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+    const cel=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    const dt=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleString('pt-BR')};
+    const cab=['Data',...campos.map(c=>c[1]),...extras,...UT,'Lead repetido'];
+    const linhas=ss.map(x=>[dt(x.createdAt),...campos.map(c=>(x.data||{})[c[0]]),...extras.map(k=>(x.data||{})[k]),...UT.map(k=>(x.utm||{})[k]),x.duplicado?'sim':'']);
+    const csv='\ufeff'+[cab,...linhas].map(l=>l.map(cel).join(';')).join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download=(String(f.slug||f.name||'formulario').replace(/[^a-z0-9-]+/gi,'-'))+'-respostas-'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+    try{toast(ss.length+' resposta'+(ss.length===1?'':'s')+' baixada'+(ss.length===1?'':'s')+' ✓','#10B981')}catch(e){}
+  };
   const _r=window.renderGerarLeads;
   window.renderGerarLeads=function(...a){const r=_r.apply(this,a);try{if(naTela()){if(document.querySelector('#page-gerar-leads .gl-editor'))setTimeout(abas,40);else lista()}}catch(e){console.warn('[forms v2]',e)}return r};
 })();
@@ -37930,6 +37980,12 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
 .gf-sl{display:flex;align-items:center;gap:10px}.gf-sl .gf-cp{border:1px solid var(--border);border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:600;margin-top:3px;transition:background .2s,color .2s}
 .gf-meta{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12.5px;white-space:nowrap}
 .gf-meta b{color:var(--txt,inherit);font-weight:600}
+.gf-dl{border:1px solid var(--border);background:var(--card,#fff);border-radius:6px;width:26px;height:26px;cursor:pointer;color:var(--muted);font-size:13px}.gf-dl:hover{color:#7C3AED;border-color:#C4B5FD}
+.gf-chk{display:flex;gap:10px;align-items:flex-start;margin-top:16px;cursor:pointer}
+.gf-chk input{width:18px;height:18px;margin-top:1px;accent-color:#7C3AED;flex:0 0 auto}
+.gf-chk span{font-size:14px;font-weight:600;color:var(--txt)}
+.gf-chk small{display:block;font-weight:400;margin-top:2px}
+.gf-b[disabled]{opacity:.5;cursor:not-allowed}
 .gf-pill{background:#F1F5F9;color:#64748B;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 10px}
 .gf-pill.on{background:#DCFCE7;color:#15803D}
 .gf-dots{border:0;background:none;width:30px;height:30px;border-radius:8px;color:var(--muted);font-size:18px;cursor:pointer}.gf-dots:hover{background:#F4F4F7}
