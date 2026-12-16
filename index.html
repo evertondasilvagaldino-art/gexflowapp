@@ -2306,9 +2306,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
       <div class="nav-sub" data-sub="relatorio-comercial" onclick="navigateSub('comercial','comercial');switchComTab('relatorio')">
         <span class="nav-sub-ico">·</span>Relatório Comercial
       </div>
-      <div class="nav-sub" data-sub="equipe-comercial" onclick="navigateSub('comercial','comercial');switchComTab('equipe')">
-        <span class="nav-sub-ico">·</span>Equipe Comercial
-      </div>
+      <!-- 05.14h: Equipe Comercial removida -->
     </div>
     <div class="nav-item" data-page="whatsapp-chat" onclick="navigate('whatsapp-chat')">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
@@ -2424,7 +2422,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14f</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14j</span></div>
   </div>
 </aside>
 
@@ -3166,8 +3164,7 @@ const PERMISSION_SECTIONS = [
   {id:'comercial', label:'Comercial', color:'#7C3AED', tabs:[
     {id:'comercial_tarefas', label:'Tarefas do Dia', parent:'comercial', tab:'tarefas'},
     {id:'comercial_pipeline', label:'Pipeline CRM', parent:'comercial', tab:'pipeline'},
-    {id:'comercial_relatorio', label:'Relatório Comercial', parent:'comercial', tab:'relatorio'},
-    {id:'comercial_equipe', label:'Equipe Comercial', parent:'comercial', tab:'equipe'}
+    {id:'comercial_relatorio', label:'Relatório Comercial', parent:'comercial', tab:'relatorio'}
   ]},
   {id:'gerar_leads', label:'Gerar Leads', color:'#0EA5E9', tabs:[
     {id:'gerar_leads_whatsapp', label:'WhatsApp', parent:'gerar_leads'},
@@ -3354,6 +3351,9 @@ const ROLE_PERMS = {
     // dentro de Configurações, nunca Pagamentos/Dados da Empresa/Usuários.
     gerar_leads_api:{view:true},
     config_webhook_api:{view:true,edit:true},
+    // Metas (05.14i): o parceiro gere as metas da PRÓPRIA equipe (ele + operadores). Tudo separado da Gex
+    // (campo parceiroId, filtrado na tela e no banco pela política gex_records_metas_parceiro).
+    metas:{view:true,create:true,edit:true,delete:true,manage:true},
     perfil:{view:true,edit:true},
   },
   // Papel mais enxuto que existe: sub-usuário criado por um Gex Parceiro
@@ -3366,6 +3366,7 @@ const ROLE_PERMS = {
   // getVisibleCommercialLeads, que tratam este papel à parte.
   'Operador de Funil': {
     comercial_pipeline:{view:true,create:true,edit:true},
+    metas:{view:true},
     perfil:{view:true,edit:true},
   },
   'Admin': null,
@@ -5489,6 +5490,7 @@ function userCanAccess(user,module,action){
   if(!user)return false;
 
   const role=resolveRole(user.permissao||user.cargo||'Colaborador');
+  if(module==='comercial_equipe')return false; // 05.14h: aba Equipe Comercial removida para todos
   if(role==='Fundador')return true;
 
   // Equipe Comercial é uma visão de gestão/ranking do time comercial — não
@@ -11510,7 +11512,6 @@ function renderSalesTeamHome(){
       </div>
       <div class="sales-team-actions">
         ${top?`<span class="sales-badge purple">Top: ${escHtml(top.user.nome||'—')}</span>`:''}
-        <button class="btn btn-ghost btn-sm" onclick="navigateSub('comercial','comercial');switchComTab('equipe')">Ver equipe</button>
       </div>
     </div>
     <div class="sales-team-summary">
@@ -30645,7 +30646,8 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
 
   const AREAS={
     operacional:{nome:'Operacional',cor:'#7C3AED',fundo:'rgba(124,58,237,.12)',ic:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'},
-    trafego:{nome:'Tráfego pago',cor:'#0EA5E9',fundo:'rgba(14,165,233,.13)',ic:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>'},
+    // 05.14j: Tráfego pago foi unificado no Operacional na tela (os dados continuam com area:'trafego' para as regras de comissão)
+    trafego:{nome:'Operacional',cor:'#7C3AED',fundo:'rgba(124,58,237,.12)',ic:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>'},
     comercial:{nome:'Comercial',cor:'#10B981',fundo:'rgba(16,185,129,.13)',ic:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'}
   };
   const INDICADORES={
@@ -30698,7 +30700,10 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
 
   // ── pessoas e papéis ──
   const role=u=>{try{return resolveRole(u?.permissao||u?.cargo||'Colaborador')}catch(e){return 'Colaborador'}};
-  const gestor=()=>{const r=role(sessionUser);return r==='Fundador'||r==='Adm Gerente'};
+  const gestor=()=>{const r=role(sessionUser);return r==='Fundador'||r==='Adm Gerente'||r==='Gex Parceiro'};
+  const areaKeys=()=>raizParceiro()?['comercial']:Object.keys(AREAS).filter(k=>k!=='trafego');
+  const areaTela=a=>a==='trafego'?'operacional':(a||'operacional');
+  const naArea=(m,a)=>!a||areaTela(m.area)===a;
   // Cache válido só durante um desenho da tela (evita recalcular a mesma coisa dezenas de vezes)
   let RC=null;
   function memo(k,fn){if(!RC)return fn();if(!(k in RC))RC[k]=fn();return RC[k]}
@@ -30707,6 +30712,12 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
   function equipeCalc(){
     let us=[];try{us=(typeof getUsuariosForDisplay==='function'?getUsuariosForDisplay():DB.get('usuarios'))||[]}catch(e){}
     const vistos=new Set();
+    const pr=raizParceiro();
+    if(pr){ // parceiro: ele + operadores dele
+      return us.filter(u=>String(u.status||'Ativo').toLowerCase()!=='inativo'&&(String(u.supabaseId||u.id)===pr||String(u.id)===pr||String(u.parentPartnerId||u.parent_partner_id||'')===pr))
+        .filter(u=>{const k=String(u.supabaseId||u.id||u.email);if(!k||vistos.has(k))return false;vistos.add(k);return true})
+        .sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
+    }
     return us.filter(u=>String(u.status||'Ativo').toLowerCase()!=='inativo'&&!['Gex Parceiro','Operador de Funil'].includes(role(u)))
       .filter(u=>{const k=String(u.supabaseId||u.id||u.email);if(!k||vistos.has(k))return false;vistos.add(k);return true})
       .sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
@@ -30718,8 +30729,16 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
   function av(u,nome){const n=nome||u?.nome||'?';return `<span class="mt-av">${typeof gxAvInner==='function'?gxAvInner(u||{nome:n},n):E(n.slice(0,1))}</span>`}
 
   // ── dados ──
-  const metas=()=>DB.get('metas')||[];
-  const regras=()=>DB.get('metas_regras')||[];
+  const metas=()=>(DB.get('metas')||[]).filter(doEscopo);
+  // 05.14i: escopo do parceiro — parceiro e operadores só enxergam o que é da equipe dele (parceiroId); a Gex não vê nada de parceiro aqui
+  function raizParceiro(){
+    try{const r=resolveRole(sessionUser?.permissao||sessionUser?.cargo||'');const me=String(sessionUser?.supabaseId||sessionUser?.id||'');
+      if(r==='Gex Parceiro')return me;if(r==='Operador de Funil')return String(sessionUser?.parentPartnerId||sessionUser?.parent_partner_id||'');}catch(e){}
+    return '';
+  }
+  window.__gxMtRaiz=raizParceiro;
+  const doEscopo=x=>{if(!x)return false;const p=raizParceiro();return p?String(x.parceiroId||'')===p:!x.parceiroId};
+  const regras=()=>(DB.get('metas_regras')||[]).filter(doEscopo);
   const meta=id=>metas().find(m=>m.id===id);
 
   // Contagem automática
@@ -30943,7 +30962,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
 
   // Metas que eu posso ver na lista: gestor vê todas; colaborador só as dele
   function visiveis(){
-    return metas().filter(m=>m.mes===S.mes&&(!S.area||m.area===S.area)&&(gestor()||souEu(m)));
+    return metas().filter(m=>m.mes===S.mes&&naArea(m,S.area)&&(gestor()||souEu(m)));
   }
   // Setor do colaborador = áreas das metas dele (no mês aberto; se não tiver, nos meses anteriores).
   // Colaborador só enxerga ranking/números do próprio setor. Gestor vê todos.
@@ -30952,13 +30971,13 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
       const minhas=metas().filter(m=>souEu(m));
       const doMes=minhas.filter(m=>m.mes===S.mes);
       const base=doMes.length?doMes:minhas.filter(m=>m.mes<S.mes).sort((a,b)=>b.mes.localeCompare(a.mes)).filter((m,i,arr)=>m.mes===arr[0].mes);
-      return [...new Set(base.map(m=>m.area))];
+      return [...new Set(base.map(m=>areaTela(m.area)))];
     });
   }
-  function areasVisiveis(){return gestor()?Object.keys(AREAS):minhasAreas()}
+  function areasVisiveis(){return gestor()?areaKeys():minhasAreas().filter(k=>areaKeys().includes(k))}
   function ranking(){
     // Ranking é aberto para toda a equipe (só posição, % e faixa — nunca valores/comissão dos outros)
-    const ms=metas().filter(m=>m.mes===S.mes&&(!S.area||m.area===S.area));
+    const ms=metas().filter(m=>m.mes===S.mes&&naArea(m,S.area));
     const by={};
     ms.forEach(m=>{const k=String(m.userId||m.userNome);const c=calc(m);(by[k]=by[k]||{userId:m.userId,nome:m.userNome,ps:[],ef:[],com:0,meta:m}).ps.push(Math.min(c.pct,150));by[k].ef.push(c.eficiencia);by[k].com+=c.comissao});
     return Object.values(by).map(x=>({...x,pct:x.ps.reduce((a,b)=>a+b,0)/x.ps.length,ef:Math.round(x.ef.reduce((a,b)=>a+b,0)/x.ef.length)}))
@@ -31002,7 +31021,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
           <div class="mt-month" role="group" aria-label="Mês"><button onclick="mtMes(-1)" aria-label="Mês anterior">‹</button><b>${E(mesLabel(S.mes))}</b><button onclick="mtMes(1)" aria-label="Próximo mês">›</button></div>
           ${g?`<button class="mt-btn" onclick="mtRegras()">${ico('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>')}Comissões</button>
           ${abertas?`<button class="mt-btn" onclick="mtFecharMes()">${ico('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>')}Fechar mês</button>`:''}
-          <button class="mt-btn" onclick="mtMetaAnual()">${ico('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')}Meta anual</button>
+          ${raizParceiro()?'':`<button class="mt-btn" onclick="mtMetaAnual()">${ico('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')}Meta anual</button>`}
           <button class="mt-btn pri" onclick="mtNova()">+ Nova meta</button>`:''}
         </div>
       </div>
@@ -31035,7 +31054,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
       <ul class="gxx-bars">${seg.map(([n,v,c])=>`<li><div><b><i class="gxx-dot" style="background:${c}"></i>${n}</b></div><em>${v}</em></li>`).join('')}</ul>
       ${st.atencao?`<p class="gxx-al"><b>${st.atencao} meta${st.atencao>1?'s':''} abaixo do ritmo.</b> Até hoje o esperado era ${esp}% do mês.</p>`:`<p class="gxx-ok">Todas as metas estão no ritmo ou batidas.</p>`}`;
     // por área (gestor) ou por indicador (colaborador)
-    const grp={};cs.forEach(({m,c})=>{const k=g?(m.area||'operacional'):(m.titulo||'Meta');(grp[k]=grp[k]||[]).push(Math.min(150,c.pct))});
+    const grp={};cs.forEach(({m,c})=>{const k=g?areaTela(m.area):(m.titulo||'Meta');(grp[k]=grp[k]||[]).push(Math.min(150,c.pct))});
     const linhas=Object.entries(grp).map(([k,arr])=>{const a=AREAS[k]||{nome:k,cor:'#7C3AED'};const med=arr.reduce((x,y)=>x+y,0)/arr.length;return {n:g?a.nome:k,c:a.cor||'#7C3AED',v:med,q:arr.length}}).sort((a,b)=>b.v-a.v);
     const prog=`<ul class="gxx-prog">${linhas.map(l=>`<li><div class="t"><b>${E(l.n)}</b><small>${l.q} meta${l.q>1?'s':''}</small><em class="${l.v>=100?'fx-in':l.v<esp-5?'fx-out':''}">${Math.round(l.v)}%</em></div><div class="tr"><i style="width:${Math.min(100,l.v).toFixed(1)}%;background:${l.c}"></i><span class="esp" style="left:${Math.min(100,esp)}%" title="Esperado até hoje: ${esp}%"></span></div></li>`).join('')}</ul>
       <p class="sub" style="margin:8px 0 0">A marca vertical mostra onde cada área deveria estar hoje (${esp}% do mês).</p>`;
@@ -31360,14 +31379,14 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
   window.mtEditar=function(id){formMeta(meta(id))};
   function formMeta(m){
     if(!gestor())return;
-    const ed=!!m,area=m?.area||(S.area||'operacional');
+    const ed=!!m,area=m?.area||(S.area||(raizParceiro()?'comercial':'operacional'));
     const inds=k=>Object.entries(INDICADORES).filter(([,v])=>v.area===k);
     const pessoas=equipe();
     S.form={area,indicador:m?.indicador||inds(area)[0][0],sel:new Set(m?[String(m.userId)]:[])};
     const dr=gaveta(`
       <div class="mt-dr-h"><div><h2>${ed?'Editar meta':'Nova meta do mês'}</h2><small>${E(mesLabel(ed?m.mes:S.mes))}</small></div><button class="mt-x" onclick="mtFechar()" aria-label="Fechar">✕</button></div>
       <div class="mt-dr-b"><div class="mt-form">
-        <label class="mt-fld"><span>Área</span><select class="mt-in" id="mtf-area" onchange="mtfArea(this.value)" ${ed?'disabled':''}>${Object.entries(AREAS).map(([k,a])=>`<option value="${k}" ${k===area?'selected':''}>${escHtml(a.nome)}</option>`).join('')}</select></label>
+        <label class="mt-fld"><span>Área</span><select class="mt-in" id="mtf-area" onchange="mtfArea(this.value)" ${ed?'disabled':''}>${Object.entries(AREAS).filter(([k])=>areaKeys().includes(k)).map(([k,a])=>`<option value="${k}" ${k===areaTela(area)?'selected':''}>${escHtml(a.nome)}</option>`).join('')}</select></label>
         <label class="mt-fld"><span>Indicador</span><select class="mt-in" id="mtf-ind" onchange="mtfInd()" ${ed?'disabled':''}></select></label>
         <label class="mt-fld full"><span>Nome da meta</span><input class="mt-in" id="mtf-tit" value="${E(m?.titulo||'')}" placeholder="Gerado sozinho se ficar em branco"></label>
         <label class="mt-fld full"><span id="mtf-alvo-l">Meta (alvo)</span><input class="mt-in" id="mtf-alvo" type="text" inputmode="decimal" autocomplete="off" data-alvo="${E(m?.alvo||'')}" oninput="mtMoeda(this)" placeholder="Ex.: 88"></label>
@@ -31387,12 +31406,12 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
   window.mtfArea=function(area,ind){
     S.form.area=area;
     const sel=document.getElementById('mtf-ind');if(!sel)return;
-    sel.innerHTML=Object.entries(INDICADORES).filter(([,v])=>v.area===area).map(([k,v])=>`<option value="${k}" ${k===ind?'selected':''}>${escHtml(v.nome)}${v.un==='R$'?' (R$)':''}</option>`).join('');
+    sel.innerHTML=Object.entries(INDICADORES).filter(([,v])=>areaTela(v.area)===areaTela(area)).map(([k,v])=>`<option value="${k}" ${k===ind?'selected':''}>${escHtml(v.nome)}${v.un==='R$'?' (R$)':''}</option>`).join('');
     mtfInd();
   };
   window.mtfInd=function(){
     const k=document.getElementById('mtf-ind')?.value,ind=INDICADORES[k]||{};
-    S.form.indicador=k;
+    S.form.indicador=k;if(ind.area)S.form.area=ind.area;
     const w=document.getElementById('mtf-auto-w');if(w)w.style.display=ind.auto?'':'none';
     const s=document.getElementById('mtf-auto-s');if(s)s.textContent=ind.auto?`Soma ${ind.autoTxt} entre o início e o prazo, além dos itens lançados à mão.`:'';
     const l=document.getElementById('mtf-alvo-l');if(l)l.textContent=ind.un==='R$'?'Meta em R$':'Meta (quantidade)';
@@ -31450,6 +31469,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
       const u=pessoa(uid);if(!u)return;
       const m={id:uidm(),mes:inicio.slice(0,7),area:S.form.area,indicador:S.form.indicador,titulo,alvo,inicio,prazo,contarAuto,itens:[],
         userId:userId(u),userNome:u.nome||'',userEmail:u.email||'',criadoPor:sessionUser?.nome||'',criadoEm:new Date().toISOString(),fechamento:null};
+      if(raizParceiro())m.parceiroId=raizParceiro();
       DB.push('metas',m);n++;
       if(S.mes>=mesAtual()&&typeof gxNotify==='function')gxNotify({para:u,tipo:'tarefa',titulo:'Nova meta do mês',texto:`${titulo} · alvo ${ind.un==='R$'?BRL(alvo):NUM(alvo)}`,link:{kind:'metas'}});
     });
@@ -31504,8 +31524,8 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     if(ex)DB.update('metas_anuais',String(ano),dados);else DB.push('metas_anuais',{id:String(ano),...dados});
     mtFechar();toast(`Meta anual de ${ano} salva ✓ aparece no BI em até 1 minuto`,'#10B981');
   };
-  window.mtRegras=function(area){if(!gestor())return;if(area)S.regraArea=area;desenharRegras()};
-  function regraVazia(area,userId){return {id:uidm(),area,userId:userId||'',tipo:area==='comercial'?'faixas':area==='operacional'?'carteira':'unidade',squads:[],cfaixas:[{min:80,pct:1},{min:100,pct:2}],faixas:[{min:100,valor:500,modo:'fixo'},{min:120,valor:800,modo:'fixo'}],pct:3,pctAcima:5,valorUnidade:10,bonusMeta:200,minPct:0,ativo:true}}
+  window.mtRegras=function(area){if(!gestor())return;if(area)S.regraArea=area;if(raizParceiro()&&S.regraArea!=='comercial')S.regraArea='comercial';desenharRegras()};
+  function regraVazia(area,userId){return {id:uidm(),...(raizParceiro()?{parceiroId:raizParceiro()}:{}),area,userId:userId||'',tipo:area==='comercial'?'faixas':area==='operacional'?'carteira':'unidade',squads:[],cfaixas:[{min:80,pct:1},{min:100,pct:2}],faixas:[{min:100,valor:500,modo:'fixo'},{min:120,valor:800,modo:'fixo'}],pct:3,pctAcima:5,valorUnidade:10,bonusMeta:200,minPct:0,ativo:true}}
   function desenharRegras(){
     const area=S.regraArea,rs=regras().filter(r=>r.area===area).map(r=>S.rd[r.id]||r);
     const geral=rs.find(r=>!r.userId),esp=rs.filter(r=>r.userId);
@@ -31513,7 +31533,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     gaveta(`
       <div class="mt-dr-h"><div><h2>Comissões</h2><small>Altere e clique em <b>Salvar comissão</b>: as metas abertas recalculam. Meses fechados não mudam.</small></div><button class="mt-x" onclick="mtFechar()" aria-label="Fechar">✕</button></div>
       <div class="mt-dr-b">
-        <div class="mt-seg">${Object.entries(AREAS).map(([k,a])=>`<button class="${k===area?'on':''}" onclick="mtRegras('${k}')"><span class="dot" style="background:${a.cor}"></span>${escHtml(a.nome)}</button>`).join('')}</div>
+        <div class="mt-seg">${Object.entries(AREAS).filter(([k])=>raizParceiro()?k==='comercial':true).map(([k,a])=>`<button class="${k===area?'on':''}" onclick="mtRegras('${k}')"><span class="dot" style="background:${a.cor}"></span>${escHtml(k==='trafego'?'Operacional · tráfego':a.nome)}</button>`).join('')}</div>
         ${geral?regraHtml(geral,'Regra da área — vale para todos'):`<div class="mt-empty" style="padding:22px"><b>Sem regra para ${AREAS[area].nome}</b>Sem regra, a comissão fica R$ 0.<div style="margin-top:12px"><button class="mt-btn pri sm" onclick="mtRegraNova('${area}','')">Criar regra da área</button></div></div>`}
         ${esp.map(r=>regraHtml(r,`Regra só de ${E(pessoa(r.userId)?.nome||r.userNome||'pessoa')}`)).join('')}
         <div class="mt-fld"><span>Regra diferente para uma pessoa</span><div style="display:flex;gap:8px"><select class="mt-in" id="mt-rg-p" style="flex:1"><option value="">Escolha a pessoa…</option>${semRegra.map(u=>`<option value="${E(userId(u))}">${E(u.nome)}</option>`).join('')}</select><button class="mt-btn sm" onclick="mtRegraNova('${area}',document.getElementById('mt-rg-p').value)">Adicionar</button></div><small>A regra da pessoa vale no lugar da regra da área.</small></div>
@@ -35687,7 +35707,7 @@ body.gx-app #toast{left:12px!important;right:12px!important;bottom:calc(84px + e
 (function(){
   const app=()=>document.body.classList.contains('gx-app');
   // Abas do Comercial (mesmas que a pessoa tem no menu lateral)
-  const ABAS=[['pipeline','Pipeline'],['tarefas','Tarefas'],['relatorio','Relatório'],['equipe','Equipe'],['cadastro','Cadastro']];
+  const ABAS=[['pipeline','Pipeline'],['tarefas','Tarefas'],['relatorio','Relatório'],['cadastro','Cadastro']];
   function comAtual(){for(const [k] of ABAS){const el=document.getElementById('com-tab-'+k);if(el&&el.style.display!=='none'&&el.offsetParent!==null)return k}return 'pipeline'}
   function comnav(){
     const pg=document.getElementById('page-comercial');if(!pg)return;
@@ -36717,7 +36737,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
   const chip=(t,txt)=>`<span class="gxr-chip ${t}">${E(txt)}</span>`;
   function metaMes(ano,m){ // 05.14e: soma das metas dos funis (Plano de metas do Pipeline); senão, metas antigas da Central de metas; senão, meta anual ÷ 12
     try{if(typeof window.gxMfMetaMes==='function'){const mf=window.gxMfMetaMes(ano,m);if(mf!=null)return mf}}catch(e){}
-    try{const mm=ano+'-'+pad(m+1);const ms=(DB.get('metas')||[]).filter(x=>!x.deleted&&x.mes===mm&&x.area==='comercial'&&(!x.indicador||x.indicador==='vendas'));
+    try{const mm=ano+'-'+pad(m+1);const ms=(DB.get('metas')||[]).filter(x=>!x.deleted&&!x.parceiroId&&x.mes===mm&&x.area==='comercial'&&(!x.indicador||x.indicador==='vendas'));
       const s=ms.reduce((a,x)=>a+(+x.alvo||0),0);if(s>0)return s;
       const an=(DB.get('metas_anuais')||[]).find(x=>String(x.id)===String(ano));if(an&&+an.empresa>0)return +an.empresa/12}catch(e){}
     return 0;
@@ -37382,7 +37402,7 @@ html[data-theme="dark"] #gxcp-root{--cp-ps:rgba(124,58,237,.18);--cp-oks:rgba(16
   const parseVal=s=>{if(typeof s==='number')return s;s=String(s||'').replace(/[^\d,.-]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0};
   const DIAS_SEM=[['1','Seg'],['2','Ter'],['3','Qua'],['4','Qui'],['5','Sex'],['6','Sáb'],['0','Dom']];
   const BASE=[
-    {k:'dias',nome:'Funcionamento/mês',on:true},{k:'trab',nome:'Dias trabalhados',on:true},{k:'rest',nome:'Dias a trabalhar',on:true},
+    {k:'dias',nome:'Funcionamento/mês',on:true},
     {k:'meta',nome:'Meta',on:true},{k:'vend',nome:'Vendas até o momento',on:true},{k:'falta',nome:'Faltam',on:true},
     {k:'fdia',nome:'Faltam/dia',on:true},{k:'pct',nome:'% atingida',on:true},{k:'proj',nome:'Projeção de vendas',on:true},
     {k:'pproj',nome:'% da projeção',on:true},{k:'qtd',nome:'Vendas fechadas (qtd.)',on:false},{k:'ticket',nome:'Ticket médio do mês',on:false}
@@ -37392,15 +37412,23 @@ html[data-theme="dark"] #gxcp-root{--cp-ps:rgba(124,58,237,.18);--cp-oks:rgba(16
   const meusIds=()=>[sessionUser?.id,sessionUser?.supabaseId,sessionUser?.email].filter(Boolean).map(x=>String(x).toLowerCase());
 
   // ── dados ──
-  const reg=id=>(DB.get(COL)||[]).find(x=>x&&String(x.id)===String(id))||null;
-  function salvar(id,patch){
+  // 05.14i: parceiro usa registros próprios (p_<raiz>__…), com parceiroId para a regra do banco
+  const raiz=()=>{try{return window.__gxMtRaiz?window.__gxMtRaiz():''}catch(e){return ''}};
+  const pid=id=>raiz()?'p_'+raiz()+'__'+id:id;
+  const reg=id=>(DB.get(COL)||[]).find(x=>x&&String(x.id)===pid(id))||null;
+  function salvar(id0,patch){
+    const id=pid(id0);
     const meta={atualizadoEm:new Date().toISOString(),atualizadoPor:sessionUser?.id||''};
-    if(reg(id))DB.update(COL,id,Object.assign({},patch,meta));else DB.push(COL,Object.assign({id},patch,meta));
+    if(raiz())meta.parceiroId=raiz();
+    if((DB.get(COL)||[]).some(x=>x&&String(x.id)===id))return DB.update(COL,id,Object.assign({},patch,meta));
+    DB.push(COL,Object.assign({id},patch,meta));
   }
   function cfg(){
     const r=reg('comercial__cfg')||{};
     const lista=Array.isArray(r.lista)&&r.lista.length?r.lista.map(x=>Object.assign({},x)):BASE.map(x=>({k:x.k,nome:x.nome,on:x.on}));
     BASE.forEach(b=>{if(!lista.some(x=>x.k===b.k))lista.push({k:b.k,nome:b.nome,on:false})});
+    const fora=['trab','rest']; // 05.14g: removidos da tabela
+    for(let i=lista.length-1;i>=0;i--)if(fora.includes(lista[i].k))lista.splice(i,1);
     return {lista,dias:Array.isArray(r.dias)&&r.dias.length?r.dias.map(String):['1','2','3','4','5','6']};
   }
   const diasMesReg=m=>{const r=reg('comercial__'+m);return r&&+r.diasMes>0?+r.diasMes:null};
