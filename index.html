@@ -2422,7 +2422,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14m</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.14n</span></div>
   </div>
 </aside>
 
@@ -30866,8 +30866,10 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     return {realizado,alvo,pct,comissao:com.valor+bonus,comissaoRegra:com.valor,bonus,comissaoTxt:com.txt+(bonus?` + bônus de ${BRL(bonus)}`:''),regraId:regra?.id||'',eficiencia,auto,fechado:false,carteiraBase:com.base,carteiraN:com.nCli,regraTipo:regra?.tipo||''};
   }
   function regraDe(m){
-    const rs=regras().filter(r=>r.ativo!==false);
-    return rs.find(r=>r.area===m.area&&r.userId&&String(r.userId)===String(m.userId))||rs.find(r=>r.area===m.area&&!r.userId)||null;
+    // 05.14n: tudo é Operacional — metas de tráfego usam a regra do Operacional (a regra antiga de tráfego fica guardada, sem uso)
+    const rs=regras().filter(r=>r.ativo!==false&&r.area!=='trafego');
+    const a=areaTela(m.area);
+    return rs.find(r=>areaTela(r.area)===a&&r.userId&&String(r.userId)===String(m.userId))||rs.find(r=>areaTela(r.area)===a&&!r.userId)||null;
   }
   // ── Carteira de clientes (base da comissão do Operacional) ──
   // Valor mensal de cada cliente = MRR (LTV ÷ período do contrato); sem período, usa o LTV como valor do mês.
@@ -31560,7 +31562,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     if(ex)DB.update('metas_anuais',String(ano),dados);else DB.push('metas_anuais',{id:String(ano),...dados});
     mtFechar();toast(`Meta anual de ${ano} salva ✓ aparece no BI em até 1 minuto`,'#10B981');
   };
-  window.mtRegras=function(area){if(!gestor())return;if(area)S.regraArea=area;if(raizParceiro()&&S.regraArea!=='comercial')S.regraArea='comercial';desenharRegras()};
+  window.mtRegras=function(area){if(!gestor())return;if(area)S.regraArea=area;if(S.regraArea==='trafego')S.regraArea='operacional';if(raizParceiro()&&S.regraArea!=='comercial')S.regraArea='comercial';desenharRegras()};
   function regraVazia(area,userId){return {id:uidm(),...(raizParceiro()?{parceiroId:raizParceiro()}:{}),area,userId:userId||'',tipo:area==='comercial'?'faixas':area==='operacional'?'carteira':'unidade',squads:[],cfaixas:[{min:80,pct:1},{min:100,pct:2}],faixas:[{min:100,valor:500,modo:'fixo'},{min:120,valor:800,modo:'fixo'}],pct:3,pctAcima:5,valorUnidade:10,bonusMeta:200,minPct:0,ativo:true}}
   function desenharRegras(){
     const area=S.regraArea,rs=regras().filter(r=>r.area===area).map(r=>S.rd[r.id]||r);
@@ -31569,7 +31571,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
     gaveta(`
       <div class="mt-dr-h"><div><h2>Comissões</h2><small>Altere e clique em <b>Salvar comissão</b>: as metas abertas recalculam. Meses fechados não mudam.</small></div><button class="mt-x" onclick="mtFechar()" aria-label="Fechar">✕</button></div>
       <div class="mt-dr-b">
-        <div class="mt-seg">${Object.entries(AREAS).filter(([k])=>raizParceiro()?k==='comercial':true).map(([k,a])=>`<button class="${k===area?'on':''}" onclick="mtRegras('${k}')"><span class="dot" style="background:${a.cor}"></span>${escHtml(k==='trafego'?'Operacional · tráfego':a.nome)}</button>`).join('')}</div>
+        <div class="mt-seg">${Object.entries(AREAS).filter(([k])=>raizParceiro()?k==='comercial':k!=='trafego').map(([k,a])=>`<button class="${k===area?'on':''}" onclick="mtRegras('${k}')"><span class="dot" style="background:${a.cor}"></span>${escHtml(a.nome)}</button>`).join('')}</div>
         ${geral?regraHtml(geral,'Regra da área — vale para todos'):`<div class="mt-empty" style="padding:22px"><b>Sem regra para ${AREAS[area].nome}</b>Sem regra, a comissão fica R$ 0.<div style="margin-top:12px"><button class="mt-btn pri sm" onclick="mtRegraNova('${area}','')">Criar regra da área</button></div></div>`}
         ${esp.map(r=>regraHtml(r,`Regra só de ${E(pessoa(r.userId)?.nome||r.userNome||'pessoa')}`)).join('')}
         <div class="mt-fld"><span>Regra diferente para uma pessoa</span><div style="display:flex;gap:8px"><select class="mt-in" id="mt-rg-p" style="flex:1"><option value="">Escolha a pessoa…</option>${semRegra.map(u=>`<option value="${E(userId(u))}">${E(u.nome)}</option>`).join('')}</select><button class="mt-btn sm" onclick="mtRegraNova('${area}',document.getElementById('mt-rg-p').value)">Adicionar</button></div><small>A regra da pessoa vale no lugar da regra da área.</small></div>
