@@ -2426,7 +2426,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16h</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16j</span></div>
   </div>
 </aside>
 
@@ -38094,7 +38094,8 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
       ${campo('sobre','Descrição','Ex.: Somos uma aceleradora de vendas para pequenas e médias empresas. Ajudamos o empresário a gerar leads com tráfego pago e transformar contatos em vendas...',true)}`;
     else if(sec==='digital')corpo=`<h3>Presença digital</h3><p class="bia-sub">Onde o lead encontra a empresa. A BIA passa esses links quando fizer sentido (ex.: "veja nossos cases no Instagram") e usa o que você descrever abaixo.</p>
       <label class="bia-lb" for="bia-f-instagram">Instagram</label><input id="bia-f-instagram" class="bia-in1" value="${E(c.instagram||'')}" placeholder="@suaempresa ou https://instagram.com/suaempresa" oninput="gxBiaSet('instagram',this.value)">
-      <label class="bia-lb" for="bia-f-site">Site</label><input id="bia-f-site" class="bia-in1" value="${E(c.site||'')}" placeholder="https://suaempresa.com.br" oninput="gxBiaSet('site',this.value)">
+      <label class="bia-lb" for="bia-f-site">Site</label><div style="display:flex;gap:8px"><input id="bia-f-site" class="bia-in1" value="${E(c.site||'')}" placeholder="https://suaempresa.com.br" oninput="gxBiaSet('site',this.value)"><button type="button" class="bia-btn p" style="flex:0 0 auto" onclick="gxBiaLerSite(this)">Ler o site</button></div>
+      <small style="display:block;margin-top:4px;color:var(--muted);font-size:12px">A BIA abre a página inicial e até 5 páginas internas (sobre, serviços, contato…) e guarda o texto em Material de apoio.</small>
       <label class="bia-lb" for="bia-f-gmn">Google Meu Negócio</label><input id="bia-f-gmn" class="bia-in1" value="${E(c.gmn||'')}" placeholder="Link do perfil no Google (avaliações e endereço)" oninput="gxBiaSet('gmn',this.value)">
       <label class="bia-lb" for="bia-f-outros">Outros links (YouTube, LinkedIn, cases, cardápio…)</label><input id="bia-f-outros" class="bia-in1" value="${E(c.outrosLinks||'')}" placeholder="Separe por vírgula" oninput="gxBiaSet('outrosLinks',this.value)">
       ${campo('digitalObs','O que o lead encontra nesses canais','Ex.: No Instagram temos depoimentos de clientes nos destaques "Resultados". No Google temos nota 4,9 com 120 avaliações. Endereço: ...')}`;
@@ -38137,7 +38138,9 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
     const fuTxt=semWa?'Conecte o seu WhatsApp em Integrações para usar.':ag.provider==='meta'?'Na conexão oficial da Meta precisa de modelo aprovado (em breve).':`Hoje: ${ag.followupsHoje} de ${ag.followupLimite} follow-ups · seg–sex 9h–19h e sáb 9h–13h`;
     return `<div class="bia-hb"><div class="bia-t">Atender no WhatsApp <span class="bia-tag ok">Fase 4</span>${sw(ag.atender,"gxBiaSetAg('atender')",semWa)}</div>
         <p>A BIA responde o <b>lead novo</b> na hora, se apresenta como assistente virtual, qualifica e marca a reunião com link do Meet na sua Google Agenda. Quando você manda qualquer mensagem na conversa, ela para. Pedido de desconto, reclamação ou pedido de humano: ela te chama no sino.</p>
-        <div class="bia-cfg">${atTxt}</div></div>
+        <div class="bia-cfg">${atTxt}</div>
+        <label class="bia-lb" for="bia-teste-nums" style="margin:4px 0 0">Números de teste <small style="font-weight:400;color:var(--muted)">(a BIA responde esses números mesmo se já houver conversa)</small></label>
+        <div style="display:flex;gap:8px"><input id="bia-teste-nums" class="bia-in1" value="${E(ag.numerosTeste||'')}" placeholder="Ex.: 21 99999-0000, 11 98888-7777"><button type="button" class="bia-btn" onclick="gxBiaSalvarTeste(this)">Salvar</button></div></div>
       <div class="bia-hb"><div class="bia-t">Follow-up automático <span class="bia-tag ok">Fase 3</span>${sw(ag.followup,"gxBiaSetAg('followup')",semWa||ag.provider==='meta')}</div>
         <p>Para leads em aberto que pararam de responder, a BIA envia sozinha uma mensagem personalizada depois de 1, 3 e 7 dias (até 3 vezes). Se o lead responder, ela para e a vez é sua. Cada envio fica no Histórico do negócio.</p>
         <div class="bia-cfg">${fuTxt}</div></div>
@@ -38190,6 +38193,10 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
   window.gxBiaSetAg=async function(campo){
     if(!ag)return;const novo=!ag[campo];
     try{await apiAg('set',{campo,ativo:novo});ag[campo]=novo;render();t(novo?'Habilidade ligada ✓':'Habilidade desligada',novo?'#10B981':'#64748B')}catch(e){t(e.message,'#EF4444')}
+  };
+  window.gxBiaSalvarTeste=async function(b){
+    const v=document.getElementById('bia-teste-nums')?.value||'';
+    try{const j=await apiAg('set_teste',{numeros:v});ag.numerosTeste=j.numerosTeste;render();t('Números de teste salvos ✓ Mande uma mensagem de um deles para o seu WhatsApp.','#10B981')}catch(e){t(e.message,'#EF4444')}
   };
   window.gxBiaAvaliarAgora=async function(b){
     if(b){b.disabled=true;b.textContent='Avaliando… (até 2 min)'}
@@ -38244,6 +38251,12 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
     }catch(e){lendoPdf='';render();t(e.message||'Não consegui ler o PDF.','#EF4444')}
   };
   window.gxBiaSalvar=salvar;
+  window.gxBiaLerSite=async function(b){
+    const url=String(cerebro().site||'').trim();if(!url){t('Escreva o endereço do site primeiro.','#EF4444');return}
+    if(b){b.disabled=true;b.textContent='Lendo o site…'}
+    try{const j=await api('ler_site',{url});const c=cerebro();c.arquivos=(c.arquivos||[]).filter(a=>a.nome!==j.nome);c.arquivos.push({nome:j.nome,texto:j.texto,origem:'site'});render();t(`Site lido (${j.paginas} página${j.paginas===1?'':'s'}) ✓ Confira em Material de apoio e clique em Salvar treinamento.`,'#10B981')}
+    catch(e){t(e.message,'#EF4444');render()}
+  };
   window.gxBiaDescartar=()=>{rascunho=null;render()};
   window.gxBiaResumo=async function(){
     const novo=!st.resumoAtivo;
