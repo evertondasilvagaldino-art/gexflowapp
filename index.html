@@ -2426,7 +2426,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16b</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16g</span></div>
   </div>
 </aside>
 
@@ -38027,7 +38027,16 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
   'use strict';
   const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const COL='bia_cerebro';
-  let lendoPdf='';
+  const AV='<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 30 156 156" aria-hidden="true" focusable="false"> <defs> <linearGradient id="biaav-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EC4899"/><stop offset=".55" stop-color="#A855F7"/><stop offset="1" stop-color="#6D28D9"/></linearGradient> <linearGradient id="biaav-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A241A"/><stop offset="1" stop-color="#140B07"/></linearGradient> <linearGradient id="biaav-sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BC845D"/><stop offset="1" stop-color="#A36C48"/></linearGradient> <linearGradient id="biaav-bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E1065"/><stop offset="1" stop-color="#1E0B47"/></linearGradient> <clipPath id="biaav-cc"><circle cx="100" cy="100" r="100"/></clipPath> </defs> <g clip-path="url(#biaav-cc)"> <rect width="200" height="200" fill="url(#biaav-g)"/> <circle cx="168" cy="30" r="56" fill="#fff" opacity=".09"/> <path d="M62 92c0-34 17-52 39-52s38 18 38 52v62c0 8 4 14 8 18H53c4-4 9-10 9-18z" fill="url(#biaav-h)"/> <path d="M36 210c2-36 26-52 64-52s62 16 64 52z" fill="url(#biaav-bl)"/> <path d="M84 160l16 34 16-34c-5-2-10-3-16-3s-11 1-16 3z" fill="#F8FAFC"/> <path d="M84 160l16 34-24-12-6-18z" fill="#3B1785"/><path d="M116 160l-16 34 24-12 6-18z" fill="#3B1785"/> <circle cx="132" cy="182" r="3" fill="#FDE68A"/> <path d="M89 130h22v22c0 6-5 11-11 11s-11-5-11-11z" fill="#9C6444"/> <ellipse cx="100" cy="103" rx="30" ry="35" fill="url(#biaav-sk)"/> <ellipse cx="70" cy="105" rx="4.5" ry="7.5" fill="#A36C48"/><ellipse cx="130" cy="105" rx="4.5" ry="7.5" fill="#A36C48"/> <circle cx="130.5" cy="115" r="2.4" fill="#FDE68A"/> <path d="M68 98c-2-26 12-44 34-44 20 0 34 14 33 38-8-16-22-24-40-22-10 10-18 18-27 28z" fill="url(#biaav-h)"/> <path d="M98 56c14 0 26 8 31 20-8-8-18-12-30-12z" fill="#5A3A2A" opacity=".6"/> <path d="M66 100c0-24 15-40 34-40s34 16 34 40" fill="none" stroke="#E9E5F5" stroke-width="3" opacity="0"/> <rect x="64" y="98" width="9" height="16" rx="4.5" fill="#F5F3FF"/> <path d="M69 113q2 14 18 16" fill="none" stroke="#F5F3FF" stroke-width="2.4" stroke-linecap="round"/> <circle cx="88" cy="129" r="3" fill="#F5F3FF"/> <path d="M81 94q7-4 14-1" stroke="#1C120D" stroke-width="2.6" fill="none" stroke-linecap="round"/> <path d="M105 93q7-3 14 1" stroke="#1C120D" stroke-width="2.6" fill="none" stroke-linecap="round"/> <ellipse cx="88" cy="103" rx="3.3" ry="3.9" fill="#1C120D"/><ellipse cx="112" cy="103" rx="3.3" ry="3.9" fill="#1C120D"/> <circle cx="89.2" cy="101.8" r="1.1" fill="#fff"/><circle cx="113.2" cy="101.8" r="1.1" fill="#fff"/> <path d="M83.5 100l-2.6-2M116.5 100l2.6-2" stroke="#1C120D" stroke-width="1.4" stroke-linecap="round"/> <path d="M99 108q-3 7 1 9" stroke="#8A5A3C" stroke-width="1.6" fill="none" stroke-linecap="round"/> <path d="M88 121q12 10 24 0q-2 9-12 9t-12-9z" fill="#B91C3C"/> <path d="M90.5 122.5q9.5 4 19 0q-1.5 3.5-9.5 3.5t-9.5-3.5z" fill="#fff"/> <circle cx="79" cy="114" r="5" fill="#F472B6" opacity=".22"/><circle cx="121" cy="114" r="5" fill="#F472B6" opacity=".22"/> </g> </svg>';
+  window.GX_BIA_AVATAR=AV;
+  let lendoPdf='',ag=null,agErro='',avals=null;
+  async function apiAg(acao,extra){
+    const token=await getGexSupabaseToken();
+    const r=await fetch(getSupabaseFunctionUrl('bia-agente'),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({acao,...(extra||{})})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.ok===false)throw new Error(j.error||'Não foi possível agora.');
+    return j;
+  }
   let st=null,carregando=false,aba='cerebro',sec='sobre',chat=[],fontes=[],uso=null,enviando=false,rascunho=null;
   const SECS=[
     ['sobre','Sobre a empresa',c=>!!(String(c.empresa||'').trim()&&String(c.sobre||'').trim())],
@@ -38061,15 +38070,15 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
     const pg=document.getElementById('page-bia');if(!pg)return;
     if(!st){pg.innerHTML=`<div class="bia"><div class="bia-load">${carregando?'Carregando a BIA…':'Não foi possível abrir a BIA agora.'}${carregando?'':' <button class="bia-btn" onclick="gxBiaAbrir(true)">Tentar de novo</button>'}</div></div>`;return}
     const c=cerebro(),feitas=SECS.filter(s=>s[2](c)).length;
-    const abas=st.treina?[['cerebro','Cérebro'],['hab','Habilidades'],['teste','Testar a BIA'],['uso','Uso e custo']]:[['hab','Habilidades']];
+    const abas=st.treina?[['cerebro','Cérebro'],['hab','Habilidades'],['teste','Testar a BIA'],['aval','Avaliações'],['uso','Uso e custo']]:[['hab','Habilidades'],['aval','Minhas avaliações']];
     if(!abas.some(a=>a[0]===aba))aba=abas[0][0];
     pg.innerHTML=`<div class="bia">
-      <div class="bia-hd"><div class="bia-av" aria-hidden="true">BIA</div>
+      <div class="bia-hd"><div class="bia-avw"><div class="bia-av" aria-hidden="true">${AV}</div><span class="bia-selo" aria-hidden="true">bia<i>✦</i></span></div>
         <div><h1>BIA</h1><p>Agente de IA${c.empresa?' da '+E(c.empresa):''} · ${st.treina?'treinada pela sua equipe':'resumos automáticos das suas conversas'}</p></div>
         ${st.treina?`<div class="bia-prog"><span>Treinamento</span><b>${feitas} de ${SECS.length} seções</b><div class="bia-bar"><i style="width:${Math.round(feitas/SECS.length*100)}%"></i></div></div>`:''}</div>
       ${st.temChave?'':`<div class="bia-aviso">A BIA ainda não está ligada: falta cadastrar a chave da Anthropic (ANTHROPIC_API_KEY) nos Secrets do Supabase. ${st.treina?'Você já pode treinar o Cérebro.':''}</div>`}
       <div class="bia-tabs" role="tablist">${abas.map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===aba}" class="${k===aba?'on':''}" onclick="gxBiaAba('${k}')">${n}</button>`).join('')}</div>
-      <div class="bia-pane">${aba==='cerebro'?telaCerebro(c):aba==='hab'?telaHab():aba==='teste'?telaTeste():telaUso()}</div></div>`;
+      <div class="bia-pane">${aba==='cerebro'?telaCerebro(c):aba==='hab'?telaHab():aba==='teste'?telaTeste():aba==='aval'?telaAval():telaUso()}</div></div>`;
     if(aba==='teste'){const m=document.getElementById('bia-msgs');if(m)m.scrollTop=m.scrollHeight}
   }
   function campo(k,rot,ph,alto){const c=cerebro();return `<label class="bia-lb" for="bia-f-${k}">${rot}</label><textarea id="bia-f-${k}" class="bia-in${alto?' alto':''}" placeholder="${E(ph)}" oninput="gxBiaSet('${k}',this.value)">${E(c[k]||'')}</textarea>`}
@@ -38109,12 +38118,38 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
         <p>Depois de 30 min de conversa parada no seu WhatsApp, a BIA escreve um resumo no Histórico do negócio daquele contato. Só conversas ligadas a um negócio em aberto.</p>
         <div class="bia-cfg">${resumoTxt}</div>
         ${st.resumoAtivo&&st.temChave?'<div><button type="button" class="bia-btn" onclick="gxBiaAgora(this)">Resumir agora</button></div>':''}</div>
-      <div class="bia-hb"><div class="bia-t">Avaliar o vendedor <span class="bia-tag">Em breve</span>${sw(false,'',true)}</div><p>Nota para cada atendimento seguindo o seu Processo de vendas e relatório para o gerente.</p></div>
-      <div class="bia-hb"><div class="bia-t">Follow-up <span class="bia-tag">Em breve</span>${sw(false,'',true)}</div><p>Encontra leads parados e escreve a mensagem certa. Começa sugerindo — o vendedor envia com 1 clique.</p></div>
-      <div class="bia-hb"><div class="bia-t">Atender no WhatsApp <span class="bia-tag">Em breve</span>${sw(false,'',true)}</div><p>Responde leads, qualifica, agenda reunião e chama um humano quando precisar.</p></div></div>`;
+      ${habAgente(sw)}</div>`;
+  }
+  function habAgente(sw){
+    if(!ag)return `<div class="bia-hb"><p>${agErro?E(agErro):'Carregando habilidades…'}</p></div>`;
+    const semWa=!ag.whatsapp;
+    const atTxt=semWa?'Conecte o seu WhatsApp em Integrações para usar.':ag.agenda?`Agenda Google conectada ✓ · conversas atendidas hoje: ${ag.conversasHoje}`:'Sua Google Agenda não está conectada: a BIA atende, mas passa para você marcar a reunião. Conecte em Integrações › Google Agenda.';
+    const fuTxt=semWa?'Conecte o seu WhatsApp em Integrações para usar.':ag.provider==='meta'?'Na conexão oficial da Meta precisa de modelo aprovado (em breve).':`Hoje: ${ag.followupsHoje} de ${ag.followupLimite} follow-ups · seg–sex 9h–19h e sáb 9h–13h`;
+    return `<div class="bia-hb"><div class="bia-t">Atender no WhatsApp <span class="bia-tag ok">Fase 4</span>${sw(ag.atender,"gxBiaSetAg('atender')",semWa)}</div>
+        <p>A BIA responde o <b>lead novo</b> na hora, se apresenta como assistente virtual, qualifica e marca a reunião com link do Meet na sua Google Agenda. Quando você manda qualquer mensagem na conversa, ela para. Pedido de desconto, reclamação ou pedido de humano: ela te chama no sino.</p>
+        <div class="bia-cfg">${atTxt}</div></div>
+      <div class="bia-hb"><div class="bia-t">Follow-up automático <span class="bia-tag ok">Fase 3</span>${sw(ag.followup,"gxBiaSetAg('followup')",semWa||ag.provider==='meta')}</div>
+        <p>Para leads em aberto que pararam de responder, a BIA envia sozinha uma mensagem personalizada depois de 1, 3 e 7 dias (até 3 vezes). Se o lead responder, ela para e a vez é sua. Cada envio fica no Histórico do negócio.</p>
+        <div class="bia-cfg">${fuTxt}</div></div>
+      <div class="bia-hb"><div class="bia-t">Avaliar o vendedor <span class="bia-tag ok">Fase 2</span>${sw(ag.avaliacao,"gxBiaSetAg('avaliacao')",!ag.podeAvaliacao)}</div>
+        <p>Todo dia às 19h a BIA dá nota para as conversas do dia de cada vendedor, seguindo o seu Processo de vendas. Gestores recebem o resumo da equipe no sino; cada vendedor recebe só a nota dele.</p>
+        <div class="bia-cfg">${ag.podeAvaliacao?(ag.avaliacao?'Ligada para a equipe toda':'Desligada'):(ag.avaliacao?'Ligada pelo seu gestor':'Desligada')}</div>
+        ${ag.podeAvaliacao&&ag.avaliacao?'<div><button type="button" class="bia-btn" onclick="gxBiaAvaliarAgora(this)">Avaliar agora</button> <button type="button" class="bia-btn" onclick="gxBiaAba(\'aval\')">Ver avaliações</button></div>':''}</div>`;
+  }
+  function telaAval(){
+    if(!avals){apiAg('avaliacoes').then(j=>{avals=j.lista||[];if(aba==='aval')render()}).catch(e=>{avals={erro:e.message};if(aba==='aval')render()});return '<div class="bia-load">Carregando…</div>'}
+    if(avals.erro)return `<div class="bia-load">${E(avals.erro)}</div>`;
+    if(!avals.length)return '<div class="bia-card"><h3>Nenhuma avaliação ainda</h3><p class="bia-sub">As avaliações saem todo dia às 19h para quem conversou com leads no WhatsApp durante o dia.</p></div>';
+    const dias={};avals.forEach(a=>{(dias[a.dia]=dias[a.dia]||[]).push(a)});
+    const cor=n=>n>=8?'#15803D':n>=6?'#B45309':'#DC2626';
+    return Object.keys(dias).sort().reverse().map(d=>`<div class="bia-card" style="margin-bottom:14px"><h3>${E(d.split('-').reverse().join('/'))}</h3>
+      ${dias[d].sort((a,b)=>b.nota-a.nota).map(a=>{const det=a.detalhes||{};return `<div class="bia-av-l"><div class="bia-av-h"><b>${E(a.nome)}</b><span class="bia-nota-p" style="background:${cor(a.nota)}">${Number(a.nota).toFixed(1).replace('.',',')}</span><small>${a.conversas} conversa(s)</small></div>
+        <p>${E(a.resumo||'')}</p>
+        ${(det.pontos_fortes||[]).length?`<p class="bia-av-ok">✓ ${(det.pontos_fortes||[]).slice(0,3).map(E).join(' · ')}</p>`:''}
+        ${(det.melhorar||[]).length?`<p class="bia-av-mel">↗ ${(det.melhorar||[]).slice(0,3).map(E).join(' · ')}</p>`:''}</div>`}).join('')}</div>`).join('');
   }
   function telaTeste(){
-    return `<div class="bia-chat"><div><div class="bia-msgs" id="bia-msgs">${chat.length?chat.map(m=>`<div class="bia-m ${m.de==='bia'?'b':'l'}">${E(m.texto).replace(/\n/g,'<br>')}<small>${m.de==='bia'?'BIA':'você (como lead)'}</small></div>`).join(''):'<div class="bia-vz2">Escreva como se fosse um lead chegando pelo anúncio. A BIA responde usando o Cérebro. Nada é enviado para o WhatsApp.</div>'}${enviando?'<div class="bia-m b bia-dig" aria-live="polite">digitando…</div>':''}</div>
+    return `<div class="bia-chat"><div><div class="bia-msgs" id="bia-msgs">${chat.length?chat.map(m=>m.de==='bia'?`<div class="bia-mr"><div class="bia-m b">${E(m.texto).replace(/\n/g,'<br>')}<small>BIA</small></div><span class="bia-mav">${AV}</span></div>`:`<div class="bia-m l">${E(m.texto).replace(/\n/g,'<br>')}<small>você (como lead)</small></div>`).join(''):'<div class="bia-vz2">Escreva como se fosse um lead chegando pelo anúncio. A BIA responde usando o Cérebro. Nada é enviado para o WhatsApp.</div>'}${enviando?`<div class="bia-mr"><div class="bia-m b bia-dig" aria-live="polite">digitando…</div><span class="bia-mav">${AV}</span></div>`:''}</div>
       <form class="bia-send" onsubmit="event.preventDefault();gxBiaEnviar()"><input id="bia-in-msg" class="bia-in1" placeholder="Escreva como se fosse um lead…" autocomplete="off" ${enviando?'disabled':''}><button class="bia-btn p" ${enviando||!st.temChave?'disabled':''}>Enviar</button></form></div>
       <div class="bia-card"><h3>De onde veio a resposta</h3><p class="bia-sub">O que a BIA usou do Cérebro na última resposta. Se errou, corrija o treinamento.</p>
       ${fontes.length?'<ul class="bia-fon">'+fontes.map(f=>`<li>${E(f)}</li>`).join('')+'</ul>':'<p class="bia-sub">—</p>'}
@@ -38138,8 +38173,19 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
     carregando=true;render();
     try{st=await api('status')}catch(e){st=null;console.warn('[BIA]',e)}
     carregando=false;rascunho=null;render();
+    try{ag=await apiAg('status');agErro=''}catch(e){ag=null;agErro=e.message}
+    if(aba==='hab')render();
   };
-  window.gxBiaAba=k=>{aba=k;if(k==='uso')uso=null;render()};
+  window.gxBiaAba=k=>{aba=k;if(k==='uso')uso=null;if(k==='aval')avals=null;render()};
+  window.gxBiaSetAg=async function(campo){
+    if(!ag)return;const novo=!ag[campo];
+    try{await apiAg('set',{campo,ativo:novo});ag[campo]=novo;render();t(novo?'Habilidade ligada ✓':'Habilidade desligada',novo?'#10B981':'#64748B')}catch(e){t(e.message,'#EF4444')}
+  };
+  window.gxBiaAvaliarAgora=async function(b){
+    if(b){b.disabled=true;b.textContent='Avaliando… (até 2 min)'}
+    try{const j=await apiAg('avaliar_agora');const n=Object.values(j.avaliar||{}).reduce((s,x)=>s+Number(x||0),0);avals=null;t(n?`${n} vendedor(es) avaliado(s) ✓`:'Nenhuma conversa com lead hoje para avaliar.',n?'#10B981':'#64748B');if(n){aba='aval'}render()}
+    catch(e){t(e.message,'#EF4444');render()}
+  };
   window.gxBiaSec=k=>{sec=k;render()};
   window.gxBiaSet=(k,v)=>{cerebro()[k]=v};
   window.gxBiaProd=(i,k,v)=>{const p=cerebro().produtos[i];if(p)p[k]=v};
@@ -38202,7 +38248,8 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
   window.gxBiaEnviar=async function(){
     const inp=document.getElementById('bia-in-msg');const v=String(inp?.value||'').trim();if(!v||enviando)return;
     chat.push({de:'lead',texto:v});enviando=true;render();
-    try{const j=await api('testar',{mensagens:chat});chat.push({de:'bia',texto:j.resposta||'…'});fontes=j.fontes||[]}
+    chat=chat.filter(m=>!(m.de==='bia'&&/^[.…\s]*$/.test(m.texto||'')));
+    try{const j=await api('testar',{mensagens:chat});if(!String(j.resposta||'').trim())throw new Error('A BIA não conseguiu responder essa. Tente de novo.');chat.push({de:'bia',texto:j.resposta});fontes=j.fontes||[]}
     catch(e){chat.pop();t(e.message,'#EF4444')}
     enviando=false;render();setTimeout(()=>document.getElementById('bia-in-msg')?.focus(),30);
   };
@@ -38230,7 +38277,15 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
 .bia *{letter-spacing:normal}
 .bia-load{padding:40px;text-align:center;color:var(--muted)}
 .bia-hd{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.bia-av{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#8B5CF6,#6D28D9);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;box-shadow:0 8px 20px rgba(124,58,237,.28);flex:0 0 auto}
+.bia-av{width:62px;height:62px;border-radius:50%;overflow:hidden;box-shadow:0 8px 20px rgba(124,58,237,.28);flex:0 0 auto}
+.bia-av svg,.bia-mav svg,.bia-av img,.bia-mav img{width:100%;height:100%;display:block;object-fit:cover}
+.bia-avw{position:relative;flex:0 0 auto}
+.bia-av{border:3px solid transparent;background:linear-gradient(135deg,#EC4899,#A855F7,#6D28D9) border-box}
+.bia-selo{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:linear-gradient(135deg,#EC4899,#A855F7 55%,#6D28D9);color:#fff;font-weight:800;font-size:11px;line-height:1;padding:3px 8px 4px;border-radius:99px;letter-spacing:-.02em!important;box-shadow:0 3px 8px rgba(109,40,217,.35);white-space:nowrap}
+.bia-selo i{font-style:normal;color:#FDE68A;font-size:9px;margin-left:2px;vertical-align:2px}
+.bia-mr{display:flex;align-items:flex-end;gap:8px;align-self:flex-end;max-width:86%}
+.bia-mr .bia-m{max-width:none}
+.bia-mav{width:30px;height:30px;border-radius:50%;overflow:hidden;flex:0 0 auto;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .bia-hd h1{margin:0;font-size:26px;font-weight:800}
 .bia-hd p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
 .bia-prog{margin-left:auto;background:var(--card,#fff);border:1px solid var(--border);border-radius:12px;padding:10px 14px;min-width:230px}
@@ -38288,6 +38343,10 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
 .bia-kpi{background:var(--card,#fff);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
 .bia-kpi span{font-size:13px;color:var(--muted)}.bia-kpi b{display:block;font-size:27px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
 .bia-kpi small{font-size:12.5px;color:var(--muted)}
+.bia-av-l{border-top:1px solid var(--border);padding:12px 0}.bia-av-l:first-of-type{border-top:0}
+.bia-av-h{display:flex;align-items:center;gap:10px}.bia-av-h small{color:var(--muted);font-size:12px}
+.bia-nota-p{color:#fff;font-weight:800;font-size:12.5px;border-radius:99px;padding:2px 9px}
+.bia-av-l p{margin:6px 0 0;font-size:13px;line-height:1.5}.bia-av-ok{color:#15803D}.bia-av-mel{color:#B45309}
 .bia-nota{border-left:3px solid #7C3AED;background:rgba(124,58,237,.05);border-radius:0 10px 10px 0;padding:12px 14px;font-size:13.5px;line-height:1.6}
 @media(max-width:900px){.bia-grid,.bia-chat,.bia-hab{grid-template-columns:1fr}.bia-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bia-prog{margin-left:0;width:100%}}
 </style>
