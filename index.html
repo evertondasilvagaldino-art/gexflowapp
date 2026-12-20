@@ -2426,7 +2426,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16g</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16h</span></div>
   </div>
 </aside>
 
@@ -38040,12 +38040,13 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
   let st=null,carregando=false,aba='cerebro',sec='sobre',chat=[],fontes=[],uso=null,enviando=false,rascunho=null;
   const SECS=[
     ['sobre','Sobre a empresa',c=>!!(String(c.empresa||'').trim()&&String(c.sobre||'').trim())],
+    ['digital','Presença digital',c=>!!(String(c.instagram||'').trim()||String(c.site||'').trim()||String(c.gmn||'').trim())],
     ['produtos','Produtos e preços',c=>(c.produtos||[]).some(p=>p&&String(p.nome||'').trim())],
     ['processo','Processo de vendas',c=>!!String(c.processo||'').trim()],
     ['objecoes','Objeções e respostas',c=>!!String(c.objecoes||'').trim()],
     ['faq','Perguntas frequentes',c=>!!String(c.faq||'').trim()],
     ['tom','Tom de voz e regras',c=>!!(String(c.tom||'').trim()||String(c.proibido||'').trim())],
-    ['arquivos','Material de apoio',c=>(c.arquivos||[]).some(a=>a&&String(a.texto||'').trim())]
+    ['arquivos','Material de apoio',c=>(c.arquivos||[]).some(a=>a&&!a.auto&&String(a.texto||'').trim())]
   ];
   async function api(acao,extra){
     const token=await getGexSupabaseToken();
@@ -38059,7 +38060,10 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
   function cerebro(){if(!rascunho)rascunho=JSON.parse(JSON.stringify(cerebroSalvo()));if(!Array.isArray(rascunho.produtos))rascunho.produtos=[];if(!Array.isArray(rascunho.arquivos))rascunho.arquivos=[];return rascunho}
   function salvar(){
     const c=cerebro();
-    const limpo={...c,produtos:(c.produtos||[]).filter(p=>p&&String(p.nome||'').trim()),arquivos:(c.arquivos||[]).filter(a=>a&&String(a.texto||'').trim()),parceiroId:st.parceiroId||'',updatedAt:new Date().toISOString(),updatedBy:sessionUser?.id||''};
+    const linhasDig=[c.instagram&&('Instagram: '+String(c.instagram).trim()),c.site&&('Site: '+String(c.site).trim()),c.gmn&&('Google Meu Negócio: '+String(c.gmn).trim()),c.outrosLinks&&('Outros links: '+String(c.outrosLinks).trim()),c.digitalObs&&String(c.digitalObs).trim()].filter(Boolean);
+    const arqs=(c.arquivos||[]).filter(a=>a&&!a.auto&&String(a.texto||'').trim());
+    if(linhasDig.length)arqs.unshift({nome:'Presença digital da empresa (links que a BIA pode passar ao lead)',texto:linhasDig.join('\n'),auto:'digital'});
+    const limpo={...c,produtos:(c.produtos||[]).filter(p=>p&&String(p.nome||'').trim()),arquivos:arqs,parceiroId:st.parceiroId||'',updatedAt:new Date().toISOString(),updatedBy:sessionUser?.id||''};
     const tam=JSON.stringify(limpo).length;if(tam>180000){t('O treinamento passou do tamanho máximo. Encurte o material de apoio.','#EF4444');return}
     if((DB.get(COL)||[]).some(x=>x&&x.id===st.cerebroId))DB.update(COL,st.cerebroId,limpo);else DB.push(COL,{id:st.cerebroId,...limpo,createdAt:new Date().toISOString()});
     rascunho=null;render();t('Treinamento da BIA salvo ✓','#10B981');
@@ -38088,6 +38092,12 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
     if(sec==='sobre')corpo=`<h3>Sobre a empresa</h3><p class="bia-sub">Quem é a empresa, o que faz e para quem. É a base de tudo que a BIA fala.</p>
       <label class="bia-lb" for="bia-f-empresa">Nome da empresa</label><input id="bia-f-empresa" class="bia-in1" value="${E(c.empresa||'')}" placeholder="Ex.: GEX Company" oninput="gxBiaSet('empresa',this.value)">
       ${campo('sobre','Descrição','Ex.: Somos uma aceleradora de vendas para pequenas e médias empresas. Ajudamos o empresário a gerar leads com tráfego pago e transformar contatos em vendas...',true)}`;
+    else if(sec==='digital')corpo=`<h3>Presença digital</h3><p class="bia-sub">Onde o lead encontra a empresa. A BIA passa esses links quando fizer sentido (ex.: "veja nossos cases no Instagram") e usa o que você descrever abaixo.</p>
+      <label class="bia-lb" for="bia-f-instagram">Instagram</label><input id="bia-f-instagram" class="bia-in1" value="${E(c.instagram||'')}" placeholder="@suaempresa ou https://instagram.com/suaempresa" oninput="gxBiaSet('instagram',this.value)">
+      <label class="bia-lb" for="bia-f-site">Site</label><input id="bia-f-site" class="bia-in1" value="${E(c.site||'')}" placeholder="https://suaempresa.com.br" oninput="gxBiaSet('site',this.value)">
+      <label class="bia-lb" for="bia-f-gmn">Google Meu Negócio</label><input id="bia-f-gmn" class="bia-in1" value="${E(c.gmn||'')}" placeholder="Link do perfil no Google (avaliações e endereço)" oninput="gxBiaSet('gmn',this.value)">
+      <label class="bia-lb" for="bia-f-outros">Outros links (YouTube, LinkedIn, cases, cardápio…)</label><input id="bia-f-outros" class="bia-in1" value="${E(c.outrosLinks||'')}" placeholder="Separe por vírgula" oninput="gxBiaSet('outrosLinks',this.value)">
+      ${campo('digitalObs','O que o lead encontra nesses canais','Ex.: No Instagram temos depoimentos de clientes nos destaques "Resultados". No Google temos nota 4,9 com 120 avaliações. Endereço: ...')}`;
     else if(sec==='produtos')corpo=`<h3>Produtos e preços</h3><p class="bia-sub">O que a BIA pode oferecer. Ela só fala dos produtos e valores cadastrados aqui — nunca inventa preço.</p>
       <div class="bia-tw"><div class="bia-pr bia-pr-h"><span>Produto</span><span>Para quem</span><span>Valor</span><span></span></div>
       ${c.produtos.map((p,i)=>`<div class="bia-pr"><input class="bia-in1" value="${E(p.nome||'')}" placeholder="Nome do produto" aria-label="Produto" oninput="gxBiaProd(${i},'nome',this.value)"><input class="bia-in1" value="${E(p.paraQuem||'')}" placeholder="Para quem é indicado" aria-label="Para quem" oninput="gxBiaProd(${i},'paraQuem',this.value)"><input class="bia-in1" value="${E(p.valor||'')}" placeholder="Ex.: 3x R$ 2.000" aria-label="Valor" oninput="gxBiaProd(${i},'valor',this.value)"><button type="button" class="bia-x" title="Remover" aria-label="Remover produto" onclick="gxBiaProdDel(${i})">✕</button></div>`).join('')||'<div class="bia-vz">Nenhum produto ainda.</div>'}
@@ -38103,7 +38113,7 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
       ${campo('tom','Tom de voz','Ex.: Próxima e direta, chama pelo primeiro nome, usa no máximo 1 emoji por mensagem, nada de linguagem robótica.')}
       ${campo('proibido','O que a BIA nunca pode fazer ou dizer','Ex.: Nunca dar desconto. Nunca prometer resultado em número. Nunca falar mal de concorrente. Preço especial: passar para um humano.')}`;
     else corpo=`<h3>Material de apoio</h3><p class="bia-sub">Textos que a BIA pode consultar: roteiro de proposta, apresentação, tabela de preços. Envie PDF ou arquivos de texto (.txt, .md, .csv), ou cole o texto. A BIA lê o arquivo e guarda o texto aqui — confira e corrija se precisar.</p>
-      ${c.arquivos.map((a,i)=>`<div class="bia-arq"><div class="bia-arq-h"><input class="bia-in1" value="${E(a.nome||'')}" placeholder="Nome do material" aria-label="Nome do material" oninput="gxBiaArq(${i},'nome',this.value)"><button type="button" class="bia-x" title="Remover" aria-label="Remover material" onclick="gxBiaArqDel(${i})">✕</button></div><textarea class="bia-in" aria-label="Texto do material" oninput="gxBiaArq(${i},'texto',this.value)">${E(a.texto||'')}</textarea><small>${String(a.texto||'').length.toLocaleString('pt-BR')} caracteres</small></div>`).join('')}
+      ${c.arquivos.map((a,i)=>a.auto?'':`<div class="bia-arq"><div class="bia-arq-h"><input class="bia-in1" value="${E(a.nome||'')}" placeholder="Nome do material" aria-label="Nome do material" oninput="gxBiaArq(${i},'nome',this.value)"><button type="button" class="bia-x" title="Remover" aria-label="Remover material" onclick="gxBiaArqDel(${i})">✕</button></div><textarea class="bia-in" aria-label="Texto do material" oninput="gxBiaArq(${i},'texto',this.value)">${E(a.texto||'')}</textarea><small>${String(a.texto||'').length.toLocaleString('pt-BR')} caracteres</small></div>`).join('')}
       <div class="bia-row" style="justify-content:flex-start"><button type="button" class="bia-btn" onclick="gxBiaArqAdd()">+ Colar texto</button><label class="bia-btn p" style="cursor:pointer">⤒ Enviar PDF ou arquivo<input type="file" accept=".pdf,application/pdf,.txt,.md,.csv,text/plain,text/markdown,text/csv" style="display:none" onchange="gxBiaArqUp(this)"></label></div>
       ${lendoPdf?`<div class="bia-dica" aria-live="polite">${E(lendoPdf)}</div>`:''}`;
     return `<div class="bia-grid"><div class="bia-card bia-secs" role="list">${SECS.map(x=>`<button type="button" role="listitem" class="bia-sec${x[0]===sec?' on':''}" onclick="gxBiaSec('${x[0]}')">${x[1]}<em class="${x[2](c)?'ok':'fal'}">${x[2](c)?'✓':'falta'}</em></button>`).join('')}</div>
