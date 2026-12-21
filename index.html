@@ -63,13 +63,13 @@
 /* 05.12p — o squad "Solicitação de criativos" foi excluído sem querer e restaurado no banco; tira a "lápide" local para ele voltar já */
 (function(){try{const k='gx2_tombstone__squads';const a=JSON.parse(localStorage.getItem(k)||'[]');const b=a.filter(t=>String(t&&t.id)!=='mw3o20pok14');if(b.length!==a.length)localStorage.setItem(k,JSON.stringify(b))}catch(e){}})();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script>
 /* 11/12/2026: a biblioteca de Excel (~900 KB) não trava mais a abertura do sistema.
    Ela carrega sozinha alguns segundos depois de abrir, ou na hora em que alguém exporta/importa uma planilha. */
 (function(){var p=null;
   window.gxCarregarXLSX=function(){if(window.XLSX)return Promise.resolve(window.XLSX);if(p)return p;
-    p=new Promise(function(ok,erro){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.async=true;s.onload=function(){ok(window.XLSX)};s.onerror=function(){p=null;erro(new Error('xlsx'))};document.head.appendChild(s)});return p};
+    p=new Promise(function(ok,erro){var s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.integrity='sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';s.crossOrigin='anonymous';s.async=true;s.onload=function(){ok(window.XLSX)};s.onerror=function(){p=null;erro(new Error('xlsx'))};document.head.appendChild(s)});return p};
   window.gxComXLSX=function(fn){
     try{if(typeof toast==='function')toast('Preparando o Excel…','#7C3AED')}catch(e){}
     window.gxCarregarXLSX().then(function(){try{fn()}catch(e){console.error(e)}}).catch(function(){try{toast('Não consegui carregar o Excel. Verifique a internet e tente de novo.','#EF4444')}catch(e){}})};
@@ -2278,7 +2278,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
     <div class="sb-co-row">
       <div class="sb-av" id="sb-av-ini">GX</div>
       <div style="flex:1;min-width:0"><div class="sb-co-name" id="sb-user-nome">GEX COMPANY</div><div class="sb-co-role" id="sb-user-role">Admin</div></div>
-      <div style="color:rgba(255,255,255,.4);font-size:10px;cursor:pointer" title="Sair" onclick="doLogout()">↩</div>
+      <div style="color:rgba(255,255,255,.4);font-size:10px;cursor:pointer" title="Sair" onclick="gxSairDaConta()">↩</div>
     </div>
     <button type="button" class="gxn-bell gxn-bell-side" title="Notificações" onclick="gxNotifToggle(event)">
       <svg class="gxn-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -2436,7 +2436,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16s</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16t</span></div>
   </div>
 </aside>
 
@@ -4419,7 +4419,7 @@ const GX_METAS_PRIV=['metas','metas_regras','metas_anuais','metas_funil'];
 function gxMetaPrivOk(col,x){
   try{
     if(!x)return false;
-    if(!sessionUser?.id||!(sessionUser?.permissao||sessionUser?.cargo))return true; // 05.16s: perfil ainda carregando — não apaga nada do cache
+    if(!sessionUser?.id||!(sessionUser?.permissao||sessionUser?.cargo))return true; // 05.16t: perfil ainda carregando — não apaga nada do cache
     const r=resolveRole(sessionUser?.permissao||sessionUser?.cargo||'');
     if(r==='Fundador'||r==='Adm Gerente'||r==='Gex Parceiro')return true;
     const ids=[sessionUser?.id,sessionUser?.supabaseId].filter(Boolean).map(String);
@@ -5104,7 +5104,7 @@ async function initGexCloudDataSync(isRetry){
     });
     // Coleções que só ficam na memória (não no navegador): na carga incremental vêm inteiras, à parte.
     if(_incremental){
-      // 05.16s: metas (listas pequenas) sempre vêm inteiras — o cache local delas nunca fica faltando registro
+      // 05.16t: metas (listas pequenas) sempre vêm inteiras — o cache local delas nunca fica faltando registro
       for(const c of [...GEX_MEM_ONLY_COLLECTIONS,...GX_METAS_PRIV.filter(x=>!GEX_MEM_ONLY_COLLECTIONS.includes(x))]){
         const rows=[];
         for(let from=0,g=0;g<200;g++){
@@ -5265,7 +5265,7 @@ async function initGexCloudDataSync(isRetry){
     // é só descomentar a linha abaixo pra voltar ao funcionamento antigo.
     // if(typeof startGexAutomationEngine==='function')startGexAutomationEngine();
     rerenderActivePageAfterCloudSync();
-    // 05.16s: CONFERÊNCIA — na carga incremental, compara quantos registros cada lista tem aqui e no servidor
+    // 05.16t: CONFERÊNCIA — na carga incremental, compara quantos registros cada lista tem aqui e no servidor
     // (só contagem, sem baixar dados). Se faltar algo no navegador, baixa aquela lista inteira de novo.
     if(_incremental)setTimeout(()=>{try{gexConferirCache()}catch(e){}},1500);
     console.log('[GexCloudDB] ✅ Dados carregados/sincronizados com Supabase:',(data||[]).length,'registros',_incremental?`(incremental desde ${_desde})`:'(carga completa)');
@@ -12028,7 +12028,7 @@ function renderComercial(){
   // Assim o filtro não traz ruído de outros funis e não some antes da sync do Supabase terminar.
   const ownerFilter=populateCommercialOwnerSelect('pipe-responsavel-filter', funnelLeadsBase, 'Todos os responsáveis');
   const funnelLeadsByOwner=filterOpportunitiesByOwner(funnelLeadsBase, ownerFilter);
-  // 05.16s: lead mais novo primeiro em cada etapa (Kanban e Lista)
+  // 05.16t: lead mais novo primeiro em cada etapa (Kanban e Lista)
   const funnelLeads=funnelLeadsByOwner.filter(leadInPipelinePeriod).filter(leadMatchesPipelineSearch).sort(gxLeadMaisNovoPrimeiro);
 
   // Sincroniza selects do filtro de período do Pipeline com o estado atual
@@ -13911,7 +13911,7 @@ function renderPerfil(){
         <div class="page-title">Meu Perfil</div>
         <div class="page-sub">Gerencie seus dados, segurança e foto de usuário</div>
       </div>
-      <button class="btn btn-danger" onclick="doLogout()" style="gap:8px">
+      <button class="btn btn-danger" onclick="gxSairDaConta()" style="gap:8px">
         <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
         Sair da conta
       </button>
@@ -13949,7 +13949,7 @@ function renderPerfil(){
             <div class="gx-pwd-wrap"><input class="form-input" id="perf-senha" type="password" placeholder="Deixe em branco para manter"><button type="button" class="gx-pwd-eye" title="Mostrar senha" onclick="toggleGxPwdEye('perf-senha',this)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 10s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6z"/><circle cx="10" cy="10" r="2.6"/></svg></button></div>
           </div>
           <button class="btn btn-ghost" onclick="savePerfilSenha()" style="width:100%;justify-content:center;margin-bottom:8px">Alterar senha</button>
-          <button class="btn btn-danger" onclick="doLogout()" style="width:100%;justify-content:center">Sair da conta</button>
+          <button class="btn btn-danger" onclick="gxSairDaConta()" style="width:100%;justify-content:center">Sair da conta</button>
         </div>
       </div>
     </div>
@@ -20300,6 +20300,8 @@ async function sendPasswordResetLink(){
     return;
   }
 
+  // 05.16t: confirma antes de enviar (cada e-mail pode pedir até 3 vezes por hora)
+  try{if(typeof gxConfirm==='function'){const ok=await gxConfirm({title:'Enviar link de recuperação?',message:`Vamos enviar o link para criar uma senha nova para ${email}. Confira se o e-mail está certo. Você pode pedir até 3 vezes por hora.`,okText:'Enviar link',cancelText:'Corrigir e-mail'});if(!ok)return}}catch(e){}
   if(btn){btn.textContent='Enviando...';btn.disabled=true}
   try{
     // redirectTo aponta pra própria página — sem query/hash antigos — pra
@@ -20448,6 +20450,20 @@ async function doLogin(){
 }
 
 // ─── logout ──────────────────────────────────────────────────────────────
+// 05.16t (segurança): "Sair" pelo botão apaga do navegador a cópia dos dados (leads, clientes, finanças…).
+// Ficam só preferências de tela e marcas técnicas. Na próxima entrada tudo volta inteiro do servidor.
+async function gxSairDaConta(){
+  try{await doLogout()}catch(e){}
+  try{
+    const cols=new Set([...(typeof GEX_DB_COLLECTIONS!=='undefined'?GEX_DB_COLLECTIONS:[]),'usuarios','profile_overrides']);
+    const apagar=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';
+      if((k.indexOf('gx2_')===0&&cols.has(k.slice(4)))||k==='gx2_tmp_syncwm'||k.indexOf('gxbi_home_')===0||k.indexOf('gx_wac')===0)apagar.push(k)}
+    apagar.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+    try{sessionStorage.clear()}catch(e){}
+  }catch(e){}
+  setTimeout(()=>{try{location.reload()}catch(e){}},150);
+}
 async function doLogout(keepAuth){
   localStorage.removeItem('gx2_session');
   sessionUser=null;
@@ -20636,7 +20652,7 @@ async function refreshWebhookIndicator(){
   }catch(e){}
 }
 
-// ─── Entrar com o Google (05.16s) ─────────────────────────────────────────
+// ─── Entrar com o Google (05.16t) ─────────────────────────────────────────
 // Só aparece se o provedor Google estiver ligado no Supabase. Só entra quem já tem perfil em public.profiles
 // (mesmo e-mail): conta Google sem cadastro é desconectada na hora.
 const GEX_OAUTH_ERRO=(()=>{try{const q=new URLSearchParams((location.hash||'').replace(/^#/,'')+'&'+(location.search||'').replace(/^\?/,''));const e=q.get('error_description')||q.get('error');return e?String(e).replace(/\+/g,' '):''}catch(e){return ''}})();
@@ -31168,7 +31184,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
       </div>
     </div>`;
   });
-  // 05.16s: desempenho — a tela de Metas monta dentro do lote (lê cada lista do navegador uma vez só). Antes ~3 s, agora ~0,1 s.
+  // 05.16t: desempenho — a tela de Metas monta dentro do lote (lê cada lista do navegador uma vez só). Antes ~3 s, agora ~0,1 s.
   {const _rmBase=window.renderMetas;window.renderMetas=function(){const a=arguments,t=this;return typeof gexBatchRun==='function'?gexBatchRun(()=>_rmBase.apply(t,a)):_rmBase.apply(t,a)};}
   // ── Painel extra (05.14d): situação das metas e progresso por área/pessoa ──
   function mtPainelExtra(cs,g){
@@ -38596,7 +38612,7 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
 </style>
 
 <style id="gx-0516s-polish">
-/* 05.16s — ajustes visuais (revisão de design): só estilo, nada muda no funcionamento */
+/* 05.16t — ajustes visuais (revisão de design): só estilo, nada muda no funcionamento */
 #inicio-bi .gxb-grid.gxb-2{align-items:start}
 html[data-theme="dark"] .pl-seg{background:var(--g-soft);border-color:var(--g-line)}
 html[data-theme="dark"] .pl-seg button.on{background:var(--g-card);color:var(--g-tx)}
