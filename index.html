@@ -2436,7 +2436,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16q</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16r</span></div>
   </div>
 </aside>
 
@@ -4419,6 +4419,7 @@ const GX_METAS_PRIV=['metas','metas_regras','metas_anuais','metas_funil'];
 function gxMetaPrivOk(col,x){
   try{
     if(!x)return false;
+    if(!sessionUser?.id||!(sessionUser?.permissao||sessionUser?.cargo))return true; // 05.16r: perfil ainda carregando — não apaga nada do cache
     const r=resolveRole(sessionUser?.permissao||sessionUser?.cargo||'');
     if(r==='Fundador'||r==='Adm Gerente'||r==='Gex Parceiro')return true;
     const ids=[sessionUser?.id,sessionUser?.supabaseId].filter(Boolean).map(String);
@@ -4904,6 +4905,35 @@ function gexCloudSyncKV(key,value,deleted=false){
   };
 })();
 
+async function gexConferirCache(){
+  if(!supabaseClient||!sessionUser?.id)return;
+  const pular=new Set([...GEX_LOG_COLLECTIONS,...GEX_MEM_ONLY_COLLECTIONS,...GX_METAS_PRIV]);
+  const cols=GEX_DB_COLLECTIONS.filter(c=>!pular.has(c));
+  const corrigidas=[];
+  const conferir=async c=>{
+    try{
+      const {count,error}=await supabaseClient.from(GEX_CLOUD_TABLE).select('record_id',{count:'exact',head:true}).eq('workspace_id',GEX_WORKSPACE_ID).eq('collection',c).is('deleted_at',null);
+      if(error||typeof count!=='number')return;
+      const local=gexReadLocalCollection(c).filter(x=>x&&!x.deleted);
+      if(local.length>=count)return;
+      const rows=[];
+      for(let from=0,g=0;g<200;g++){
+        const {data,error:e2}=await supabaseClient.from(GEX_CLOUD_TABLE).select('collection,record_id,data,updated_at').eq('workspace_id',GEX_WORKSPACE_ID).eq('collection',c).is('deleted_at',null).order('record_id',{ascending:true}).range(from,from+999);
+        if(e2)return;if(!data||!data.length)break;rows.push(...data);from+=data.length;if(data.length<1000)break;
+      }
+      const tomb=typeof gexGetTombstoneIds==='function'?gexGetTombstoneIds(c):new Set();
+      gexApplyingCloudPayload=true;
+      try{gexWriteLocalCollection(c,gexMergeById(gexReadLocalCollection(c),rows.filter(r=>!tomb.has(String(r.record_id)))))}finally{gexApplyingCloudPayload=false}
+      corrigidas.push(c+' '+local.length+'→'+count);
+    }catch(e){}
+  };
+  for(let i=0;i<cols.length;i+=6)await Promise.all(cols.slice(i,i+6).map(conferir));
+  if(corrigidas.length){
+    console.warn('[GexCloudDB] conferência: listas completadas a partir do servidor:',corrigidas.join(', '));
+    try{localStorage.removeItem('gx2_tmp_syncwm')}catch(e){} // próxima abertura faz carga completa
+    try{rerenderActivePageAfterCloudSync()}catch(e){}
+  }
+}
 function gexMergeById(localArr,cloudRows){
   const map=new Map();
   (Array.isArray(localArr)?localArr:[]).forEach(item=>{
@@ -5074,7 +5104,8 @@ async function initGexCloudDataSync(isRetry){
     });
     // Coleções que só ficam na memória (não no navegador): na carga incremental vêm inteiras, à parte.
     if(_incremental){
-      for(const c of GEX_MEM_ONLY_COLLECTIONS){
+      // 05.16r: metas (listas pequenas) sempre vêm inteiras — o cache local delas nunca fica faltando registro
+      for(const c of [...GEX_MEM_ONLY_COLLECTIONS,...GX_METAS_PRIV.filter(x=>!GEX_MEM_ONLY_COLLECTIONS.includes(x))]){
         const rows=[];
         for(let from=0,g=0;g<200;g++){
           const r=await gexWithRetry(async()=>{const x=await supabaseClient.from(GEX_CLOUD_TABLE).select('collection,record_id,data,updated_at,deleted_at')
@@ -5234,6 +5265,9 @@ async function initGexCloudDataSync(isRetry){
     // é só descomentar a linha abaixo pra voltar ao funcionamento antigo.
     // if(typeof startGexAutomationEngine==='function')startGexAutomationEngine();
     rerenderActivePageAfterCloudSync();
+    // 05.16r: CONFERÊNCIA — na carga incremental, compara quantos registros cada lista tem aqui e no servidor
+    // (só contagem, sem baixar dados). Se faltar algo no navegador, baixa aquela lista inteira de novo.
+    if(_incremental)setTimeout(()=>{try{gexConferirCache()}catch(e){}},1500);
     console.log('[GexCloudDB] ✅ Dados carregados/sincronizados com Supabase:',(data||[]).length,'registros',_incremental?`(incremental desde ${_desde})`:'(carga completa)');
     return true;
   }catch(err){
@@ -11994,7 +12028,7 @@ function renderComercial(){
   // Assim o filtro não traz ruído de outros funis e não some antes da sync do Supabase terminar.
   const ownerFilter=populateCommercialOwnerSelect('pipe-responsavel-filter', funnelLeadsBase, 'Todos os responsáveis');
   const funnelLeadsByOwner=filterOpportunitiesByOwner(funnelLeadsBase, ownerFilter);
-  // 05.16q: lead mais novo primeiro em cada etapa (Kanban e Lista)
+  // 05.16r: lead mais novo primeiro em cada etapa (Kanban e Lista)
   const funnelLeads=funnelLeadsByOwner.filter(leadInPipelinePeriod).filter(leadMatchesPipelineSearch).sort(gxLeadMaisNovoPrimeiro);
 
   // Sincroniza selects do filtro de período do Pipeline com o estado atual
@@ -20602,7 +20636,7 @@ async function refreshWebhookIndicator(){
   }catch(e){}
 }
 
-// ─── Entrar com o Google (05.16q) ─────────────────────────────────────────
+// ─── Entrar com o Google (05.16r) ─────────────────────────────────────────
 // Só aparece se o provedor Google estiver ligado no Supabase. Só entra quem já tem perfil em public.profiles
 // (mesmo e-mail): conta Google sem cadastro é desconectada na hora.
 const GEX_OAUTH_ERRO=(()=>{try{const q=new URLSearchParams((location.hash||'').replace(/^#/,'')+'&'+(location.search||'').replace(/^\?/,''));const e=q.get('error_description')||q.get('error');return e?String(e).replace(/\+/g,' '):''}catch(e){return ''}})();
@@ -38330,7 +38364,7 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
     if(uso.erro)return `<div class="bia-load">${E(uso.erro)}</div>`;
     const n=v=>Number(v||0).toLocaleString('pt-BR');
     return `<div class="bia-kpis"><div class="bia-kpi"><span>Resumos hoje</span><b>${n(uso.resumosHoje)}</b><small>${n(uso.pessoasHoje)} pessoa(s)</small></div>
-      <div class="bia-kpi"><span>Resumos no mês</span><b>${n(uso.resumosMes)}</b><small>limite 60 por pessoa/dia</small></div>
+      <div class="bia-kpi"><span>Resumos no mês</span><b>${n(uso.resumosMes)}</b><small>até 500 por pessoa/dia</small></div>
       <div class="bia-kpi"><span>Custo no mês</span><b>US$ ${Number(uso.custoMes||0).toFixed(2).replace('.',',')}</b><small>Claude Haiku 5.5</small></div>
       <div class="bia-kpi"><span>Testes no mês</span><b>${n(uso.testesMes)}</b><small>conversas na aba Testar</small></div></div>
       <div class="bia-card"><h3>Como aparece no negócio</h3><p class="bia-sub">Exemplo da nota que a BIA deixa no Histórico do lead.</p>
