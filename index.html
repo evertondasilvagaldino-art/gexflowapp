@@ -2436,7 +2436,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16p</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16q</span></div>
   </div>
 </aside>
 
@@ -11957,6 +11957,13 @@ const _GX_IC={
  del:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'
 };
 function gxIc(n){return `<svg class="pc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${_GX_IC[n]||''}</svg>`}
+function gxLeadEntradaMs(l){
+  const v=l&&(l.createdAt||l.criadoEm||l.dataInicio||l._createdAt||'');
+  let t=Date.parse(String(v||''));
+  if(isNaN(t)){const m=/^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(l&&l.data||''));t=m?Date.parse(`${m[3]}-${m[2]}-${m[1]}T12:00:00`):0}
+  return isNaN(t)?0:t;
+}
+function gxLeadMaisNovoPrimeiro(a,b){return gxLeadEntradaMs(b)-gxLeadEntradaMs(a)}
 function renderComercial(){
   const allowedCommercialTab=getFirstAllowedCommercialTab();
   if(!allowedCommercialTab){
@@ -11987,7 +11994,8 @@ function renderComercial(){
   // Assim o filtro não traz ruído de outros funis e não some antes da sync do Supabase terminar.
   const ownerFilter=populateCommercialOwnerSelect('pipe-responsavel-filter', funnelLeadsBase, 'Todos os responsáveis');
   const funnelLeadsByOwner=filterOpportunitiesByOwner(funnelLeadsBase, ownerFilter);
-  const funnelLeads=funnelLeadsByOwner.filter(leadInPipelinePeriod).filter(leadMatchesPipelineSearch);
+  // 05.16q: lead mais novo primeiro em cada etapa (Kanban e Lista)
+  const funnelLeads=funnelLeadsByOwner.filter(leadInPipelinePeriod).filter(leadMatchesPipelineSearch).sort(gxLeadMaisNovoPrimeiro);
 
   // Sincroniza selects do filtro de período do Pipeline com o estado atual
   const pipeMesSel=document.getElementById('pipe-mes');
@@ -12168,7 +12176,7 @@ function renderPipelineListBody(leads,stages){
     const oa=(a.stageId&&stageById[a.stageId])?stageById[a.stageId].idx:stages.findIndex(s=>s.name===a.estagio);
     const ob=(b.stageId&&stageById[b.stageId])?stageById[b.stageId].idx:stages.findIndex(s=>s.name===b.estagio);
     if(oa!==ob) return (oa<0?999:oa)-(ob<0?999:ob);
-    return (+b.valor||0)-(+a.valor||0);
+    return gxLeadMaisNovoPrimeiro(a,b);
   });
   tbody.innerHTML=sorted.map(l=>{
     const stage=(l.stageId&&stageById[l.stageId])?stageById[l.stageId]:stages.find(s=>s.name===l.estagio);
@@ -20594,7 +20602,7 @@ async function refreshWebhookIndicator(){
   }catch(e){}
 }
 
-// ─── Entrar com o Google (05.16p) ─────────────────────────────────────────
+// ─── Entrar com o Google (05.16q) ─────────────────────────────────────────
 // Só aparece se o provedor Google estiver ligado no Supabase. Só entra quem já tem perfil em public.profiles
 // (mesmo e-mail): conta Google sem cadastro é desconectada na hora.
 const GEX_OAUTH_ERRO=(()=>{try{const q=new URLSearchParams((location.hash||'').replace(/^#/,'')+'&'+(location.search||'').replace(/^\?/,''));const e=q.get('error_description')||q.get('error');return e?String(e).replace(/\+/g,' '):''}catch(e){return ''}})();
@@ -36970,7 +36978,7 @@ html[data-theme="dark"] #gxcb-ov .chipm.v{background:rgba(59,130,246,.15);color:
     // 1) Ritmo
     const ritmo=`<div class="gxb-card gxr-card"><div class="gxb-h"><div><div class="gxb-t">${anual?'Ritmo do ano':'Ritmo do mês'}</div><div class="gxb-sub">${E(P.rot)}</div></div></div>
       <div class="gxr-rt"><div class="gxr-rt-g">${medidor(pct,ideal)}<div class="gxr-lg c"><span><i style="background:#7C3AED"></i>Vendido</span><span><i style="background:#1F1B2E"></i>Ritmo ideal</span></div></div>
-        <div class="gxr-rt-k"><div><span>Vendido</span><b>${meta?pc(pct):'—'}</b></div><div><span>Ritmo ideal</span><b>${pc(ideal)}</b></div>${st?chip(st[0],st[1]):chip('n','sem meta definida')}</div></div>
+        <div class="gxr-rt-k"><div><span>Vendido</span><b>${meta?pc(pct):brl(vendido)}</b></div><div><span>Ritmo ideal</span><b>${pc(ideal)}</b></div>${st?chip(st[0],st[1]):chip('n','sem meta definida')}</div></div>
       <div class="gxr-rt-m"><div><span>${P.ehAtual?'Hoje':anual?'No ano':'No mês'}</span><b>${brl(P.ehAtual?hojeVal:vendido)}</b>${P.ehAtual?(hojeV.length?chip('b',hojeV.length+' venda'+(hojeV.length===1?'':'s')):chip('n','nenhuma venda ainda')):chip('n',P.doP.length+' venda'+(P.doP.length===1?'':'s'))}</div>
         <div><span>Faltam</span><b>${meta?brl(Math.max(0,meta-vendido)):'—'}</b>${chip('n',restam+' dia'+(restam===1?'':'s'))}</div></div>
       ${meta?'':`<div class="gxr-dica">Defina a meta de <b>Volume de vendas</b> em Metas para acompanhar o ritmo.</div>`}</div>`;
