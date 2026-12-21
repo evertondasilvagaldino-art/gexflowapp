@@ -2426,7 +2426,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16m</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16n</span></div>
   </div>
 </aside>
 
@@ -33104,6 +33104,30 @@ html body span.gx-aj:hover,html body span.gx-aj:focus-visible{color:#7C3AED;outl
 .pl-t td.neg{color:var(--pl-er)}
 .pl-t td.mut{color:var(--pl-li)}
 .pl-t th.atual,.pl-t td.atual{box-shadow:inset 2px 0 0 var(--pl-p),inset -2px 0 0 var(--pl-p)}
+/* 05.16n · Fluxo mensal "Completo" no formato da planilha de controle financeiro */
+.fxp-w{overflow:auto;max-height:72vh;border:1px solid var(--pl-line);border-radius:12px;--fxp-rec:#16A34A;--fxp-desp:#DC2626;--fxp-grp:#EA7A1A;--fxp-trec:#DCFCE7;--fxp-tdesp:#FFEDD5;--fxp-ok:#15803D;--fxp-okbg:#DCFCE7;--fxp-er:#B91C1C;--fxp-erbg:#FEE2E2}
+html[data-theme="dark"] .fxp-w{--fxp-rec:#15803D;--fxp-desp:#B91C1C;--fxp-grp:#C2410C;--fxp-trec:rgba(34,197,94,.16);--fxp-tdesp:rgba(249,115,22,.16);--fxp-ok:#4ADE80;--fxp-okbg:rgba(34,197,94,.16);--fxp-er:#F87171;--fxp-erbg:rgba(239,68,68,.16)}
+.fxp{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pl table.fxp th,.pl table.fxp td{padding:5px 10px;border-bottom:1px solid var(--pl-line);white-space:nowrap;line-height:1.35;height:auto}
+.pl table.fxp thead th{position:sticky;top:0;z-index:3;background:#5B3A1E;color:#fff;font-weight:700;font-size:12px;text-align:center;text-transform:none;letter-spacing:0}
+.pl table.fxp thead th:first-child{left:0;z-index:5;text-align:left;min-width:210px}
+.fxp td:first-child{position:sticky;left:0;z-index:2;background:var(--pl-card);text-align:left;min-width:210px;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.fxp td.v{min-width:118px}
+.fxp .rs{display:flex;justify-content:space-between;gap:8px}
+.fxp .rs i{font-style:normal;opacity:.75}
+.fxp td.cel{cursor:pointer}.fxp td.cel:hover{background:var(--pl-ps)}
+.fxp tr.b-rec td,.fxp tr.b-desp td,.fxp tr.b-grp td{color:#fff;font-weight:800}
+.fxp tr.b-rec td{background:var(--fxp-rec)}.fxp tr.b-desp td{background:var(--fxp-desp)}.fxp tr.b-grp td{background:var(--fxp-grp);font-weight:700}
+.fxp tr.b-rec td:first-child,.fxp tr.b-desp td:first-child{text-align:center;letter-spacing:.02em}
+.fxp tr.b-grp td:first-child{text-transform:uppercase;letter-spacing:.04em;font-size:11.5px}
+.fxp tr.esp td{border:0;height:10px;background:transparent}.fxp tr.esp td:first-child{background:var(--pl-card)}
+.fxp tr.t-rec td{background:var(--fxp-trec);font-weight:800}.fxp tr.t-desp td{background:var(--fxp-tdesp);font-weight:800}
+.fxp tr.t-rec td:first-child,.fxp tr.t-desp td:first-child,.fxp tr.t-sal td:first-child{text-align:center}
+.fxp tr.t-sal td{font-weight:800;background:var(--pl-card)}
+.fxp tr.t-sal td.pos{background:var(--fxp-okbg);color:var(--fxp-ok)}.fxp tr.t-sal td.neg{background:var(--fxp-erbg);color:var(--fxp-er)}
+.fxp tr.b-fora td{background:var(--pl-soft);color:var(--pl-mu);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.fxp tr.fora td{color:var(--pl-mu)}
+.fxp td.tot{font-weight:800;border-left:1px solid var(--pl-line)}
 .pl-t td.ed{cursor:pointer;position:relative}
 .pl-t td.ed:hover{background:var(--pl-ps)}
 .pl-t td.man:after{content:"";position:absolute;top:6px;right:4px;width:6px;height:6px;border-radius:50%;background:#F59E0B}
@@ -34450,7 +34474,38 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
     </div>
     <details class="pl-card pl2-det"><summary><h3>DRE contábil completa</h3></summary><div style="margin-top:12px">${dreTabela()}</div></details>`;
   }
+  // 05.16n: visão "Completo" no formato da planilha de controle financeiro (linhas = categorias, colunas = meses)
+  function fluxoPlanilha(){
+    const M=porMes(S.ano);
+    const fmt=(v,neg)=>{const z=Math.abs(v)<0.005;const n=Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});return `<span class="rs"><i>${!z&&v<0?'-R$':'R$'}</i><span>${z?'–':n}</span></span>`};
+    const mm=String;
+    const cel=(v,cat,i)=>`<td class="v ${cat?'cel':''}" ${cat?`onclick="fxIr('${E(cat).replace(/'/g,'&#39;')}','${mm(i+1).padStart(2,'0')}')" title="Ver os lançamentos"`:''}>${fmt(v)}</td>`;
+    const linha=(rot,vals,cls,cat)=>`<tr class="${cls||''}"><td title="${E(rot)}">${E(rot)}</td>${vals.map((v,i)=>cel(v,cat,i)).join('')}<td class="v tot">${fmt(vals.reduce((a,b)=>a+b,0))}</td></tr>`;
+    const porCat=c=>Array.from({length:12},(_,i)=>M[i].cats[c]||0);
+    const temAlgo=vals=>vals.some(v=>Math.abs(v)>=0.005);
+    const P0=plano(),extra=[];
+    // categorias lançadas que não estão no plano de contas (nomes antigos/sem categoria) entram no grupo que o info() der
+    doAno(S.ano).forEach(t=>{const f=info(t.cat,t.tipo);if(!P0.some(p=>p.cat===f.cat)&&!extra.some(x=>x.cat===f.cat))extra.push({cat:f.cat,tipo:t.tipo==='Receita'?'Receita':'Despesa',grupo:f.grupo,fora:f.fora})});
+    const P=P0.concat(extra);
+    const recCats=P.filter(p=>p.tipo==='Receita'&&!p.fora).map(p=>p.cat).filter(c=>temAlgo(porCat(c)));
+    const recTot=Array.from({length:12},(_,i)=>M[i].rec),despTot=Array.from({length:12},(_,i)=>M[i].desp);
+    // grupos de despesa na ordem do plano de contas (inclui grupos criados pela empresa)
+    const grupos=[];P.filter(p=>p.tipo==='Despesa'&&!p.fora).forEach(p=>{if(!grupos.includes(p.grupo))grupos.push(p.grupo)});
+    let html=linha('Receitas',recTot,'b-rec')+recCats.map(c=>linha(c,porCat(c),'',c)).join('')+'<tr class="esp"><td></td><td colspan="13"></td></tr>';
+    html+=linha('Despesas',despTot,'b-desp');
+    grupos.forEach(g=>{const cs=P.filter(p=>p.tipo==='Despesa'&&!p.fora&&p.grupo===g).map(p=>p.cat).filter(c=>temAlgo(porCat(c)));if(!cs.length)return;
+      const sub=Array.from({length:12},(_,i)=>cs.reduce((a,c)=>a+(M[i].cats[c]||0),0));
+      html+=linha(g,sub,'b-grp')+cs.map(c=>linha(c,porCat(c),'',c)).join('')});
+    const saldo=recTot.map((v,i)=>v-despTot[i]);
+    html+='<tr class="esp"><td></td><td colspan="13"></td></tr>'+linha('Total de Receitas',recTot,'t-rec')+linha('Total de Despesas',despTot,'t-desp')
+      +`<tr class="t-sal"><td>Saldo</td>${saldo.map(v=>`<td class="v ${v<-0.004?'neg':v>0.004?'pos':''}">${fmt(v)}</td>`).join('')}<td class="v tot ${saldo.reduce((a,b)=>a+b,0)<0?'neg':'pos'}">${fmt(saldo.reduce((a,b)=>a+b,0))}</td></tr>`;
+    const fora=P.filter(p=>p.fora).filter(p=>temAlgo(porCat(p.cat)));
+    if(fora.length)html+='<tr class="esp"><td></td><td colspan="13"></td></tr><tr class="b-fora"><td colspan="14">Fora do resultado · só informativo (não entra em receitas, despesas nem saldo)</td></tr>'+fora.map(p=>linha((p.tipo==='Receita'?'(+) ':'(−) ')+p.cat,porCat(p.cat),'fora',p.cat)).join('');
+    return `<div class="pl-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><h3>Controle financeiro ${S.ano}</h3>${chaveResumoFx()}</div><p class="sub">Receitas e despesas por categoria, mês a mês, a partir dos lançamentos. Categorias sem valor no ano ficam escondidas. Clique num valor para ver os lançamentos.</p>
+      <div class="fxp-w"><table class="fxp"><thead><tr><th>${S.ano}</th>${MESES_LONGO.map(m=>`<th>${m[0].toUpperCase()+m.slice(1)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${html}</tbody></table></div></div>`;
+  }
   function fluxoTabela(){
+    if(S.completo)return fluxoPlanilha();
     const R0=v=>gxMoedaCurta(v),sinal=v=>gxMoedaCurta(v);
     const M=porMes(S.ano);
     const soma=(f)=>{let t=0;for(let i=0;i<12;i++)t+=f(M[i]);return t};
