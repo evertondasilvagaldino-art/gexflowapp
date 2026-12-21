@@ -2426,7 +2426,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16n</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16o</span></div>
   </div>
 </aside>
 
@@ -33104,6 +33104,9 @@ html body span.gx-aj:hover,html body span.gx-aj:focus-visible{color:#7C3AED;outl
 .pl-t td.neg{color:var(--pl-er)}
 .pl-t td.mut{color:var(--pl-li)}
 .pl-t th.atual,.pl-t td.atual{box-shadow:inset 2px 0 0 var(--pl-p),inset -2px 0 0 var(--pl-p)}
+.fx-sec{margin:22px 2px 10px}.fx-sec h2{font-size:15px;font-weight:800;margin:0;color:var(--pl-tx);letter-spacing:-.01em}.fx-sec p{margin:2px 0 0;font-size:12.5px;color:var(--pl-mu)}
+.fx2-row.fx2-row-l{grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:start}.fx2-row.fx2-row-l>div>.pl-card{margin:0}
+@media(max-width:1200px){.fx2-row.fx2-row-l{grid-template-columns:1fr}}
 /* 05.16n · Fluxo mensal "Completo" no formato da planilha de controle financeiro */
 .fxp-w{overflow:auto;max-height:72vh;border:1px solid var(--pl-line);border-radius:12px;--fxp-rec:#16A34A;--fxp-desp:#DC2626;--fxp-grp:#EA7A1A;--fxp-trec:#DCFCE7;--fxp-tdesp:#FFEDD5;--fxp-ok:#15803D;--fxp-okbg:#DCFCE7;--fxp-er:#B91C1C;--fxp-erbg:#FEE2E2}
 html[data-theme="dark"] .fxp-w{--fxp-rec:#15803D;--fxp-desp:#B91C1C;--fxp-grp:#C2410C;--fxp-trec:rgba(34,197,94,.16);--fxp-tdesp:rgba(249,115,22,.16);--fxp-ok:#4ADE80;--fxp-okbg:rgba(34,197,94,.16);--fxp-er:#F87171;--fxp-erbg:rgba(239,68,68,.16)}
@@ -34073,9 +34076,11 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
   window.gxFinPlano=plano;
 
   // ── estado ──
-  const S={tab:'lanc',ano:new Date().getFullYear(),mes:'',tipo:'',cat:'',cli:'',q:'',lim:100,dreMes:'',completo:false,per:'ano',dia:'',de:'',ate:''};
-  window.fxCompleto=v=>{S.completo=!!v;renderFinancas()};
-  const chaveResumoFx=()=>`<div class="pl-seg" role="group" aria-label="Detalhe da tabela"><button type="button" class="${S.completo?'':'on'}" aria-pressed="${!S.completo}" onclick="fxCompleto(false)">Resumo</button><button type="button" class="${S.completo?'on':''}" aria-pressed="${S.completo}" onclick="fxCompleto(true)">Completo</button></div>`;
+  const S={tab:'painel',ano:new Date().getFullYear(),mes:'',tipo:'',cat:'',cli:'',q:'',lim:20,dreMes:'',completo:true,per:'ano',dia:'',de:'',ate:''};
+  window.fxCompleto=v=>{S.completo=true;renderFinancas()};
+  // 05.16o: só a visão Completo (o botão Resumo saiu)
+  const chaveResumoFx=()=>'';
+  const _chaveResumoFxAntiga=()=>`<div class="pl-seg" role="group" aria-label="Detalhe da tabela"><button type="button" class="${S.completo?'':'on'}" aria-pressed="${!S.completo}" onclick="fxCompleto(false)">Resumo</button><button type="button" class="${S.completo?'on':''}" aria-pressed="${S.completo}" onclick="fxCompleto(true)">Completo</button></div>`;
   let RC=null; // cache válido só enquanto a tela está sendo desenhada (lê o banco local 1 vez)
   const txs=()=>{if(RC&&RC.tx)return RC.tx;const v=(DB.get('transacoes')||[]).filter(t=>t&&/^\d{4}-\d{2}-\d{2}/.test(String(t.data||'')));if(RC)RC.tx=v;return v};
   const doAno=a=>{const k='ano'+a;if(RC&&RC[k])return RC[k];const v=txs().filter(t=>String(t.data).slice(0,4)===String(a));if(RC)RC[k]=v;return v};
@@ -34099,8 +34104,9 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
     RC={};try{enxugar()}catch(e){}
     try{
     try{marcarNovos()}catch(e){}
-    const tabs=[['lanc','Lançamentos'],['fluxo','Fluxo mensal'],['dre','DRE'],['painel','Painel']];
-    const body=({lanc:telaLanc,fluxo:telaFluxo,dre:telaDre,painel:telaPainel})[S.tab]();
+    if(S.tab==='lanc')S.tab='painel';
+    const tabs=[['painel','Visão geral'],['fluxo','Fluxo mensal'],['dre','DRE']];
+    const body=({fluxo:telaFluxo,dre:telaDre,painel:telaVisao})[S.tab]();
     pg.innerHTML=`<div class="pl">
       <div class="pl-h"><div><h1>Controle financeiro</h1><p>Entradas e saídas da agência, com plano de contas, fluxo mensal e DRE.</p></div>
         <div class="fx-acts">
@@ -34111,7 +34117,7 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
           <button type="button" class="pl-btn pri" onclick="fxNovo('Receita')">+ Entrada</button>`:''}
         </div></div>
       <div class="pl-tabs" role="tablist">${tabs.map(([k,t])=>`<button type="button" role="tab" aria-selected="${S.tab===k}" class="${S.tab===k?'on':''}" onclick="fxTab('${k}')">${t}</button>`).join('')}</div>
-      ${S.tab==='lanc'||S.tab==='painel'?periodoHtml():''}
+      ${S.tab==='painel'?periodoHtml():''}
       ${body}</div>`;
     try{gxMelhorarSelects(pg)}catch(e){}
     try{if(!S.completo){
@@ -34123,8 +34129,8 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
     }finally{RC=null}
   };
   window.fxTab=t=>{S.tab=t;renderFinancas()};
-  window.fxAno=d=>{S.ano+=d;S.lim=100;if(S.per==='dia'||S.per==='intervalo')S.per=S.mes?'mes':'ano';renderFinancas()};
-  window.fxFiltro=(k,v)=>{S[k]=v;S.lim=100;renderFinancas();if(k==='q'){const i=document.getElementById('fx-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}};
+  window.fxAno=d=>{S.ano+=d;S.lim=20;if(S.per==='dia'||S.per==='intervalo')S.per=S.mes?'mes':'ano';renderFinancas()};
+  window.fxFiltro=(k,v)=>{S[k]=v;S.lim=20;renderFinancas();if(k==='q'){const i=document.getElementById('fx-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}};
 
   function opcoesCat(tipo,sel,todas){
     const grupos={};plano().filter(p=>!tipo||p.tipo===tipo).forEach(p=>{(grupos[(p.tipo==='Receita'&&!p.fora?'Entradas':p.fora?'Fora do resultado ('+(p.tipo==='Receita'?'entradas':'saídas')+')':p.grupo)]=grupos[(p.tipo==='Receita'&&!p.fora?'Entradas':p.fora?'Fora do resultado ('+(p.tipo==='Receita'?'entradas':'saídas')+')':p.grupo)]||[]).push(p.cat)});
@@ -34154,16 +34160,16 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
   }
   window.fxPer=k=>{
     const hoje=typeof gxHojeLocal==='function'?gxHojeLocal():new Date().toISOString().slice(0,10);
-    S.per=k;S.lim=100;
+    S.per=k;S.lim=20;
     if(k==='ano')S.mes='';
     if(k==='mes'&&!S.mes)S.mes=String(S.ano)===hoje.slice(0,4)?hoje.slice(5,7):'01';
     if(k==='dia'){S.mes='';if(!S.dia)S.dia=String(S.ano)===hoje.slice(0,4)?hoje:`${S.ano}-01-01`}
     if(k==='intervalo'){S.mes='';if(!S.de&&!S.ate){S.de=hoje.slice(0,8)+'01';S.ate=hoje}}
     renderFinancas();
   };
-  window.fxDia=v=>{if(!v)return;S.dia=v;S.ano=+v.slice(0,4);S.lim=100;renderFinancas()};
+  window.fxDia=v=>{if(!v)return;S.dia=v;S.ano=+v.slice(0,4);S.lim=20;renderFinancas()};
   window.fxDiaPasso=n=>{const d=new Date((S.dia||gxHojeLocal())+'T12:00:00');d.setDate(d.getDate()+n);fxDia(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))};
-  window.fxIntervalo=(k,v)=>{S[k]=v;if(S.de&&S.ate&&S.de>S.ate){const x=S.de;S.de=S.ate;S.ate=x}S.lim=100;renderFinancas()};
+  window.fxIntervalo=(k,v)=>{S[k]=v;if(S.de&&S.ate&&S.de>S.ate){const x=S.de;S.de=S.ate;S.ate=x}S.lim=20;renderFinancas()};
   function filtrados(){
     const q=norm(S.q);
     return noPeriodo().filter(t=>{
@@ -34288,7 +34294,7 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
   }
   window.fxDn=(m,g)=>{S.dn=m;if(g!==undefined)S.dnGrupo=g;renderFinancas()};
   window.fxDnClique=k=>{k=String(k||'');if(k.startsWith('g:')){S.dn='cat';S.dnGrupo=k.slice(2);renderFinancas();return}
-    if(k.startsWith('c:')){Object.assign(S,{tab:'lanc',cat:k.slice(2),tipo:'Despesa',lim:100});renderFinancas();setTimeout(()=>document.querySelector('.fx-t')?.scrollIntoView({behavior:'smooth',block:'start'}),60)}};
+    if(k.startsWith('c:')){Object.assign(S,{tab:'painel',cat:k.slice(2),tipo:'Despesa',lim:20});renderFinancas();setTimeout(()=>document.querySelector('.fx-t')?.scrollIntoView({behavior:'smooth',block:'start'}),60)}};
   function ondeEntra(L){
     const ent=L.filter(t=>t.tipo==='Receita');const porCli=S.dnEnt==='cli';const g={};
     ent.forEach(t=>{const f=info(t.cat,t.tipo);const n=porCli?(t.clienteNome||'Sem cliente'):(f.fora?'Entradas de caixa ('+f.cat+')':f.cat);g[n]=(g[n]||0)+valorNum(t)});
@@ -34345,9 +34351,7 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
         <td style="white-space:nowrap;text-align:right">${pode('edit')?`<button type="button" class="fx-ib" aria-label="Editar" onclick="fxEditar('${E(t.id)}')">${IC.editar}</button>`:''} ${pode('delete')?`<button type="button" class="fx-ib del" aria-label="Excluir" onclick="fxExcluir('${E(t.id)}')">${IC.lixo}</button>`:''}</td></tr>`}).join('');
     // Resumo do que está filtrado (o painel completo com lucro, saúde e "para onde foi o dinheiro" fica só na aba Painel)
     const nIn=L.filter(t=>t.tipo==='Receita').length,nOut=L.length-nIn;
-    return `${kpisTopo()}
-      <div class="fx2-row">${ondeSai(noPeriodo(),'Para onde está saindo o dinheiro')}${aoVivo()}</div>
-      <div class="pl-card">
+    return `<div class="pl-card" id="fx-lanc"><div class="fx2-hd"><div><h3>Lançamentos de ${E(rotuloPeriodo())}</h3><p class="sub">Tudo que entrou e saiu. Use os filtros ou clique nos gráficos para achar um lançamento.</p></div></div>
         <div class="fx-fil">
           <input type="search" id="fx-q" placeholder="Buscar descrição, cliente…" value="${E(S.q)}" oninput="fxFiltro('q',this.value)" aria-label="Buscar">
           <select aria-label="Tipo" onchange="fxFiltro('tipo',this.value)"><option value="">Entradas e saídas</option><option value="Receita" ${S.tipo==='Receita'?'selected':''}>Só entradas</option><option value="Despesa" ${S.tipo==='Despesa'?'selected':''}>Só saídas</option></select>
@@ -34384,8 +34388,8 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
       </div></div>`;
   }
   window.fxMais=()=>{S.lim+=200;renderFinancas()};
-  window.fxLimpar=()=>{Object.assign(S,{q:'',mes:'',tipo:'',cat:'',cli:'',lim:100,per:'ano',dia:'',de:'',ate:''});renderFinancas()};
-  window.fxIr=(cat,mes)=>{Object.assign(S,{tab:'lanc',cat:cat||'',mes:mes||'',per:mes?'mes':'ano',tipo:'',q:'',cli:'',lim:100});renderFinancas();window.scrollTo&&window.scrollTo(0,0)};
+  window.fxLimpar=()=>{Object.assign(S,{q:'',mes:'',tipo:'',cat:'',cli:'',lim:20,per:'ano',dia:'',de:'',ate:''});renderFinancas()};
+  window.fxIr=(cat,mes)=>{Object.assign(S,{tab:'painel',cat:cat||'',mes:mes||'',per:mes?'mes':'ano',tipo:'',q:'',cli:'',lim:20});renderFinancas();setTimeout(()=>document.querySelector('.fx-t')?.scrollIntoView({behavior:'smooth',block:'start'}),60)};
 
   // ═══ FLUXO e DRE simples (05.14c): o que entrou, o que saiu e quanto sobrou, mês a mês; DRE em "de cada R$ 100" ═══
   function telaFluxo(){
@@ -34420,9 +34424,7 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
     return `${kpis}
       <div class="pl-card"><h3>Dinheiro que entrou e saiu em ${S.ano}</h3><p class="sub">Barras = entradas e saídas do mês · linha = quanto o caixa acumulou no ano (abaixo de zero = gastou mais do que recebeu no acumulado).</p>${graf}
         <div class="pl-leg"><span><i style="background:#10B981"></i>Entrou</span><span><i style="background:#F87171"></i>Saiu</span><span><i style="background:#7C3AED"></i>Caixa acumulado</span></div></div>
-      <div class="pl-card"><div class="fx2-hd"><div><h3>Mês a mês</h3><p class="sub">Quanto sobrou (ou faltou) em cada mês. Clique num mês para ver os lançamentos.</p></div></div>
-        ${destaque}<div class="fl-grid">${cards}</div></div>
-      <details class="pl-card pl2-det"><summary><h3>Tabela completa por categoria</h3></summary><div style="margin-top:12px">${fluxoTabela()}</div></details>`;
+      ${fluxoTabela()}`;
   }
   function telaDre(){
     const M=porMes(S.ano),idx=S.dreMes?[+S.dreMes-1]:[...Array(12).keys()];
@@ -34581,6 +34583,34 @@ html[data-theme="dark"] .fx-tg button.on{background:var(--g-card)}
       linhas:[{nome:'Lucro líquido',cor:'#7C3AED',valores:v.map(m=>m.rec||m.desp?m.rec-m.desp:null),corPonto:x=>x<0?'#DC2626':'#7C3AED'}]});
   }
 
+  // 05.16o: "Visão geral" = antigo Lançamentos + Painel numa tela só
+  function fxSecao(t,s){return `<div class="fx-sec"><h2>${t}</h2>${s?`<p>${s}</p>`:''}</div>`}
+  function telaVisao(){
+    const A=noPeriodo(),rot=rotuloPeriodo();const Rz=somaResultado(A),rec=Rz.rec;
+    const mesesCom=new Set(A.map(t=>String(t.data).slice(0,7))).size||1;
+    const cats={};A.forEach(t=>{if(t.tipo!=='Despesa')return;const f=info(t.cat,t.tipo);if(f.fora)return;cats[f.cat]=(cats[f.cat]||0)+valorNum(t)});
+    const topD=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    const cli={};A.forEach(t=>{if(t.tipo!=='Receita'||!t.clienteNome)return;const f=info(t.cat,t.tipo);if(f.fora)return;cli[t.clienteNome]=(cli[t.clienteNome]||0)+valorNum(t)});
+    const topC=Object.entries(cli).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    const barras=(arr,cls)=>{const mx=Math.max(1,...arr.map(x=>x[1]));return `<div class="fx-bar">${arr.map(([n,v])=>`<div><span title="${E(n)}">${E(n)}</span><i class="${cls}" style="width:${Math.max(1,v/mx*100)}%"></i><b>${R0(v)}</b></div>`).join('')||'<p class="sub">Sem dados.</p>'}</div>`};
+    const folha=((cats['Salários da equipe']||0)+(cats['Pró-labore dos sócios']||0));
+    return `${fxSecao('Indicadores de '+E(rot),'Resultado da operação (vendas menos custos) e o que sobrou no caixa. Passe o mouse no ? para entender cada um.')}
+      ${kpisResultado(Rz,{t:'Folha (equipe + sócios)',v:gxMoedaCurta(folha),s:`${P(rec?folha/rec:0)} do faturamento · lucro líquido médio ${gxMoedaCurta(Rz.liq/mesesCom)}/mês`})}
+      ${saudeHtml(Rz,'Saúde financeira em '+rot)}
+      ${kpisTopo()}
+      <div class="fx2-row fx2-row-l"><div>${telaLanc()}</div>${aoVivo()}</div>
+      ${fxSecao('Para onde vai e de onde vem o dinheiro','Clique numa fatia para ver os lançamentos dela.')}
+      <div class="fx2-row">${ondeSai(A,'Para onde foi o dinheiro em '+E(rot))}${ondeEntra(A)}</div>
+      ${ponteHtml(A,'Do faturamento ao que sobrou em '+rot)}
+      ${fxSecao('Evolução','Mês a mês no ano e dia a dia no mês.')}
+      <div class="pl-card"><h3>Faturamento x despesas por mês em ${S.ano}</h3><p class="sub">A linha roxa é o lucro líquido do mês (ponto vermelho = mês no prejuízo).</p>
+        <div id="fx-graf" style="color:var(--pl-tx)"></div>
+        <div class="pl-leg"><span><i style="background:#10B981"></i>Faturamento</span><span><i style="background:#EF4444"></i>Despesas</span><span><i style="background:#7C3AED"></i>Lucro líquido</span></div></div>
+      ${ritmoMes()}
+      ${fxSecao('Destaques','')}
+      <div class="fx2-row">${maioresSaidas(A)}<div class="pl-card"><h3>Maiores despesas</h3><p class="sub">Onde mais saiu dinheiro na operação em ${E(rot)}</p>${barras(topD,'out')}</div></div>
+      ${topC.length?`<div class="pl-card"><h3>Clientes que mais faturam</h3><p class="sub">Faturamento por cliente em ${E(rot)}</p>${barras(topC,'in')}</div>`:''}`;
+  }
   function telaPainel(){
     const M=porMes(S.ano);const A=noPeriodo(),rot=rotuloPeriodo();
     const Rz=somaResultado(A),rec=Rz.rec;
