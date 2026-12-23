@@ -2436,7 +2436,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16t</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16u</span></div>
   </div>
 </aside>
 
@@ -4419,7 +4419,7 @@ const GX_METAS_PRIV=['metas','metas_regras','metas_anuais','metas_funil'];
 function gxMetaPrivOk(col,x){
   try{
     if(!x)return false;
-    if(!sessionUser?.id||!(sessionUser?.permissao||sessionUser?.cargo))return true; // 05.16t: perfil ainda carregando — não apaga nada do cache
+    if(!sessionUser?.id||!(sessionUser?.permissao||sessionUser?.cargo))return true; // 05.16u: perfil ainda carregando — não apaga nada do cache
     const r=resolveRole(sessionUser?.permissao||sessionUser?.cargo||'');
     if(r==='Fundador'||r==='Adm Gerente'||r==='Gex Parceiro')return true;
     const ids=[sessionUser?.id,sessionUser?.supabaseId].filter(Boolean).map(String);
@@ -5104,7 +5104,7 @@ async function initGexCloudDataSync(isRetry){
     });
     // Coleções que só ficam na memória (não no navegador): na carga incremental vêm inteiras, à parte.
     if(_incremental){
-      // 05.16t: metas (listas pequenas) sempre vêm inteiras — o cache local delas nunca fica faltando registro
+      // 05.16u: metas (listas pequenas) sempre vêm inteiras — o cache local delas nunca fica faltando registro
       for(const c of [...GEX_MEM_ONLY_COLLECTIONS,...GX_METAS_PRIV.filter(x=>!GEX_MEM_ONLY_COLLECTIONS.includes(x))]){
         const rows=[];
         for(let from=0,g=0;g<200;g++){
@@ -5265,7 +5265,7 @@ async function initGexCloudDataSync(isRetry){
     // é só descomentar a linha abaixo pra voltar ao funcionamento antigo.
     // if(typeof startGexAutomationEngine==='function')startGexAutomationEngine();
     rerenderActivePageAfterCloudSync();
-    // 05.16t: CONFERÊNCIA — na carga incremental, compara quantos registros cada lista tem aqui e no servidor
+    // 05.16u: CONFERÊNCIA — na carga incremental, compara quantos registros cada lista tem aqui e no servidor
     // (só contagem, sem baixar dados). Se faltar algo no navegador, baixa aquela lista inteira de novo.
     if(_incremental)setTimeout(()=>{try{gexConferirCache()}catch(e){}},1500);
     console.log('[GexCloudDB] ✅ Dados carregados/sincronizados com Supabase:',(data||[]).length,'registros',_incremental?`(incremental desde ${_desde})`:'(carga completa)');
@@ -12028,7 +12028,7 @@ function renderComercial(){
   // Assim o filtro não traz ruído de outros funis e não some antes da sync do Supabase terminar.
   const ownerFilter=populateCommercialOwnerSelect('pipe-responsavel-filter', funnelLeadsBase, 'Todos os responsáveis');
   const funnelLeadsByOwner=filterOpportunitiesByOwner(funnelLeadsBase, ownerFilter);
-  // 05.16t: lead mais novo primeiro em cada etapa (Kanban e Lista)
+  // 05.16u: lead mais novo primeiro em cada etapa (Kanban e Lista)
   const funnelLeads=funnelLeadsByOwner.filter(leadInPipelinePeriod).filter(leadMatchesPipelineSearch).sort(gxLeadMaisNovoPrimeiro);
 
   // Sincroniza selects do filtro de período do Pipeline com o estado atual
@@ -16230,7 +16230,10 @@ function gxCtYmLabel(ym){const [y,m]=String(ym).split('-');return `${GX_CT_MESES
 function gxCtDue(ym,dia){const [y,m]=String(ym).split('-').map(Number);const last=new Date(y,m,0).getDate();return `${ym}-${String(Math.min(Math.max(1,Number(dia)||1),last)).padStart(2,'0')}`}
 function gxCtAddYm(ym,n){const [y,m]=String(ym).split('-').map(Number);const d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function gxCtDias(a,b){return Math.round((Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/864e5)}
-function gxCtPago(c,ym){return !!(c&&c.pagamentos&&c.pagamentos[ym]&&c.pagamentos[ym].pago)}
+// 05.16u: pago = marcado no contrato OU receita de Finanças ligada ao cliente no mês (desmarcado no contrato prevalece)
+let _gxCtFin={t:0,m:null};
+function gxCtFinMapa(){if(_gxCtFin.m&&Date.now()-_gxCtFin.t<4000)return _gxCtFin.m;const m={};try{(DB.get('transacoes')||[]).forEach(t=>{if(!t||!t.clienteId||!/receita/i.test(String(t.tipo||''))||/estorno|reembolso|aporte|saldo inicial|ajuste/i.test(String(t.cat||'')))return;const ym=String(t.data||'').slice(0,7);if(/^\d{4}-\d{2}$/.test(ym))m[t.clienteId+'|'+ym]=1})}catch(e){}_gxCtFin={t:Date.now(),m};return m}
+function gxCtPago(c,ym){if(!c)return false;const p=c.pagamentos&&c.pagamentos[ym];if(p)return !!p.pago;return !!(c.clienteId&&gxCtFinMapa()[c.clienteId+'|'+ym])}
 function gxContratoPagamento(c){
   if(!c||!c.diaVencimento)return {k:'semdia'};
   if(String(c.status||'').trim().toLowerCase()==='encerrado')return {k:'encerrado'};
@@ -20300,7 +20303,7 @@ async function sendPasswordResetLink(){
     return;
   }
 
-  // 05.16t: confirma antes de enviar (cada e-mail pode pedir até 3 vezes por hora)
+  // 05.16u: confirma antes de enviar (cada e-mail pode pedir até 3 vezes por hora)
   try{if(typeof gxConfirm==='function'){const ok=await gxConfirm({title:'Enviar link de recuperação?',message:`Vamos enviar o link para criar uma senha nova para ${email}. Confira se o e-mail está certo. Você pode pedir até 3 vezes por hora.`,okText:'Enviar link',cancelText:'Corrigir e-mail'});if(!ok)return}}catch(e){}
   if(btn){btn.textContent='Enviando...';btn.disabled=true}
   try{
@@ -20450,7 +20453,7 @@ async function doLogin(){
 }
 
 // ─── logout ──────────────────────────────────────────────────────────────
-// 05.16t (segurança): "Sair" pelo botão apaga do navegador a cópia dos dados (leads, clientes, finanças…).
+// 05.16u (segurança): "Sair" pelo botão apaga do navegador a cópia dos dados (leads, clientes, finanças…).
 // Ficam só preferências de tela e marcas técnicas. Na próxima entrada tudo volta inteiro do servidor.
 async function gxSairDaConta(){
   try{await doLogout()}catch(e){}
@@ -20652,7 +20655,7 @@ async function refreshWebhookIndicator(){
   }catch(e){}
 }
 
-// ─── Entrar com o Google (05.16t) ─────────────────────────────────────────
+// ─── Entrar com o Google (05.16u) ─────────────────────────────────────────
 // Só aparece se o provedor Google estiver ligado no Supabase. Só entra quem já tem perfil em public.profiles
 // (mesmo e-mail): conta Google sem cadastro é desconectada na hora.
 const GEX_OAUTH_ERRO=(()=>{try{const q=new URLSearchParams((location.hash||'').replace(/^#/,'')+'&'+(location.search||'').replace(/^\?/,''));const e=q.get('error_description')||q.get('error');return e?String(e).replace(/\+/g,' '):''}catch(e){return ''}})();
@@ -31184,7 +31187,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
       </div>
     </div>`;
   });
-  // 05.16t: desempenho — a tela de Metas monta dentro do lote (lê cada lista do navegador uma vez só). Antes ~3 s, agora ~0,1 s.
+  // 05.16u: desempenho — a tela de Metas monta dentro do lote (lê cada lista do navegador uma vez só). Antes ~3 s, agora ~0,1 s.
   {const _rmBase=window.renderMetas;window.renderMetas=function(){const a=arguments,t=this;return typeof gexBatchRun==='function'?gexBatchRun(()=>_rmBase.apply(t,a)):_rmBase.apply(t,a)};}
   // ── Painel extra (05.14d): situação das metas e progresso por área/pessoa ──
   function mtPainelExtra(cs,g){
@@ -38612,7 +38615,7 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
 </style>
 
 <style id="gx-0516s-polish">
-/* 05.16t — ajustes visuais (revisão de design): só estilo, nada muda no funcionamento */
+/* 05.16u — ajustes visuais (revisão de design): só estilo, nada muda no funcionamento */
 #inicio-bi .gxb-grid.gxb-2{align-items:start}
 html[data-theme="dark"] .pl-seg{background:var(--g-soft);border-color:var(--g-line)}
 html[data-theme="dark"] .pl-seg button.on{background:var(--g-card);color:var(--g-tx)}
@@ -38632,5 +38635,164 @@ body :is(button,a,select,input,textarea,[tabindex]):focus-visible{outline:2px so
 html[data-theme="dark"] body :is(button,a,select,input,textarea,[tabindex]):focus-visible{outline-color:#A78BFA!important}
 @media(max-width:768px){.gx-qchip,.gx-pviews .btn,.pl-seg button,.mt-seg button{min-height:40px}.pcard-actions .btn-icon,.modal-close{min-width:40px;min-height:40px}.wac-filter-chip{height:40px!important}}
 </style>
+<style id="gx-ctgrid-css">
+/* 05.16u — Contratos › Pagamentos por mês (grade igual à planilha) */
+.ctg-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.ctg-seg{display:inline-flex;padding:3px;border-radius:10px;border:1px solid var(--border);background:var(--g-soft,#F7F7FA)}
+.ctg-seg button{border:0;background:none;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);height:32px;padding:0 14px;border-radius:8px;cursor:pointer}
+.ctg-seg button.on{background:var(--card,#fff);color:var(--txt,#111);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ctg-ano{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:13px}
+.ctg-ano button{border:1px solid var(--border);background:var(--card,#fff);color:inherit;width:30px;height:30px;border-radius:8px;cursor:pointer;font-family:inherit}
+.ctg-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-left:auto}
+.ctg-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ctg-wrap{overflow:auto;max-height:calc(100vh - 260px);border:1px solid var(--border);border-radius:14px;background:var(--card,#fff)}
+table.ctg{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+table.ctg th,table.ctg td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:0;white-space:nowrap}
+table.ctg thead th{position:sticky;top:0;z-index:2;background:#4B4B55;color:#fff;font-size:11px;font-weight:700;letter-spacing:.03em;padding:8px 10px;text-align:center}
+table.ctg thead th.atual{background:#7C3AED}
+table.ctg .c-emp{position:sticky;left:0;z-index:1;background:var(--card,#fff);text-align:left;padding:0 12px;height:32px;min-width:220px;max-width:260px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+table.ctg thead th.c-emp{z-index:3;background:#2B2B33;text-align:left}
+table.ctg .c-emp small{display:block;font-weight:500;color:var(--muted);font-size:10.5px}
+table.ctg .c-val,table.ctg .c-dia{padding:0 10px;text-align:center;font-weight:700}
+table.ctg td.m{min-width:84px;height:32px;text-align:center;font-size:11.5px}
+table.ctg td.m.pg{background:#22C55E;color:#06290F;font-weight:600}
+table.ctg td.m.pg.fin{background:#4ADE80}
+table.ctg td.m.at{background:#EF4444;color:#fff;font-weight:700}
+table.ctg td.m.ag{background:#FEF9C3;color:#854D0E}
+table.ctg td.m.saiu{color:#DC2626;font-weight:800;letter-spacing:.04em}
+table.ctg td.m.vz{color:var(--muted)}
+table.ctg td.m.click{cursor:pointer}
+table.ctg td.m.click:hover{outline:2px solid #7C3AED;outline-offset:-2px}
+#contratos-content table.ctg tbody td{height:32px!important;padding-top:0!important;padding-bottom:0!important;line-height:1.2}
+table.ctg tfoot td{position:sticky;bottom:0;background:var(--g-soft,#F7F7FA);font-weight:700;padding:7px 8px;text-align:center;font-size:11.5px}
+table.ctg tfoot td.c-emp{z-index:2}
+html[data-theme="dark"] table.ctg thead th{background:#2A2836}
+html[data-theme="dark"] table.ctg thead th.c-emp{background:#1E1C28}
+html[data-theme="dark"] table.ctg thead th.atual{background:#7C3AED}
+html[data-theme="dark"] table.ctg td.m.pg{background:#15803D;color:#ECFDF5}
+html[data-theme="dark"] table.ctg td.m.pg.fin{background:#166534}
+html[data-theme="dark"] table.ctg td.m.at{background:#B91C1C}
+html[data-theme="dark"] table.ctg td.m.ag{background:#422006;color:#FDE68A}
+html[data-theme="dark"] table.ctg td.m.saiu{color:#FCA5A5}
+@media(max-width:768px){.ctg-leg{margin-left:0}.ctg-wrap{max-height:none}}
+</style>
+<script id="gx-ctgrid-js">
+/* 05.16u — Contratos › "Pagamentos por mês": grade empresa × mês, como a planilha.
+   Verde = pago (data do pagamento). Vem do próprio contrato (marcado aqui) ou de um lançamento de Finanças ligado ao cliente.
+   Vermelho = mês já vencido sem pagamento. Amarelo = mês atual ainda dentro do prazo. SAIU = mês em que o contrato foi encerrado.
+   Clicar num mês marca/desmarca o pagamento no contrato (pede confirmação). Não altera Finanças. */
+(function(){
+  const S={ano:new Date().getFullYear()};
+  const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const E=v=>typeof escHtml==='function'?escHtml(v):String(v??'');
+  const br=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d||''));return m?`${m[3]}/${m[2]}/${m[1]}`:''};
+  const ymOf=d=>{const m=/^(\d{4})-(\d{2})/.exec(String(d||''));return m?m[1]+'-'+m[2]:''};
+  const num=v=>{try{return typeof contratoValorNum==='function'?contratoValorNum(v):(parseFloat(v)||0)}catch(e){return 0}};
+  function view(){return window._gxContrView==='pagamentos'?'pagamentos':'lista'}
+  window.gxContrSetView=function(v){window._gxContrView=v;try{localStorage.setItem('gxContrView',v)}catch(e){}renderContratos()};
+  window.gxCtgAno=function(d){S.ano+=d;renderContratos()};
+  try{const v=localStorage.getItem('gxContrView');if(v)window._gxContrView=v}catch(e){}
+  function pagamentosFinancas(){
+    const m={};
+    (DB.get('transacoes')||[]).forEach(t=>{
+      if(!t||!t.clienteId||!/receita/i.test(String(t.tipo||'')))return;
+      if(/estorno|reembolso|aporte|saldo inicial|ajuste/i.test(String(t.cat||'')))return;
+      const ym=ymOf(t.data);if(!ym)return;
+      const k=t.clienteId+'|'+ym;if(!m[k]||String(t.data)<String(m[k].data))m[k]={data:String(t.data).slice(0,10),valor:t.valor};
+    });
+    return m;
+  }
+  function linha(c,cli,fin,hoje){
+    const ymHoje=hoje.slice(0,7);
+    const pagoEm=ym=>{
+      const p=c.pagamentos&&c.pagamentos[ym];
+      if(p&&p.pago)return {d:String(p.data||p.em||'').slice(0,10),src:'ct'};
+      if(p&&p.pago===false)return null;
+      const f=c.clienteId&&fin[c.clienteId+'|'+ym];return f?{d:f.data,src:'fin'}:null;
+    };
+    // primeiro mês: o mais antigo entre início do contrato, "cobrança desde" e o 1º pagamento encontrado
+    const cand=[ymOf(c.inicio),c.cobrancaDesde||''].filter(Boolean);
+    busca:for(let a=S.ano-3;a<=S.ano;a++)for(let i=1;i<=12;i++){const ym=a+'-'+String(i).padStart(2,'0');if(pagoEm(ym)){cand.push(ym);break busca}}
+    const ini=cand.sort()[0]||'';
+    const encerrado=String(c.status||'').trim().toLowerCase()==='encerrado'||['Pediu para sair','Inativo'].includes(String(cli?.status||''));
+    let fimYm='';
+    if(encerrado){fimYm=ymOf(cli?.saidaEm)||ymOf(c._updatedAt)||ymHoje}
+    let ultPago='';for(let a=S.ano-1;a<=S.ano;a++)for(let i=1;i<=12;i++){const ym=a+'-'+String(i).padStart(2,'0');if(pagoEm(ym))ultPago=ym}
+    const diaV=Number(c.diaVencimento)||0;
+    const cells=[];let pagos=0,atrasados=0,valorPago=0;
+    for(let i=1;i<=12;i++){
+      const ym=S.ano+'-'+String(i).padStart(2,'0');const p=pagoEm(ym);
+      let cls='vz',txt='-',tip='',click=false;
+      if(p){cls='pg'+(p.src==='fin'?' fin':'');txt=br(p.d)||'pago';tip=p.src==='fin'?'Pagamento lançado em Finanças':'Pagamento marcado no contrato';click=p.src==='ct';pagos++;valorPago+=num(c.valor)}
+      else if(!ini||ym<ini){}
+      else if(encerrado&&ym>fimYm){}
+      else if(encerrado&&ym===fimYm&&ym>ultPago){cls='saiu';txt='SAIU';tip='Contrato encerrado / cliente saiu'}
+      else if(ym<ymHoje){cls='at';txt='Não pago';tip='Mês vencido sem pagamento registrado — clique para marcar como pago';click=true;atrasados++}
+      else if(ym===ymHoje){
+        const dia=diaV||Number((ultPago&&pagoEm(ultPago)?.d||'').slice(8,10))||0;
+        const venc=dia?gxCtDue(ym,dia):'';
+        if(venc&&venc<hoje){cls='at';txt='Atrasado';tip=`Venceu em ${br(venc)} — clique para marcar como pago`;atrasados++}
+        else{cls='ag';txt=venc?'Vence '+br(venc).slice(0,5):'Aguardando';tip='Ainda dentro do prazo — clique para marcar como pago'}
+        click=true;
+      }
+      cells.push({ym,cls,txt,tip,click});
+    }
+    return {cells,pagos,atrasados,valorPago,encerrado};
+  }
+  function gradeHtml(lista){
+    const hoje=typeof gxHojeLocal==='function'?gxHojeLocal():new Date().toISOString().slice(0,10);
+    const ymHoje=hoje.slice(0,7);
+    const clientes=DB.get('clientes')||[];const cli=id=>clientes.find(x=>x.id===id);
+    const fin=pagamentosFinancas();
+    const rows=lista.map(c=>({c,cl:cli(c.clienteId),r:linha(c,cli(c.clienteId),fin,hoje)}))
+      .sort((a,b)=>(a.r.encerrado-b.r.encerrado)||String(a.cl?.nome||a.c.titulo||'').localeCompare(String(b.cl?.nome||b.c.titulo||''),'pt-BR'));
+    const totMes=Array.from({length:12},(_,i)=>rows.reduce((s,x)=>s+(x.r.cells[i].cls.startsWith('pg')?num(x.c.valor):0),0));
+    const atrMes=Array.from({length:12},(_,i)=>rows.filter(x=>x.r.cells[i].cls==='at').length);
+    const head=`<tr><th class="c-emp">EMPRESA</th><th>VALOR MENSAL</th><th>VENCIMENTO</th>${MES.map((m,i)=>`<th class="${S.ano+'-'+String(i+1).padStart(2,'0')===ymHoje?'atual':''}">${m}./${S.ano}</th>`).join('')}</tr>`;
+    const body=rows.map(({c,cl,r})=>`<tr>
+      <td class="c-emp" title="${E(c.titulo||'')}"><span style="cursor:pointer" onclick="openModal('contrato','${E(c.id)}')">${E(cl?.nome||String(c.titulo||'—').replace(/^Contrato\s*-\s*/i,''))}</span></td>
+      <td class="c-val">${E(typeof gexMoneyFmt==='function'?gexMoneyFmt(c.valor,true):c.valor)||'—'}</td>
+      <td class="c-dia">${c.diaVencimento?'DIA '+String(c.diaVencimento).padStart(2,'0'):'<span style="color:var(--muted);font-weight:500" title="Defina o dia do vencimento no contrato">—</span>'}</td>
+      ${r.cells.map(x=>`<td class="m ${x.cls}${x.click?' click':''}" title="${E(x.tip)}" ${x.click?`onclick="gxCtgClique('${E(c.id)}','${x.ym}')"`:''}>${E(x.txt)}</td>`).join('')}
+    </tr>`).join('');
+    const foot=`<tr><td class="c-emp">Recebido no mês</td><td></td><td></td>${totMes.map((v,i)=>`<td title="${atrMes[i]?atrMes[i]+' sem pagamento':''}">${v?(typeof fmtBRL==='function'?fmtBRL(v):v):'—'}${atrMes[i]?`<div style="color:#DC2626;font-size:10.5px;font-weight:600">${atrMes[i]} em aberto</div>`:''}</td>`).join('')}</tr>`;
+    return `<div class="ctg-wrap"><table class="ctg"><thead>${head}</thead><tbody>${body||'<tr><td class="c-emp" colspan="15">Nenhum contrato.</td></tr>'}</tbody><tfoot>${foot}</tfoot></table></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:8px">Verde: pagamento marcado no contrato. Verde-claro: pagamento lançado em Finanças no cliente. Clique num mês vermelho ou amarelo para marcar como pago (só no contrato; não cria lançamento em Finanças).</div>`;
+  }
+  window.gxCtgClique=async function(id,ym){
+    const c=DB.find('contratos',id);if(!c)return;
+    const pago=!!(c.pagamentos&&c.pagamentos[ym]&&c.pagamentos[ym].pago);
+    const nome=((DB.get('clientes')||[]).find(x=>x.id===c.clienteId)||{}).nome||c.titulo||'';
+    const ok=await gxConfirm({title:pago?'Desmarcar pagamento?':'Marcar como pago?',message:`${nome} · ${typeof gxCtYmLabel==='function'?gxCtYmLabel(ym):ym}${pago?'':' — fica registrado com a data de hoje.'}`,okText:pago?'Desmarcar':'Marcar como pago'});
+    if(!ok)return;
+    if(typeof gxContrPagar==='function')gxContrPagar(id,ym,!pago);
+  };
+  const orig=window.renderContratos;
+  window.renderContratos=function(){
+    const r=orig.apply(this,arguments);
+    try{
+      const tb=document.getElementById('contr-toolbar');
+      if(tb&&!document.getElementById('ctg-bar')){const d=document.createElement('div');d.id='ctg-bar';d.className='ctg-bar';tb.parentNode.insertBefore(d,tb)}
+      const bar=document.getElementById('ctg-bar');
+      if(bar)bar.innerHTML=`<div class="ctg-seg" role="tablist"><button type="button" class="${view()==='lista'?'on':''}" onclick="gxContrSetView('lista')">Lista</button><button type="button" class="${view()==='pagamentos'?'on':''}" onclick="gxContrSetView('pagamentos')">Pagamentos por mês</button></div>
+        ${view()==='pagamentos'?`<div class="ctg-ano"><button type="button" onclick="gxCtgAno(-1)" aria-label="Ano anterior">‹</button><span style="min-width:44px;text-align:center">${S.ano}</span><button type="button" onclick="gxCtgAno(1)" aria-label="Próximo ano">›</button></div>
+        <div class="ctg-leg"><span><i style="background:#22C55E"></i>Pago</span><span><i style="background:#EF4444"></i>Não pago</span><span><i style="background:#FEF9C3;border:1px solid #EAB308"></i>Mês atual, no prazo</span><span><b style="color:#DC2626">SAIU</b> encerrado</span></div>`:''}`;
+      if(view()==='pagamentos'){
+        const cont=document.getElementById('contratos-content');if(!cont)return r;
+        const contratos=DB.get('contratos')||[];const clientes=DB.get('clientes')||[];
+        const q=(typeof gxNormalizeHeader==='function'?gxNormalizeHeader((document.getElementById('contr-search')?.value||'').trim()):'');
+        let lista=contratos.filter(c=>c&&String(c.status||'').trim().toLowerCase()!=='pendente');
+        if(window._gxContrFil&&window._gxContrFil!=='todos'){
+          const f=window._gxContrFil;
+          lista=lista.filter(c=>{if(String(f).startsWith('pg_')){const k=gxContratoPagamento(c).k;return f==='pg_atrasado'?k==='atrasado':f==='pg_emdia'?k==='emdia':(k==='hoje'||k==='avencer')}return contratoSituacao(c)===f});
+        }
+        if(q)lista=lista.filter(c=>gxNormalizeHeader([c.titulo,(clientes.find(x=>x.id===c.clienteId)||{}).nome].join(' ')).includes(q));
+        cont.innerHTML=gradeHtml(lista);
+      }
+    }catch(e){console.warn('[Contratos · pagamentos]',e)}
+    return r;
+  };
+})();
+</script>
 </body>
 </html>
