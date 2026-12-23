@@ -2436,7 +2436,7 @@ body.gex-premium-ui .gxb-tb th{background:transparent}
   <div class="sb-bottom">
     <button id="sb-collapse-btn" type="button" onclick="gxToggleSidebar()" title="Recolher / abrir menu"><span class="sbc-close">‹ Recolher menu</span><span class="sbc-open">›</span></button>
     <button id="sb-partner-tutorial-row" onclick="gxShowPartnerWelcome()" style="display:none;width:100%;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45);color:#fff;border-radius:9px;padding:9px 10px;margin-bottom:8px;font-size:13.5px;font-weight:700;font-family:inherit">Como usar o sistema</button>
-    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16u</span></div>
+    <div class="sb-row"><span class="sb-lbl" style="cursor:pointer">Suporte</span><span style="font-size:9px;color:rgba(255,255,255,.2)">v3.1 Connect · 05.16v</span></div>
   </div>
 </aside>
 
@@ -4419,7 +4419,7 @@ const GX_METAS_PRIV=['metas','metas_regras','metas_anuais','metas_funil'];
 function gxMetaPrivOk(col,x){
   try{
     if(!x)return false;
-    if(!sessionUser?.id||!(sessionUser?.permissao||sessionUser?.cargo))return true; // 05.16u: perfil ainda carregando — não apaga nada do cache
+    if(!sessionUser?.id||!(sessionUser?.permissao||sessionUser?.cargo))return true; // 05.16v: perfil ainda carregando — não apaga nada do cache
     const r=resolveRole(sessionUser?.permissao||sessionUser?.cargo||'');
     if(r==='Fundador'||r==='Adm Gerente'||r==='Gex Parceiro')return true;
     const ids=[sessionUser?.id,sessionUser?.supabaseId].filter(Boolean).map(String);
@@ -5104,7 +5104,7 @@ async function initGexCloudDataSync(isRetry){
     });
     // Coleções que só ficam na memória (não no navegador): na carga incremental vêm inteiras, à parte.
     if(_incremental){
-      // 05.16u: metas (listas pequenas) sempre vêm inteiras — o cache local delas nunca fica faltando registro
+      // 05.16v: metas (listas pequenas) sempre vêm inteiras — o cache local delas nunca fica faltando registro
       for(const c of [...GEX_MEM_ONLY_COLLECTIONS,...GX_METAS_PRIV.filter(x=>!GEX_MEM_ONLY_COLLECTIONS.includes(x))]){
         const rows=[];
         for(let from=0,g=0;g<200;g++){
@@ -5265,7 +5265,7 @@ async function initGexCloudDataSync(isRetry){
     // é só descomentar a linha abaixo pra voltar ao funcionamento antigo.
     // if(typeof startGexAutomationEngine==='function')startGexAutomationEngine();
     rerenderActivePageAfterCloudSync();
-    // 05.16u: CONFERÊNCIA — na carga incremental, compara quantos registros cada lista tem aqui e no servidor
+    // 05.16v: CONFERÊNCIA — na carga incremental, compara quantos registros cada lista tem aqui e no servidor
     // (só contagem, sem baixar dados). Se faltar algo no navegador, baixa aquela lista inteira de novo.
     if(_incremental)setTimeout(()=>{try{gexConferirCache()}catch(e){}},1500);
     console.log('[GexCloudDB] ✅ Dados carregados/sincronizados com Supabase:',(data||[]).length,'registros',_incremental?`(incremental desde ${_desde})`:'(carga completa)');
@@ -8794,7 +8794,17 @@ function getProdutos(){
   // Conta ainda sem lista própria cadastrada — começa com a lista padrão,
   // só como ponto de partida pra essa conta editar a dela; não é
   // compartilhada com ninguém a partir do primeiro "Adicionar"/"Salvar".
-  return [...PRODUTOS_DEFAULT];
+  return gexProdutosPadrao();
+}
+// 05.16v: a lista padrão (produtos da agência Gex) só vale para a própria Gex. Gex Parceiro, Operador e empresas
+// novas começam com a lista vazia e cadastram os próprios produtos — nada da Gex aparece para eles.
+function gexProdutosPadrao(){
+  try{
+    const ws=typeof GEX_WORKSPACE_ID!=='undefined'?GEX_WORKSPACE_ID:'';const main=typeof GEX_MAIN_WORKSPACE!=='undefined'?GEX_MAIN_WORKSPACE:'gex_company';
+    if(ws&&ws!==main)return [];
+    if(gexGetProductsScopeKey())return [];
+    return [...PRODUTOS_DEFAULT];
+  }catch(e){return []}
 }
 
 function formLead(d){
@@ -12028,7 +12038,7 @@ function renderComercial(){
   // Assim o filtro não traz ruído de outros funis e não some antes da sync do Supabase terminar.
   const ownerFilter=populateCommercialOwnerSelect('pipe-responsavel-filter', funnelLeadsBase, 'Todos os responsáveis');
   const funnelLeadsByOwner=filterOpportunitiesByOwner(funnelLeadsBase, ownerFilter);
-  // 05.16u: lead mais novo primeiro em cada etapa (Kanban e Lista)
+  // 05.16v: lead mais novo primeiro em cada etapa (Kanban e Lista)
   const funnelLeads=funnelLeadsByOwner.filter(leadInPipelinePeriod).filter(leadMatchesPipelineSearch).sort(gxLeadMaisNovoPrimeiro);
 
   // Sincroniza selects do filtro de período do Pipeline com o estado atual
@@ -16230,7 +16240,7 @@ function gxCtYmLabel(ym){const [y,m]=String(ym).split('-');return `${GX_CT_MESES
 function gxCtDue(ym,dia){const [y,m]=String(ym).split('-').map(Number);const last=new Date(y,m,0).getDate();return `${ym}-${String(Math.min(Math.max(1,Number(dia)||1),last)).padStart(2,'0')}`}
 function gxCtAddYm(ym,n){const [y,m]=String(ym).split('-').map(Number);const d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function gxCtDias(a,b){return Math.round((Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/864e5)}
-// 05.16u: pago = marcado no contrato OU receita de Finanças ligada ao cliente no mês (desmarcado no contrato prevalece)
+// 05.16v: pago = marcado no contrato OU receita de Finanças ligada ao cliente no mês (desmarcado no contrato prevalece)
 let _gxCtFin={t:0,m:null};
 function gxCtFinMapa(){if(_gxCtFin.m&&Date.now()-_gxCtFin.t<4000)return _gxCtFin.m;const m={};try{(DB.get('transacoes')||[]).forEach(t=>{if(!t||!t.clienteId||!/receita/i.test(String(t.tipo||''))||/estorno|reembolso|aporte|saldo inicial|ajuste/i.test(String(t.cat||'')))return;const ym=String(t.data||'').slice(0,7);if(/^\d{4}-\d{2}$/.test(ym))m[t.clienteId+'|'+ym]=1})}catch(e){}_gxCtFin={t:Date.now(),m};return m}
 function gxCtPago(c,ym){if(!c)return false;const p=c.pagamentos&&c.pagamentos[ym];if(p)return !!p.pago;return !!(c.clienteId&&gxCtFinMapa()[c.clienteId+'|'+ym])}
@@ -18391,7 +18401,7 @@ function saveProdutos(){
 function resetProdutos(){
   const scope=gexGetProductsScopeKey();
   const outrasContas=_gexProdutosRawNormalizado().filter(p=>String(p.scope||'')!==scope);
-  DB.set('produtos_comercial',[...outrasContas,...PRODUTOS_DEFAULT.map(name=>({name,scope}))]);
+  DB.set('produtos_comercial',[...outrasContas,...gexProdutosPadrao().map(name=>({name,scope}))]);
   renderProdutoList();
   toast('Lista restaurada','#7C3AED');
 }
@@ -20303,7 +20313,7 @@ async function sendPasswordResetLink(){
     return;
   }
 
-  // 05.16u: confirma antes de enviar (cada e-mail pode pedir até 3 vezes por hora)
+  // 05.16v: confirma antes de enviar (cada e-mail pode pedir até 3 vezes por hora)
   try{if(typeof gxConfirm==='function'){const ok=await gxConfirm({title:'Enviar link de recuperação?',message:`Vamos enviar o link para criar uma senha nova para ${email}. Confira se o e-mail está certo. Você pode pedir até 3 vezes por hora.`,okText:'Enviar link',cancelText:'Corrigir e-mail'});if(!ok)return}}catch(e){}
   if(btn){btn.textContent='Enviando...';btn.disabled=true}
   try{
@@ -20453,7 +20463,7 @@ async function doLogin(){
 }
 
 // ─── logout ──────────────────────────────────────────────────────────────
-// 05.16u (segurança): "Sair" pelo botão apaga do navegador a cópia dos dados (leads, clientes, finanças…).
+// 05.16v (segurança): "Sair" pelo botão apaga do navegador a cópia dos dados (leads, clientes, finanças…).
 // Ficam só preferências de tela e marcas técnicas. Na próxima entrada tudo volta inteiro do servidor.
 async function gxSairDaConta(){
   try{await doLogout()}catch(e){}
@@ -20655,7 +20665,7 @@ async function refreshWebhookIndicator(){
   }catch(e){}
 }
 
-// ─── Entrar com o Google (05.16u) ─────────────────────────────────────────
+// ─── Entrar com o Google (05.16v) ─────────────────────────────────────────
 // Só aparece se o provedor Google estiver ligado no Supabase. Só entra quem já tem perfil em public.profiles
 // (mesmo e-mail): conta Google sem cadastro é desconectada na hora.
 const GEX_OAUTH_ERRO=(()=>{try{const q=new URLSearchParams((location.hash||'').replace(/^#/,'')+'&'+(location.search||'').replace(/^\?/,''));const e=q.get('error_description')||q.get('error');return e?String(e).replace(/\+/g,' '):''}catch(e){return ''}})();
@@ -31187,7 +31197,7 @@ body.mt-open .gxc-fab,body.mt-open .gxw-fab,body.mt-open .gxw-popup{display:none
       </div>
     </div>`;
   });
-  // 05.16u: desempenho — a tela de Metas monta dentro do lote (lê cada lista do navegador uma vez só). Antes ~3 s, agora ~0,1 s.
+  // 05.16v: desempenho — a tela de Metas monta dentro do lote (lê cada lista do navegador uma vez só). Antes ~3 s, agora ~0,1 s.
   {const _rmBase=window.renderMetas;window.renderMetas=function(){const a=arguments,t=this;return typeof gexBatchRun==='function'?gexBatchRun(()=>_rmBase.apply(t,a)):_rmBase.apply(t,a)};}
   // ── Painel extra (05.14d): situação das metas e progresso por área/pessoa ──
   function mtPainelExtra(cs,g){
@@ -38615,7 +38625,7 @@ body.gmf-aberto .gx-fab,body.gmf-aberto #gx-chat-fab{visibility:hidden}
 </style>
 
 <style id="gx-0516s-polish">
-/* 05.16u — ajustes visuais (revisão de design): só estilo, nada muda no funcionamento */
+/* 05.16v — ajustes visuais (revisão de design): só estilo, nada muda no funcionamento */
 #inicio-bi .gxb-grid.gxb-2{align-items:start}
 html[data-theme="dark"] .pl-seg{background:var(--g-soft);border-color:var(--g-line)}
 html[data-theme="dark"] .pl-seg button.on{background:var(--g-card);color:var(--g-tx)}
@@ -38636,7 +38646,7 @@ html[data-theme="dark"] body :is(button,a,select,input,textarea,[tabindex]):focu
 @media(max-width:768px){.gx-qchip,.gx-pviews .btn,.pl-seg button,.mt-seg button{min-height:40px}.pcard-actions .btn-icon,.modal-close{min-width:40px;min-height:40px}.wac-filter-chip{height:40px!important}}
 </style>
 <style id="gx-ctgrid-css">
-/* 05.16u — Contratos › Pagamentos por mês (grade igual à planilha) */
+/* 05.16v — Contratos › Pagamentos por mês (grade igual à planilha) */
 .ctg-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .ctg-seg{display:inline-flex;padding:3px;border-radius:10px;border:1px solid var(--border);background:var(--g-soft,#F7F7FA)}
 .ctg-seg button{border:0;background:none;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);height:32px;padding:0 14px;border-radius:8px;cursor:pointer}
@@ -38677,7 +38687,7 @@ html[data-theme="dark"] table.ctg td.m.saiu{color:#FCA5A5}
 @media(max-width:768px){.ctg-leg{margin-left:0}.ctg-wrap{max-height:none}}
 </style>
 <script id="gx-ctgrid-js">
-/* 05.16u — Contratos › "Pagamentos por mês": grade empresa × mês, como a planilha.
+/* 05.16v — Contratos › "Pagamentos por mês": grade empresa × mês, como a planilha.
    Verde = pago (data do pagamento). Vem do próprio contrato (marcado aqui) ou de um lançamento de Finanças ligado ao cliente.
    Vermelho = mês já vencido sem pagamento. Amarelo = mês atual ainda dentro do prazo. SAIU = mês em que o contrato foi encerrado.
    Clicar num mês marca/desmarca o pagamento no contrato (pede confirmação). Não altera Finanças. */
@@ -38698,7 +38708,7 @@ html[data-theme="dark"] table.ctg td.m.saiu{color:#FCA5A5}
       if(!t||!t.clienteId||!/receita/i.test(String(t.tipo||'')))return;
       if(/estorno|reembolso|aporte|saldo inicial|ajuste/i.test(String(t.cat||'')))return;
       const ym=ymOf(t.data);if(!ym)return;
-      const k=t.clienteId+'|'+ym;if(!m[k]||String(t.data)<String(m[k].data))m[k]={data:String(t.data).slice(0,10),valor:t.valor};
+      const k=t.clienteId+'|'+ym;const v=Math.abs(num(t.valor));if(!m[k])m[k]={data:String(t.data).slice(0,10),valor:0};if(String(t.data)<String(m[k].data))m[k].data=String(t.data).slice(0,10);m[k].valor+=v;
     });
     return m;
   }
@@ -38706,9 +38716,9 @@ html[data-theme="dark"] table.ctg td.m.saiu{color:#FCA5A5}
     const ymHoje=hoje.slice(0,7);
     const pagoEm=ym=>{
       const p=c.pagamentos&&c.pagamentos[ym];
-      if(p&&p.pago)return {d:String(p.data||p.em||'').slice(0,10),src:'ct'};
+      if(p&&p.pago)return {d:p.obs&&!p.data?'':String(p.data||p.em||'').slice(0,10),src:'ct',obs:p.obs||''};
       if(p&&p.pago===false)return null;
-      const f=c.clienteId&&fin[c.clienteId+'|'+ym];return f?{d:f.data,src:'fin'}:null;
+      const f=c.clienteId&&fin[c.clienteId+'|'+ym];return f?{d:f.data,src:'fin',v:f.valor}:null;
     };
     // primeiro mês: o mais antigo entre início do contrato, "cobrança desde" e o 1º pagamento encontrado
     const cand=[ymOf(c.inicio),c.cobrancaDesde||''].filter(Boolean);
@@ -38723,7 +38733,7 @@ html[data-theme="dark"] table.ctg td.m.saiu{color:#FCA5A5}
     for(let i=1;i<=12;i++){
       const ym=S.ano+'-'+String(i).padStart(2,'0');const p=pagoEm(ym);
       let cls='vz',txt='-',tip='',click=false;
-      if(p){cls='pg'+(p.src==='fin'?' fin':'');txt=br(p.d)||'pago';tip=p.src==='fin'?'Pagamento lançado em Finanças':'Pagamento marcado no contrato';click=p.src==='ct';pagos++;valorPago+=num(c.valor)}
+      if(p){cls='pg'+(p.src==='fin'?' fin':'');txt=br(p.d)||(p.obs?String(p.obs).slice(0,16):'pago');tip=p.src==='fin'?'Pagamento lançado em Finanças':'Pagamento marcado no contrato';click=p.src==='ct';pagos++;valorPago+=num(c.valor)}
       else if(!ini||ym<ini){}
       else if(encerrado&&ym>fimYm){}
       else if(encerrado&&ym===fimYm&&ym>ultPago){cls='saiu';txt='SAIU';tip='Contrato encerrado / cliente saiu'}
@@ -38735,7 +38745,7 @@ html[data-theme="dark"] table.ctg td.m.saiu{color:#FCA5A5}
         else{cls='ag';txt=venc?'Vence '+br(venc).slice(0,5):'Aguardando';tip='Ainda dentro do prazo — clique para marcar como pago'}
         click=true;
       }
-      cells.push({ym,cls,txt,tip,click});
+      cells.push({ym,cls,txt,tip,click,v:p?(p.src==='fin'?(p.v||0):(p.obs?0:num(c.valor))):0});
     }
     return {cells,pagos,atrasados,valorPago,encerrado};
   }
@@ -38745,8 +38755,8 @@ html[data-theme="dark"] table.ctg td.m.saiu{color:#FCA5A5}
     const clientes=DB.get('clientes')||[];const cli=id=>clientes.find(x=>x.id===id);
     const fin=pagamentosFinancas();
     const rows=lista.map(c=>({c,cl:cli(c.clienteId),r:linha(c,cli(c.clienteId),fin,hoje)}))
-      .sort((a,b)=>(a.r.encerrado-b.r.encerrado)||String(a.cl?.nome||a.c.titulo||'').localeCompare(String(b.cl?.nome||b.c.titulo||''),'pt-BR'));
-    const totMes=Array.from({length:12},(_,i)=>rows.reduce((s,x)=>s+(x.r.cells[i].cls.startsWith('pg')?num(x.c.valor):0),0));
+      .sort((a,b)=>(a.r.encerrado-b.r.encerrado)||(num(b.c.valor)-num(a.c.valor))||String(a.cl?.nome||a.c.titulo||'').localeCompare(String(b.cl?.nome||b.c.titulo||''),'pt-BR')); // 05.16v: quem paga mais primeiro
+    const totMes=Array.from({length:12},(_,i)=>rows.reduce((s,x)=>s+(x.r.cells[i].v||0),0));
     const atrMes=Array.from({length:12},(_,i)=>rows.filter(x=>x.r.cells[i].cls==='at').length);
     const head=`<tr><th class="c-emp">EMPRESA</th><th>VALOR MENSAL</th><th>VENCIMENTO</th>${MES.map((m,i)=>`<th class="${S.ano+'-'+String(i+1).padStart(2,'0')===ymHoje?'atual':''}">${m}./${S.ano}</th>`).join('')}</tr>`;
     const body=rows.map(({c,cl,r})=>`<tr>
@@ -38755,7 +38765,7 @@ html[data-theme="dark"] table.ctg td.m.saiu{color:#FCA5A5}
       <td class="c-dia">${c.diaVencimento?'DIA '+String(c.diaVencimento).padStart(2,'0'):'<span style="color:var(--muted);font-weight:500" title="Defina o dia do vencimento no contrato">—</span>'}</td>
       ${r.cells.map(x=>`<td class="m ${x.cls}${x.click?' click':''}" title="${E(x.tip)}" ${x.click?`onclick="gxCtgClique('${E(c.id)}','${x.ym}')"`:''}>${E(x.txt)}</td>`).join('')}
     </tr>`).join('');
-    const foot=`<tr><td class="c-emp">Recebido no mês</td><td></td><td></td>${totMes.map((v,i)=>`<td title="${atrMes[i]?atrMes[i]+' sem pagamento':''}">${v?(typeof fmtBRL==='function'?fmtBRL(v):v):'—'}${atrMes[i]?`<div style="color:#DC2626;font-size:10.5px;font-weight:600">${atrMes[i]} em aberto</div>`:''}</td>`).join('')}</tr>`;
+    const foot=`<tr><td class="c-emp" title="Lançamentos de Finanças pelo valor real; meses marcados no contrato pelo valor do contrato; pacote pago de uma vez não soma de novo">Recebido no mês</td><td></td><td></td>${totMes.map((v,i)=>`<td title="${atrMes[i]?atrMes[i]+' sem pagamento':''}">${v?(typeof fmtBRL==='function'?fmtBRL(v):v):'—'}${atrMes[i]?`<div style="color:#DC2626;font-size:10.5px;font-weight:600">${atrMes[i]} em aberto</div>`:''}</td>`).join('')}</tr>`;
     return `<div class="ctg-wrap"><table class="ctg"><thead>${head}</thead><tbody>${body||'<tr><td class="c-emp" colspan="15">Nenhum contrato.</td></tr>'}</tbody><tfoot>${foot}</tfoot></table></div>
       <div style="font-size:11.5px;color:var(--muted);margin-top:8px">Verde: pagamento marcado no contrato. Verde-claro: pagamento lançado em Finanças no cliente. Clique num mês vermelho ou amarelo para marcar como pago (só no contrato; não cria lançamento em Finanças).</div>`;
   }
